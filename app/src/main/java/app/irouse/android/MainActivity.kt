@@ -122,7 +122,6 @@ private fun Home(
     val check by remember(graph) { graph.wake.dao.watchCheck() }.collectAsStateWithLifecycle(null)
     val selected = alarms.firstOrNull { it.id == editId }
     val context = androidx.compose.ui.platform.LocalContext.current
-    val preset by remember(graph) { graph.focus.presets }.collectAsStateWithLifecycle(FocusPreset())
     val needsAccess = remember(revision) {
         !graph.clock.canSchedule || !graph.notifications.canNotify ||
             !graph.notifications.canShowFullScreen || !graph.notifications.alarmChannelEnabled
@@ -134,7 +133,7 @@ private fun Home(
         if (requested) {
             tab = 1
             editId = null
-            graph.focus.start(preset.work, preset.rest, chooseFirst = true)
+            graph.focus.startFirstTask()
             consumeRequest()
         }
     }

@@ -5,6 +5,7 @@ import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.util.Locale
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -70,6 +71,29 @@ class WorkflowTest {
             engine.dao.run(id)?.let(alerts::clearCheck)
             personal.close()
             wake.close()
+        }
+    }
+
+    @Test
+    fun wakeShortcutUsesSavedPresetAndFirstIncompleteTask() = runBlocking {
+        val database = Room.inMemoryDatabaseBuilder(context, PersonalDatabase::class.java).build()
+        val clock = DeviceAlarm(context)
+        val focus = FocusEngine(context, database, clock, Alerts(context, clock))
+        val previous = focus.presets.first()
+        try {
+            focus.dao.addTask(FocusTask(title = "Finished", rank = 1, done = true))
+            val wanted = focus.dao.addTask(FocusTask(title = "First open task", rank = 2))
+            focus.dao.addTask(FocusTask(title = "Later task", rank = 3))
+            focus.savePreset(17, 3)
+            focus.startFirstTask()
+            val running = focus.dao.focus()!!
+            assertEquals(wanted, running.taskId)
+            assertEquals(17 * 60_000L, running.targetMs)
+            assertEquals(3, running.restMinutes)
+        } finally {
+            focus.dao.focus()?.let { focus.endEarly(it.token) }
+            focus.savePreset(previous.work, previous.rest)
+            database.close()
         }
     }
 

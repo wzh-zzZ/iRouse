@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.withTransaction
 import java.util.UUID
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -32,6 +33,11 @@ class FocusEngine(
     suspend fun savePreset(work: Int, rest: Int) = context.preferences.edit {
         it[workKey] = work.coerceIn(1, 240)
         it[restKey] = rest.coerceIn(1, 120)
+    }
+
+    suspend fun startFirstTask() {
+        val preset = presets.first()
+        start(preset.work, preset.rest, chooseFirst = true)
     }
 
     suspend fun start(work: Int, rest: Int, taskId: Long? = null, chooseFirst: Boolean = false) = lock.withLock {
