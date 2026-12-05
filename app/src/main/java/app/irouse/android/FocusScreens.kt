@@ -1,5 +1,12 @@
 package app.irouse.android
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -106,18 +113,23 @@ fun FocusHome(focus: FocusEngine) {
         restReady -> value.targetMs
         else -> default.work * 60_000L
     }
+    val motion = LocalMotionEnabled.current
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         PageHeading(stringResource(R.string.focus_title))
         DawnCard {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 19.dp),
+            Column(Modifier.fillMaxWidth().animateContentSize(if (motion) spring(stiffness = 640f) else snap())
+                .padding(horizontal = 20.dp, vertical = 19.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
-                Label(stringResource(focusText))
+                AnimatedContent(focusText, transitionSpec = { fadeTransition(motion) }, label = "Focus status") { message ->
+                    Text(stringResource(message), Modifier.visiblePage(message == focusText),
+                        style = MaterialTheme.typography.titleMedium)
+                }
                 if (incomplete && value.taskTitle.isNotBlank()) Caption(value.taskTitle)
-                TimerFace(displayMs, if (incomplete) value.targetMs else displayMs)
+                TimerFace(displayMs, if (incomplete) value.targetMs else displayMs, running, paused)
             }
         }
         when {
@@ -243,10 +255,13 @@ fun FocusHome(focus: FocusEngine) {
 private val TaskSelector = FocusTask(id = -1, title = "", rank = 0)
 
 @Composable
-private fun TimerFace(clock: Long, total: Long) {
+private fun TimerFace(clock: Long, total: Long, running: Boolean, paused: Boolean) {
     val fraction = (clock.toFloat() / total.coerceAtLeast(1)).coerceIn(0f, 1f)
     val muted = MaterialTheme.colorScheme.outlineVariant
-    val accent = MaterialTheme.colorScheme.primary
+    val base = MaterialTheme.colorScheme.primary
+    val accent = animateColorAsState(if (paused) base.copy(alpha = .48f) else base,
+        tween(180, easing = EaseIntoPlace), label = "Timer color")
+    val weight = animateDpAsState(if (running) 5.dp else 4.dp, spring(stiffness = 535f), label = "Timer ring")
     val seconds = (clock + 999) / 1000
     val time = if (seconds >= 3600) String.format(Locale.getDefault(), "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
         else String.format(Locale.getDefault(), "%02d:%02d", seconds / 60, seconds % 60)
@@ -257,13 +272,14 @@ private fun TimerFace(clock: Long, total: Long) {
     }
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(196.dp)) {
-            val stroke = 4.dp.toPx()
-            val inset = Offset(stroke, stroke)
-            val arcSize = Size(size.width - 2 * stroke, size.height - 2 * stroke)
-            drawArc(muted, -90f, 360f, false, inset, arcSize, style = Stroke(stroke))
-            drawArc(accent, -90f, 360f * fraction, false, inset, arcSize,
+            val edge = 6.dp.toPx()
+            val stroke = weight.value.toPx()
+            val inset = Offset(edge, edge)
+            val arcSize = Size(size.width - 2 * edge, size.height - 2 * edge)
+            drawArc(muted, -90f, 360f, false, inset, arcSize, style = Stroke(4.dp.toPx()))
+            drawArc(accent.value, -90f, 360f * fraction, false, inset, arcSize,
                 alpha = if (fraction == 1f) .74f else 1f, style = Stroke(stroke, cap = StrokeCap.Round))
-            drawCircle(accent.copy(alpha = .14f), radius = size.minDimension * .425f, style = Stroke(1.dp.toPx()))
+            drawCircle(base.copy(alpha = .14f), radius = size.minDimension * .425f, style = Stroke(1.dp.toPx()))
         }
         TimeText(time, compact = true)
     }

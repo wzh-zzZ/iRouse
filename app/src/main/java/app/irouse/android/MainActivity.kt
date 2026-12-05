@@ -11,24 +11,25 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -53,13 +54,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
@@ -100,38 +108,52 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(active?.id) {
                     if (active != null && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) openRing()
                 }
-                when {
-                    (replay || seen == false && !dismissed && !fromWakeResult) && !requested -> Onboarding(replay) { minutes ->
-                        setupTime = minutes
-                        replay = false
-                        dismissed = true
-                        if (seen != true) {
-                            lifecycleScope.launch {
-                                try {
-                                    preferences.edit { it[IntroSeen] = true }
-                                } catch (error: IOException) {
-                                    android.util.Log.w("iRouse", "Could not persist onboarding completion", error)
+                if (seen == null && !requested) {
+                    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {}
+                } else {
+                    val showGuide = (replay || seen == false && !dismissed && !fromWakeResult) && !requested
+                    val motion = LocalMotionEnabled.current
+                    AnimatedContent(
+                        showGuide, Modifier.fillMaxSize(),
+                        transitionSpec = { fadeTransition(motion) },
+                        label = "Guide and main screen",
+                    ) { guide ->
+                        val current = guide == showGuide
+                        Box(Modifier.fillMaxSize().visiblePage(current)) {
+                            if (guide) {
+                                Onboarding(replay, current) { minutes ->
+                                    setupTime = minutes
+                                    replay = false
+                                    dismissed = true
+                                    if (seen != true) {
+                                        lifecycleScope.launch {
+                                            try {
+                                                preferences.edit { it[IntroSeen] = true }
+                                            } catch (error: IOException) {
+                                                android.util.Log.w("iRouse", "Could not persist onboarding completion", error)
+                                            }
+                                        }
+                                    }
                                 }
-                            }
+                            } else Home(
+                                graph = graph,
+                                revision = revision,
+                                requested = requested,
+                                foreground = current,
+                                active = active != null,
+                                setupTime = setupTime,
+                                clearSetup = { setupTime = null },
+                                access = this@MainActivity::openAccess,
+                                appResume = this@MainActivity::openRing,
+                                showGuide = { replay = true },
+                                consumeRequest = {
+                                    fromWakeResult = true
+                                    replay = false
+                                    graph.focusShortcut.value = false
+                                },
+                            )
                         }
                     }
-                    seen == null && !requested -> Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {}
-                    else -> Home(
-                        graph = graph,
-                        revision = revision,
-                        requested = requested,
-                        active = active != null,
-                        setupTime = setupTime,
-                        clearSetup = { setupTime = null },
-                        access = this::openAccess,
-                        appResume = this::openRing,
-                        showGuide = { replay = true },
-                        consumeRequest = {
-                            fromWakeResult = true
-                            replay = false
-                            graph.focusShortcut.value = false
-                        },
-                    )
                 }
             }
         }
@@ -184,6 +206,7 @@ private fun Home(
     graph: RouseGraph,
     revision: Int,
     requested: Boolean,
+    foreground: Boolean,
     active: Boolean,
     setupTime: Int?,
     clearSetup: () -> Unit,
@@ -200,7 +223,6 @@ private fun Home(
     val labels by remember(graph) { graph.personal.dao().labels() }.collectAsStateWithLifecycle(emptyList())
     val tones by remember(graph) { graph.personal.dao().tones() }.collectAsStateWithLifecycle(emptyList())
     val check by remember(graph) { graph.wake.dao.watchCheck() }.collectAsStateWithLifecycle(null)
-    val selected = alarms.firstOrNull { it.id == editId }
     val needsAccess = remember(revision) {
         !graph.clock.canSchedule || !graph.notifications.canNotify ||
             !graph.notifications.canShowFullScreen || !graph.notifications.alarmChannelEnabled
@@ -209,88 +231,114 @@ private fun Home(
         editId = null
         clearSetup()
     }
-    LaunchedEffect(requested) {
-        if (requested) {
+    LaunchedEffect(setupTime, foreground) {
+        if (setupTime != null && foreground && !requested) editId = 0L
+    }
+    LaunchedEffect(requested, foreground) {
+        if (requested && foreground) {
             tab = 1
             closeEditor()
             graph.focus.startFirstTask()
             consumeRequest()
         }
     }
-    BackHandler(editId != null, ::closeEditor)
+    BackHandler(foreground && editId != null, ::closeEditor)
     val tabState = rememberSaveableStateHolder()
+    val motion = LocalMotionEnabled.current
+    val direction = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1 else -1
+    val editorOffset = with(LocalDensity.current) { 26.dp.roundToPx() } * direction
     Scaffold(
         modifier = Modifier.fillMaxSize().semantics { testTagsAsResourceId = true },
         containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = { if (editId == null) TabDock(tab) { tab = it } },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding), contentAlignment = Alignment.TopCenter) {
-            Column(Modifier.widthIn(max = ContentWidth).fillMaxSize()) {
-                val opened = editId
-                if (opened != null) {
-                    if (opened == 0L || selected != null) androidx.compose.runtime.key(opened) {
-                        AlarmEditor(
-                            alarm = selected,
-                            name = labels.firstOrNull { it.id == selected?.id }?.text.orEmpty(),
-                            tones = tones,
-                            graph = graph,
-                            setupTime = setupTime,
-                            close = ::closeEditor,
-                            save = { alarm, name ->
-                                scope.launch {
-                                    graph.wake.save(alarm, name)
-                                    closeEditor()
-                                    if (!graph.clock.canSchedule || !graph.notifications.canNotify ||
-                                        !graph.notifications.canShowFullScreen || !graph.notifications.alarmChannelEnabled) {
-                                        permissions = true
+            AnimatedContent(
+                targetState = editId,
+                modifier = Modifier.widthIn(max = ContentWidth).fillMaxSize().clipToBounds(),
+                transitionSpec = {
+                    pageTransition(if (targetState == null) -editorOffset else editorOffset, motion)
+                },
+                label = "Alarm editor",
+            ) { opened ->
+                val isCurrent = opened == editId
+                Column(Modifier.fillMaxSize().visiblePage(isCurrent)) {
+                    if (opened != null) {
+                        val selected = alarms.firstOrNull { it.id == opened }
+                        if (opened == 0L || selected != null) {
+                            AlarmEditor(
+                                alarm = selected,
+                                name = labels.firstOrNull { it.id == selected?.id }?.text.orEmpty(),
+                                tones = tones,
+                                graph = graph,
+                                setupTime = setupTime,
+                                active = foreground && isCurrent,
+                                close = ::closeEditor,
+                                save = { alarm, name ->
+                                    scope.launch {
+                                        graph.wake.save(alarm, name)
+                                        if (editId == opened) closeEditor()
+                                        if (!graph.clock.canSchedule || !graph.notifications.canNotify ||
+                                            !graph.notifications.canShowFullScreen || !graph.notifications.alarmChannelEnabled) {
+                                            permissions = true
+                                        }
                                     }
-                                }
-                            },
-                        )
-                    }
-                } else {
-                    if (active || check != null) Group(Modifier.padding(horizontal = 20.dp, vertical = 5.dp)) {
-                        if (active) SettingRow(stringResource(R.string.alarm_open), onClick = appResume) {
-                            Sunrise()
+                                },
+                            )
                         }
-                        val validation = check
-                        if (validation != null) {
-                            Row(
-                                Modifier.fillMaxWidth().padding(12.dp),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                Column(Modifier.weight(1f)) {
-                                    Label(stringResource(R.string.check_title))
-                                    Caption(stringResource(R.string.check_hint))
+                    } else {
+                        if (active || check != null) Group(Modifier.padding(horizontal = 20.dp, vertical = 5.dp)) {
+                            if (active) SettingRow(stringResource(R.string.alarm_open), onClick = appResume) {
+                                Sunrise()
+                            }
+                            val validation = check
+                            if (validation != null) {
+                                Row(
+                                    Modifier.fillMaxWidth().padding(12.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                ) {
+                                    Column(Modifier.weight(1f)) {
+                                        Label(stringResource(R.string.check_title))
+                                        Caption(stringResource(R.string.check_hint))
+                                    }
+                                    Action(stringResource(R.string.i_am_up), {
+                                        scope.launch { graph.wake.confirm(validation.id, validation.actionAt) }
+                                    })
                                 }
-                                Action(stringResource(R.string.i_am_up), {
-                                    scope.launch { graph.wake.confirm(validation.id, validation.actionAt) }
-                                })
                             }
                         }
-                    }
-                    tabState.SaveableStateProvider(tab) {
-                        when (tab) {
-                            0 -> AlarmsHome(
-                                alarms, labels.associate { it.id to it.text }, needsAccess,
-                                add = { editId = 0L }, edit = { editId = it.id }, permissions = { permissions = true },
-                                guide = showGuide,
-                                enable = { item, flag ->
-                                    scope.launch {
-                                        graph.wake.enable(item, flag)
-                                        if (flag && needsAccess) permissions = true
+                        AnimatedContent(
+                            targetState = tab,
+                            modifier = Modifier.weight(1f).fillMaxWidth(),
+                            transitionSpec = { fadeTransition(motion) },
+                            label = "Main tabs",
+                        ) { displayedTab ->
+                            Box(Modifier.fillMaxSize().visiblePage(displayedTab == tab)) {
+                                tabState.SaveableStateProvider(displayedTab) {
+                                    when (displayedTab) {
+                                        0 -> AlarmsHome(
+                                            alarms, labels.associate { it.id to it.text }, needsAccess,
+                                            add = { editId = 0L }, edit = { editId = it.id }, permissions = { permissions = true },
+                                            guide = showGuide,
+                                            enable = { item, flag ->
+                                                scope.launch {
+                                                    graph.wake.enable(item, flag)
+                                                    if (flag && needsAccess) permissions = true
+                                                }
+                                            },
+                                            skip = { scope.launch { graph.wake.skip(it) } },
+                                            unskip = { item ->
+                                                scope.launch { graph.wake.save(item.copy(skippedDay = Long.MIN_VALUE),
+                                                    labels.firstOrNull { it.id == item.id }?.text.orEmpty(), clearSkip = true) }
+                                            },
+                                            delete = { scope.launch { graph.wake.delete(it) } },
+                                        )
+                                        1 -> FocusHome(graph.focus)
+                                        2 -> HistoryHome(graph)
                                     }
-                                },
-                                skip = { scope.launch { graph.wake.skip(it) } },
-                                unskip = { item ->
-                                    scope.launch { graph.wake.save(item.copy(skippedDay = Long.MIN_VALUE),
-                                        labels.firstOrNull { it.id == item.id }?.text.orEmpty(), clearSkip = true) }
-                                },
-                                delete = { scope.launch { graph.wake.delete(it) } },
-                            )
-                            1 -> FocusHome(graph.focus)
-                            2 -> HistoryHome(graph)
+                                }
+                            }
                         }
+                        TabDock(tab) { tab = it }
                     }
                 }
             }
@@ -307,34 +355,56 @@ private fun TabDock(tab: Int, select: (Int) -> Unit) {
     val largeType = density.fontScale > 1.3f
     val measurer = rememberTextMeasurer()
     val labelPadding = with(density) { 8.dp.roundToPx() }
+    val weights = titles.map { label ->
+        if (largeType) (measurer.measure(label, style = labelStyle, maxLines = 1).size.width + labelPadding).toFloat()
+        else 1f
+    }
+    val starts = weights.runningFold(0f, Float::plus)
+    val total = starts.last()
+    val colors = MaterialTheme.colorScheme
+    val motion = LocalMotionEnabled.current
+    val selection = updateTransition(tab, label = "Tab selection")
+    val start = selection.animateFloat({ if (motion) spring(stiffness = 535f) else snap() }, label = "Pill start") {
+        starts[it] / total
+    }
+    val width = selection.animateFloat({ if (motion) spring(stiffness = 535f) else snap() }, label = "Pill width") {
+        weights[it] / total
+    }
+    val slot = selection.animateFloat({ if (motion) spring(stiffness = 535f) else snap() }, label = "Pill gap") {
+        it.toFloat()
+    }
+    val gap = 4.dp
     Box(
         Modifier.fillMaxWidth()
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
             .padding(horizontal = if (largeType) 8.dp else 20.dp, vertical = 7.dp),
         contentAlignment = Alignment.Center,
     ) {
         Surface(
             Modifier.widthIn(max = if (largeType) ContentWidth else 450.dp).fillMaxWidth(),
             shape = RoundedCornerShape(27.dp),
-            color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            color = colors.surface,
+            border = BorderStroke(1.dp, colors.outlineVariant),
         ) {
             Row(
-                Modifier.selectableGroup().padding(5.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                Modifier.selectableGroup().padding(5.dp).drawBehind {
+                    val gapPx = gap.toPx()
+                    val contentWidth = (size.width - gapPx * (titles.size - 1)).coerceAtLeast(0f)
+                    val plateWidth = width.value * contentWidth
+                    val leading = start.value * contentWidth + slot.value * gapPx
+                    val left = if (layoutDirection == LayoutDirection.Ltr) leading else size.width - leading - plateWidth
+                    drawRoundRect(colors.primaryContainer, Offset(left, 0f), Size(plateWidth, size.height),
+                        CornerRadius(22.dp.toPx()))
+                },
+                horizontalArrangement = Arrangement.spacedBy(gap),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 titles.forEachIndexed { index, label ->
                     val picked = index == tab
                     val shape = RoundedCornerShape(22.dp)
-                    val colors = MaterialTheme.colorScheme
-                    val ink = if (picked) colors.onPrimaryContainer else colors.onSurfaceVariant
-                    val widthWeight = if (largeType) {
-                        (measurer.measure(label, style = labelStyle, maxLines = 1).size.width + labelPadding).toFloat()
-                    } else 1f
+                    val ink by animateColorAsState(if (picked) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                        tween(135, easing = EaseIntoPlace), label = "Tab label")
                     Column(
-                        Modifier.weight(widthWeight).clip(shape)
-                            .then(if (picked) Modifier.background(colors.primaryContainer) else Modifier)
+                        Modifier.weight(weights[index]).clip(shape)
                             .selectable(picked, role = Role.Tab, onClick = { select(index) })
                             .defaultMinSize(minHeight = 54.dp)
                             .padding(horizontal = if (largeType) 2.dp else 4.dp, vertical = 5.dp),

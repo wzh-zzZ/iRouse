@@ -1,11 +1,16 @@
 package app.irouse.android
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,7 +29,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -35,9 +39,15 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -45,6 +55,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
@@ -57,6 +68,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.round
 import kotlin.math.sin
 
 private val Day = lightColorScheme(
@@ -109,7 +121,11 @@ internal val ContentWidth = 600.dp
 @Composable
 fun RouseTheme(content: @Composable () -> Unit) {
     val dark = isSystemInDarkTheme()
-    CompositionLocalProvider(LocalDawn provides if (dark) NightDawn else DayDawn) {
+    val motion = (rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f) > 0f
+    CompositionLocalProvider(
+        LocalDawn provides if (dark) NightDawn else DayDawn,
+        LocalMotionEnabled provides motion,
+    ) {
         MaterialTheme(
             colorScheme = if (dark) Night else Day,
             typography = Typography(
@@ -221,18 +237,23 @@ fun Action(
 ) {
     val colors = LocalDawn.current
     val shape = RoundedCornerShape(18.dp)
-    val target = modifier.defaultMinSize(minHeight = 52.dp)
-    if (primary) {
-        Button(
-            onClick, target, enabled = enabled, shape = shape,
-            colors = ButtonDefaults.buttonColors(containerColor = colors.action, contentColor = colors.ink),
-        ) {
-            Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-        }
-    } else {
-        FilledTonalButton(onClick, target, enabled = enabled, shape = shape) {
-            Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-        }
+    val interactions = remember { MutableInteractionSource() }
+    val scheme = MaterialTheme.colorScheme
+    val container by animateColorAsState(
+        if (primary) colors.action else scheme.secondaryContainer,
+        tween(150, easing = EaseIntoPlace),
+        label = "Action color",
+    )
+    Button(
+        onClick = onClick,
+        modifier = modifier.defaultMinSize(minHeight = 52.dp).pressFeedback(interactions),
+        enabled = enabled,
+        shape = shape,
+        colors = ButtonDefaults.buttonColors(containerColor = container,
+            contentColor = if (primary) colors.ink else scheme.onSecondaryContainer),
+        interactionSource = interactions,
+    ) {
+        Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
     }
 }
 
@@ -302,6 +323,8 @@ fun Sunrise(modifier: Modifier = Modifier, tint: Color = MaterialTheme.colorSche
 internal fun DawnDial(hour: Int, minute: Int, modifier: Modifier = Modifier) {
     val colors = LocalDawn.current
     val accent = MaterialTheme.colorScheme.primary
+    val hourHand = clockHand((hour % 12 + minute / 60f) / 12f)
+    val minuteHand = clockHand(minute / 60f)
     Canvas(modifier.size(90.dp)) {
         val radius = size.minDimension * .46f
         drawCircle(colors.panel, radius)
@@ -315,19 +338,41 @@ internal fun DawnDial(hour: Int, minute: Int, modifier: Modifier = Modifier) {
             drawLine(if (main) accent else colors.sun, point(tick / 12f, if (main) .73f else .79f),
                 point(tick / 12f, .87f), (if (main) 1.4 else .9).dp.toPx(), StrokeCap.Round)
         }
-        drawLine(accent, center, point((hour % 12 + minute / 60f) / 12f, .47f), 2.8.dp.toPx(), StrokeCap.Round)
-        drawLine(accent, center, point(minute / 60f, .67f), 2.dp.toPx(), StrokeCap.Round)
+        drawLine(accent, center, point(hourHand.value, .47f), 2.8.dp.toPx(), StrokeCap.Round)
+        drawLine(accent, center, point(minuteHand.value, .67f), 2.dp.toPx(), StrokeCap.Round)
         drawCircle(colors.sun, 3.dp.toPx())
     }
 }
 
 @Composable
-internal fun DawnHorizon(modifier: Modifier = Modifier) {
+private fun clockHand(turn: Float): State<Float> {
+    val motion = LocalMotionEnabled.current
+    val hand = remember { Animatable(turn) }
+    LaunchedEffect(turn, motion) {
+        if (!motion) {
+            hand.snapTo(turn)
+        } else {
+            val delta = turn - hand.value
+            hand.animateTo(turn - round(delta), spring(stiffness = 400f, visibilityThreshold = .001f))
+        }
+    }
+    return hand.asState()
+}
+
+@Composable
+internal fun DawnHorizon(modifier: Modifier = Modifier, reveal: Boolean = false) {
     val colors = LocalDawn.current
+    val motion = LocalMotionEnabled.current
+    val rise = remember { Animatable(if (reveal && motion) 0f else 1f) }
+    if (reveal) LaunchedEffect(motion) {
+        if (motion) rise.animateTo(1f, tween(410, easing = EaseIntoPlace))
+        else rise.snapTo(1f)
+    }
     Canvas(modifier) {
         val horizon = size.height * .68f
         val radius = size.minDimension * .205f
         val sun = Offset(center.x, horizon)
+        val riseOffset = if (motion) (1f - rise.value) * radius * .48f else 0f
         drawCircle(Brush.radialGradient(listOf(colors.sun.copy(alpha = .22f), Color.Transparent),
             center = sun, radius = radius * 2.5f), radius = radius * 2.5f, center = sun)
         for (ring in 3 downTo 1) {
@@ -335,8 +380,11 @@ internal fun DawnHorizon(modifier: Modifier = Modifier) {
             drawArc(colors.sun.copy(alpha = .31f - ring * .052f), 180f, 180f, false,
                 topLeft = sun - Offset(r, r), size = Size(2 * r, 2 * r), style = Stroke(1.dp.toPx()))
         }
-        drawArc(Brush.verticalGradient(listOf(colors.action, colors.sun), horizon - radius, horizon),
-            180f, 180f, true, topLeft = sun - Offset(radius, radius), size = Size(2 * radius, 2 * radius))
+        clipRect(bottom = horizon) {
+            drawArc(Brush.verticalGradient(listOf(colors.action, colors.sun), horizon - radius, horizon),
+                180f, 180f, true, topLeft = sun - Offset(radius, radius - riseOffset),
+                size = Size(2 * radius, 2 * radius))
+        }
         drawLine(colors.sun.copy(alpha = .58f), Offset(size.width * .12f, horizon),
             Offset(size.width * .88f, horizon), 1.dp.toPx(), StrokeCap.Round)
         for (line in 1..3) {

@@ -5,6 +5,9 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,6 +39,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -45,6 +50,7 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.util.Locale
 import kotlinx.coroutines.delay
@@ -136,7 +142,7 @@ class RingActivity : ComponentActivity() {
                             } else if (complete) {
                                 DawnCard {
                                     Column(Modifier.padding(20.dp)) {
-                                        DawnHorizon(Modifier.fillMaxWidth().height(140.dp))
+                                        DawnHorizon(Modifier.fillMaxWidth().height(140.dp), reveal = true)
                                         PageHeading(stringResource(R.string.completed_challenge))
                                     }
                                 }
@@ -200,6 +206,11 @@ private fun ChallengeBody(
     val challenge = remember(options, seed) { Challenge(options, seed) }
     var answer by rememberSaveable(seed, progress.step) { mutableStateOf("") }
     val keyboard = LocalSoftwareKeyboardController.current
+    val motion = LocalMotionEnabled.current
+    val direction = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1 else -1
+    val questionOffset = with(LocalDensity.current) { 12.dp.roundToPx() } * direction
+    val completion = animateFloatAsState(progress.step.toFloat() / challenge.size,
+        tween(190, easing = EaseIntoPlace), label = "Challenge progress")
     Group {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(
@@ -211,13 +222,20 @@ private fun ChallengeBody(
                     Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             }
             LinearProgressIndicator(
-                progress = { progress.step.toFloat() / challenge.size },
+                progress = { completion.value },
                 modifier = Modifier.fillMaxWidth(),
             )
             when (challenge.kind) {
                 ChallengeKind.MATH -> {
                     Caption(stringResource(R.string.math_hint))
-                    Text(challenge.problem(progress.step).expression, style = MaterialTheme.typography.headlineLarge)
+                    AnimatedContent(
+                        progress.step, Modifier.fillMaxWidth(),
+                        transitionSpec = { pageTransition(questionOffset, motion) },
+                        label = "Math problem",
+                    ) { step ->
+                        Text(challenge.problem(step).expression, Modifier.visiblePage(step == progress.step),
+                            style = MaterialTheme.typography.headlineLarge)
+                    }
                     fun submit() {
                         val parsed = answer.toIntOrNull() ?: return
                         if (!pending) {
