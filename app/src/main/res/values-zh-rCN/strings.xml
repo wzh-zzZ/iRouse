@@ -149,7 +149,7 @@
     <string name="alarm_idle">没有正在响铃的闹钟。</string>
     <string name="duration_decimal_min">%1$s 分钟</string>
     <string name="intro_welcome">用一个小挑战开启早晨</string>
-    <string name="intro_welcome_hint">完成一个小挑战来关闭闹钟。起床后，可以为第一项待办开启专注计时。</string>
+    <string name="intro_welcome_hint">完成小挑战后关闭闹钟。起床后，用专注计时开始第一项待办。</string>
     <string name="intro_try">试一道题</string>
     <string name="intro_try_hint">点选正确答案，体验响铃时的数学挑战。</string>
     <string name="intro_correct">答对了。</string>
