@@ -35,7 +35,6 @@
     <string name="new_alarm">New alarm</string>
     <string name="alarm_name">Label</string>
     <string name="alarm_default">Wake up</string>
-    <string name="time_label">Time</string>
     <string name="repeat_label">Repeat</string>
     <string name="once">Once</string>
     <string name="daily">Every day</string>
@@ -149,4 +148,18 @@
     <string name="access_ready">Alarm permissions are ready.</string>
     <string name="alarm_idle">No alarm is ringing.</string>
     <string name="duration_decimal_min">%1$s min</string>
+    <string name="intro_welcome">Wake up with a challenge</string>
+    <string name="intro_welcome_hint">Solve a short challenge to turn off your alarm. Then give your first task some focus time.</string>
+    <string name="intro_try">Try a quick challenge</string>
+    <string name="intro_try_hint">Tap the correct answer to try a sample challenge.</string>
+    <string name="intro_correct">That’s right.</string>
+    <string name="intro_time">When do you want to wake up?</string>
+    <string name="intro_time_hint">Choose a wake time. You can set the sound and challenge before saving.</string>
+    <string name="intro_change_time">Change time</string>
+    <string name="intro_skip">Skip</string>
+    <string name="intro_continue">Continue</string>
+    <string name="intro_review">Review alarm</string>
+    <string name="intro_explore">Explore iRouse</string>
+    <string name="intro_guide">Quick guide</string>
+    <string name="alarm_enable_hint">Turn on an alarm to schedule your next wake-up.</string>
 </resources>

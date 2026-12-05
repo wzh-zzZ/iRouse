@@ -35,7 +35,6 @@
     <string name="new_alarm">Neuer Wecker</string>
     <string name="alarm_name">Name</string>
     <string name="alarm_default">Aufstehen</string>
-    <string name="time_label">Uhrzeit</string>
     <string name="repeat_label">Wiederholen</string>
     <string name="once">Einmal</string>
     <string name="daily">Täglich</string>
@@ -149,4 +148,18 @@
     <string name="access_ready">Die Weckerberechtigungen sind erteilt.</string>
     <string name="alarm_idle">Es klingelt gerade kein Wecker.</string>
     <string name="duration_decimal_min">%1$s Min.</string>
+    <string name="intro_welcome">Wach werden mit einer Aufgabe</string>
+    <string name="intro_welcome_hint">Löse eine kurze Aufgabe, um den Wecker auszuschalten. Starte danach eine Fokuszeit für deine erste Aufgabe.</string>
+    <string name="intro_try">Probiere eine Aufgabe</string>
+    <string name="intro_try_hint">Tippe auf die richtige Antwort, um die Rechenaufgabe des Weckers auszuprobieren.</string>
+    <string name="intro_correct">Richtig.</string>
+    <string name="intro_time">Wann möchtest du aufstehen?</string>
+    <string name="intro_time_hint">Wähle eine Weckzeit. Vor dem Speichern kannst du den Ton und die Aufgabe einstellen.</string>
+    <string name="intro_change_time">Uhrzeit ändern</string>
+    <string name="intro_skip">Überspringen</string>
+    <string name="intro_continue">Weiter</string>
+    <string name="intro_review">Wecker einrichten</string>
+    <string name="intro_explore">iRouse ansehen</string>
+    <string name="intro_guide">Kurzanleitung</string>
+    <string name="alarm_enable_hint">Aktiviere einen Wecker für deine nächste Weckzeit.</string>
 </resources>

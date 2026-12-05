@@ -35,7 +35,6 @@
     <string name="new_alarm">Nueva alarma</string>
     <string name="alarm_name">Nombre</string>
     <string name="alarm_default">Despertar</string>
-    <string name="time_label">Hora</string>
     <string name="repeat_label">Repetición</string>
     <string name="once">Una vez</string>
     <string name="daily">Todos los días</string>
@@ -149,4 +148,18 @@
     <string name="access_ready">Los permisos de alarma están listos.</string>
     <string name="alarm_idle">No está sonando ninguna alarma.</string>
     <string name="duration_decimal_min">%1$s min</string>
+    <string name="intro_welcome">Despierta con un reto</string>
+    <string name="intro_welcome_hint">Completa un reto breve para apagar la alarma. Al levantarte, dedica una sesión de concentración a tu primera tarea.</string>
+    <string name="intro_try">Prueba un reto</string>
+    <string name="intro_try_hint">Toca la respuesta correcta para probar el reto de cálculo de la alarma.</string>
+    <string name="intro_correct">Correcto.</string>
+    <string name="intro_time">¿A qué hora quieres levantarte?</string>
+    <string name="intro_time_hint">Elige la hora. Puedes configurar el sonido y el reto antes de guardar.</string>
+    <string name="intro_change_time">Cambiar hora</string>
+    <string name="intro_skip">Omitir</string>
+    <string name="intro_continue">Continuar</string>
+    <string name="intro_review">Configurar alarma</string>
+    <string name="intro_explore">Explorar iRouse</string>
+    <string name="intro_guide">Guía rápida</string>
+    <string name="alarm_enable_hint">Activa una alarma para programar tu próximo despertar.</string>
 </resources>

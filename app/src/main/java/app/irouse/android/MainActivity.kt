@@ -11,18 +11,33 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -33,19 +48,35 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import java.io.IOException
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private val graph by lazy { (application as RouseApp).graph }
+    private val introSeen by lazy {
+        preferences.data.catch { error ->
+            if (error is IOException) emit(emptyPreferences()) else throw error
+        }.map { it[IntroSeen] == true }
+    }
     private val refresh = MutableStateFlow(0)
     private val notificationRequest = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
         refresh.value++
@@ -58,11 +89,54 @@ class MainActivity : ComponentActivity() {
             RouseTheme {
                 val revision by refresh.collectAsStateWithLifecycle()
                 val requested by graph.focusShortcut.collectAsStateWithLifecycle()
-                Home(graph, revision, requested, this::openAccess) {
-                    graph.focusShortcut.value = false
+                val seen by introSeen.collectAsStateWithLifecycle(initialValue = null)
+                val active by remember(graph) { graph.wake.dao.watchRinging() }.collectAsStateWithLifecycle(null)
+                var replay by rememberSaveable { mutableStateOf(false) }
+                var dismissed by rememberSaveable { mutableStateOf(false) }
+                var fromWakeResult by rememberSaveable { mutableStateOf(false) }
+                var setupTime by rememberSaveable { mutableStateOf<Int?>(null) }
+                LaunchedEffect(active?.id) {
+                    if (active != null && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) openRing()
+                }
+                when {
+                    (replay || seen == false && !dismissed && !fromWakeResult) && !requested -> Onboarding(replay) { minutes ->
+                        setupTime = minutes
+                        replay = false
+                        dismissed = true
+                        if (seen != true) {
+                            lifecycleScope.launch {
+                                try {
+                                    preferences.edit { it[IntroSeen] = true }
+                                } catch (error: IOException) {
+                                    android.util.Log.w("iRouse", "Could not persist onboarding completion", error)
+                                }
+                            }
+                        }
+                    }
+                    seen == null && !requested -> Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {}
+                    else -> Home(
+                        graph = graph,
+                        revision = revision,
+                        requested = requested,
+                        active = active != null,
+                        setupTime = setupTime,
+                        clearSetup = { setupTime = null },
+                        access = this::openAccess,
+                        appResume = this::openRing,
+                        showGuide = { replay = true },
+                        consumeRequest = {
+                            fromWakeResult = true
+                            replay = false
+                            graph.focusShortcut.value = false
+                        },
+                    )
                 }
             }
         }
+    }
+
+    private fun openRing() {
+        startActivity(Intent(this, RingActivity::class.java))
     }
 
     override fun onResume() {
@@ -108,128 +182,157 @@ private fun Home(
     graph: RouseGraph,
     revision: Int,
     requested: Boolean,
+    active: Boolean,
+    setupTime: Int?,
+    clearSetup: () -> Unit,
     access: (Access) -> Unit,
+    appResume: () -> Unit,
+    showGuide: () -> Unit,
     consumeRequest: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    var editId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var editId by rememberSaveable { mutableStateOf(if (setupTime != null) 0L else null) }
     var permissions by rememberSaveable { mutableStateOf(false) }
     val alarms by remember(graph) { graph.wake.dao.watchAlarms() }.collectAsStateWithLifecycle(emptyList())
     val labels by remember(graph) { graph.personal.dao().labels() }.collectAsStateWithLifecycle(emptyList())
     val tones by remember(graph) { graph.personal.dao().tones() }.collectAsStateWithLifecycle(emptyList())
-    val active by remember(graph) { graph.wake.dao.watchRinging() }.collectAsStateWithLifecycle(null)
     val check by remember(graph) { graph.wake.dao.watchCheck() }.collectAsStateWithLifecycle(null)
     val selected = alarms.firstOrNull { it.id == editId }
-    val context = androidx.compose.ui.platform.LocalContext.current
     val needsAccess = remember(revision) {
         !graph.clock.canSchedule || !graph.notifications.canNotify ||
             !graph.notifications.canShowFullScreen || !graph.notifications.alarmChannelEnabled
     }
-    val appResume = remember { { context.startActivity(Intent(context, RingActivity::class.java)) } }
-    LaunchedEffect(active?.id) { if (active != null && context is MainActivity &&
-        context.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) appResume() }
+    fun closeEditor() {
+        editId = null
+        clearSetup()
+    }
     LaunchedEffect(requested) {
         if (requested) {
             tab = 1
-            editId = null
+            closeEditor()
             graph.focus.startFirstTask()
             consumeRequest()
         }
     }
-    BackHandler(editId != null) { editId = null }
+    BackHandler(editId != null, ::closeEditor)
+    val tabState = rememberSaveableStateHolder()
     Scaffold(
         modifier = Modifier.fillMaxSize().semantics { testTagsAsResourceId = true },
         containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = {
-            if (editId == null) {
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                    val keys = listOf(R.string.nav_alarms, R.string.nav_focus, R.string.nav_records)
-                    keys.forEachIndexed { index, key ->
-                        val picked = index == tab
-                        NavigationBarItem(
-                            selected = picked,
-                            onClick = { tab = index },
-                            label = { Text(stringResource(key)) },
-                            icon = { TabSymbol(index, if (picked) MaterialTheme.colorScheme.onPrimaryContainer
-                                else MaterialTheme.colorScheme.onSurfaceVariant) },
-                            colors = NavigationBarItemDefaults.colors(
-                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                selectedTextColor = MaterialTheme.colorScheme.onSurface,
-                            ),
+        bottomBar = { if (editId == null) TabDock(tab) { tab = it } },
+    ) { padding ->
+        Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding), contentAlignment = Alignment.TopCenter) {
+            Column(Modifier.widthIn(max = ContentWidth).fillMaxSize()) {
+                val opened = editId
+                if (opened != null) {
+                    if (opened == 0L || selected != null) androidx.compose.runtime.key(opened) {
+                        AlarmEditor(
+                            alarm = selected,
+                            name = labels.firstOrNull { it.id == selected?.id }?.text.orEmpty(),
+                            tones = tones,
+                            graph = graph,
+                            setupTime = setupTime,
+                            close = ::closeEditor,
+                            save = { alarm, name ->
+                                scope.launch {
+                                    graph.wake.save(alarm, name)
+                                    closeEditor()
+                                    if (!graph.clock.canSchedule || !graph.notifications.canNotify ||
+                                        !graph.notifications.canShowFullScreen || !graph.notifications.alarmChannelEnabled) {
+                                        permissions = true
+                                    }
+                                }
+                            },
                         )
                     }
-                }
-            }
-        },
-    ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize()) {
-            val opened = editId
-            if (opened != null) {
-                if (opened == 0L || selected != null) androidx.compose.runtime.key(opened) {
-                    AlarmEditor(
-                        alarm = selected,
-                        name = labels.firstOrNull { it.id == selected?.id }?.text.orEmpty(),
-                        tones = tones,
-                        graph = graph,
-                        close = { editId = null },
-                        save = { alarm, name ->
-                            scope.launch {
-                                graph.wake.save(alarm, name)
-                                editId = null
-                                if (!graph.clock.canSchedule || !graph.notifications.canNotify ||
-                                    !graph.notifications.canShowFullScreen || !graph.notifications.alarmChannelEnabled) {
-                                    permissions = true
+                } else {
+                    if (active || check != null) Group(Modifier.padding(horizontal = 20.dp, vertical = 5.dp)) {
+                        if (active) SettingRow(stringResource(R.string.alarm_open), onClick = appResume) {
+                            Sunrise()
+                        }
+                        val validation = check
+                        if (validation != null) {
+                            Row(
+                                Modifier.fillMaxWidth().padding(12.dp),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Label(stringResource(R.string.check_title))
+                                    Caption(stringResource(R.string.check_hint))
                                 }
+                                Action(stringResource(R.string.i_am_up), {
+                                    scope.launch { graph.wake.confirm(validation.id, validation.actionAt) }
+                                })
                             }
-                        },
-                    )
-                }
-            } else {
-                if (active != null || check != null) Group(Modifier.padding(horizontal = 18.dp, vertical = 5.dp)) {
-                    if (active != null) SettingRow(stringResource(R.string.alarm_open), onClick = appResume) {
-                        Sunrise()
-                    }
-                    val validation = check
-                    if (validation != null) {
-                        Row(
-                            Modifier.fillMaxWidth().padding(12.dp),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            Column(Modifier.weight(1f)) {
-                                Label(stringResource(R.string.check_title))
-                                Caption(stringResource(R.string.check_hint))
-                            }
-                            Action(stringResource(R.string.i_am_up), {
-                                scope.launch { graph.wake.confirm(validation.id, validation.actionAt) }
-                            })
                         }
                     }
-                }
-                when (tab) {
-                    0 -> AlarmsHome(
-                        alarms, labels.associate { it.id to it.text }, needsAccess,
-                        add = { editId = 0L }, edit = { editId = it.id }, permissions = { permissions = true },
-                        enable = { item, flag ->
-                            scope.launch {
-                                graph.wake.enable(item, flag)
-                                if (flag && needsAccess) permissions = true
-                            }
-                        },
-                        skip = { scope.launch { graph.wake.skip(it) } },
-                        unskip = { item ->
-                            scope.launch { graph.wake.save(item.copy(skippedDay = Long.MIN_VALUE),
-                                labels.firstOrNull { it.id == item.id }?.text.orEmpty(), clearSkip = true) }
-                        },
-                        delete = { scope.launch { graph.wake.delete(it) } },
-                    )
-                    1 -> FocusHome(graph.focus)
-                    2 -> HistoryHome(graph)
+                    tabState.SaveableStateProvider(tab) {
+                        when (tab) {
+                            0 -> AlarmsHome(
+                                alarms, labels.associate { it.id to it.text }, needsAccess,
+                                add = { editId = 0L }, edit = { editId = it.id }, permissions = { permissions = true },
+                                guide = showGuide,
+                                enable = { item, flag ->
+                                    scope.launch {
+                                        graph.wake.enable(item, flag)
+                                        if (flag && needsAccess) permissions = true
+                                    }
+                                },
+                                skip = { scope.launch { graph.wake.skip(it) } },
+                                unskip = { item ->
+                                    scope.launch { graph.wake.save(item.copy(skippedDay = Long.MIN_VALUE),
+                                        labels.firstOrNull { it.id == item.id }?.text.orEmpty(), clearSkip = true) }
+                                },
+                                delete = { scope.launch { graph.wake.delete(it) } },
+                            )
+                            1 -> FocusHome(graph.focus)
+                            2 -> HistoryHome(graph)
+                        }
+                    }
                 }
             }
         }
     }
     if (permissions) AccessDialog(graph, revision, access, { permissions = false })
+}
+
+@Composable
+private fun TabDock(tab: Int, select: (Int) -> Unit) {
+    Box(
+        Modifier.fillMaxWidth()
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
+            .padding(horizontal = 20.dp, vertical = 7.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Surface(
+            Modifier.widthIn(max = 450.dp).fillMaxWidth(),
+            shape = RoundedCornerShape(27.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        ) {
+            Row(Modifier.selectableGroup().padding(5.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                listOf(R.string.nav_alarms, R.string.nav_focus, R.string.nav_records).forEachIndexed { index, key ->
+                    val picked = index == tab
+                    val shape = RoundedCornerShape(22.dp)
+                    val colors = MaterialTheme.colorScheme
+                    val ink = if (picked) colors.onPrimaryContainer else colors.onSurfaceVariant
+                    Column(
+                        Modifier.weight(1f).clip(shape)
+                            .then(if (picked) Modifier.background(colors.primaryContainer) else Modifier)
+                            .selectable(picked, role = Role.Tab, onClick = { select(index) })
+                            .defaultMinSize(minHeight = 54.dp).padding(horizontal = 4.dp, vertical = 5.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        TabSymbol(index, ink)
+                        Text(stringResource(key), style = MaterialTheme.typography.labelMedium,
+                            color = ink, textAlign = TextAlign.Center)
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -246,7 +349,10 @@ private fun AccessDialog(graph: RouseGraph, revision: Int, open: (Access) -> Uni
         onDismissRequest = close,
         title = { Text(stringResource(R.string.readiness)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(
+                Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
                 if (missing.isEmpty()) Caption(stringResource(R.string.access_ready))
                 missing.forEach { (kind, label) ->
                     Action(stringResource(label), { open(kind) }, Modifier.fillMaxWidth(), primary = false)

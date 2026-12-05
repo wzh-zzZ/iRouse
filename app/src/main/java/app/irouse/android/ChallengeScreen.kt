@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,7 +15,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -66,79 +69,91 @@ class RingActivity : ComponentActivity() {
                 var snoozeError by remember { mutableStateOf(false) }
                 val run = running
                 Surface(Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }, color = MaterialTheme.colorScheme.background) {
-                    Column(
-                        Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState())
-                            .padding(horizontal = 22.dp, vertical = 14.dp),
-                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                    Box(
+                        Modifier.fillMaxSize().safeDrawingPadding(),
+                        contentAlignment = Alignment.TopCenter,
                     ) {
-                        if (run != null) {
-                            if (lastId != run.id) LaunchedEffect(run.id) {
-                                lastId = run.id
-                                complete = false
-                                snoozeError = false
-                            }
-                            var label by remember(run.id) { mutableStateOf("") }
-                            LaunchedEffect(run.id) { label = graph.wake.label(run.alarmId) }
-                            var now by remember { mutableStateOf(System.currentTimeMillis()) }
-                            LaunchedEffect(Unit) {
-                                while (true) {
-                                    now = System.currentTimeMillis()
-                                    delay(1_000)
+                        Column(
+                            Modifier.widthIn(max = ContentWidth).fillMaxSize().verticalScroll(rememberScrollState())
+                                .padding(horizontal = 20.dp, vertical = 14.dp),
+                            verticalArrangement = Arrangement.spacedBy(14.dp),
+                        ) {
+                            if (run != null) {
+                                if (lastId != run.id) LaunchedEffect(run.id) {
+                                    lastId = run.id
+                                    complete = false
+                                    snoozeError = false
                                 }
-                            }
-                            Row(
-                                Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Sunrise()
-                                Label(stringResource(R.string.app_name))
-                            }
-                            Text(
-                                if (run.verification) stringResource(R.string.recheck_alarm)
-                                else label.ifBlank { stringResource(R.string.alarm_default) },
-                                style = MaterialTheme.typography.titleLarge,
-                            )
-                            TimeText(deviceTime(now), compact = true)
-                            androidx.compose.runtime.key(run.id, run.seed) {
-                                ChallengeBody(run.options, run.seed, run.progress, busy) { answer ->
-                                    if (!busy) {
-                                        busy = true
-                                        scope.launch {
-                                            try { if (graph.wake.answer(run.id, run.progress, answer)) complete = true }
-                                            finally { busy = false }
+                                var label by remember(run.id) { mutableStateOf("") }
+                                LaunchedEffect(run.id) { label = graph.wake.label(run.alarmId) }
+                                var now by remember { mutableStateOf(System.currentTimeMillis()) }
+                                LaunchedEffect(Unit) {
+                                    while (true) {
+                                        now = System.currentTimeMillis()
+                                        delay(1_000)
+                                    }
+                                }
+                                DawnCard {
+                                    Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Row(
+                                            horizontalArrangement = Arrangement.spacedBy(7.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            Sunrise()
+                                            Label(stringResource(R.string.app_name))
+                                        }
+                                        TimeText(deviceTime(now))
+                                        SectionTitle(
+                                            if (run.verification) stringResource(R.string.recheck_alarm)
+                                            else label.ifBlank { stringResource(R.string.alarm_default) },
+                                        )
+                                    }
+                                }
+                                androidx.compose.runtime.key(run.id, run.seed) {
+                                    ChallengeBody(run.options, run.seed, run.progress, busy) { answer ->
+                                        if (!busy) {
+                                            busy = true
+                                            scope.launch {
+                                                try { if (graph.wake.answer(run.id, run.progress, answer)) complete = true }
+                                                finally { busy = false }
+                                            }
                                         }
                                     }
                                 }
-                            }
-                            if (run.options.snooze && run.snoozes == 0 && !run.verification) {
-                                Action(stringResource(R.string.snooze_button), {
-                                    if (!busy) {
-                                        busy = true
-                                        scope.launch {
-                                            try {
-                                                if (graph.wake.snooze(run.id)) finish() else snoozeError = true
-                                            } finally { busy = false }
+                                if (run.options.snooze && run.snoozes == 0 && !run.verification) {
+                                    Action(stringResource(R.string.snooze_button), {
+                                        if (!busy) {
+                                            busy = true
+                                            scope.launch {
+                                                try {
+                                                    if (graph.wake.snooze(run.id)) finish() else snoozeError = true
+                                                } finally { busy = false }
+                                            }
                                         }
+                                    }, Modifier.fillMaxWidth(), primary = false)
+                                    if (snoozeError) Caption(stringResource(R.string.snooze_error))
+                                }
+                            } else if (complete) {
+                                DawnCard {
+                                    Column(Modifier.padding(20.dp)) {
+                                        DawnHorizon(Modifier.fillMaxWidth().height(140.dp))
+                                        PageHeading(stringResource(R.string.completed_challenge))
                                     }
-                                }, Modifier.fillMaxWidth(), primary = false)
-                                if (snoozeError) Caption(stringResource(R.string.snooze_error))
+                                }
+                                if (userUnlocked) {
+                                    Action(stringResource(R.string.go_focus), {
+                                        graph.focusShortcut.value = true
+                                        startActivity(Intent(this@RingActivity, MainActivity::class.java)
+                                            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+                                        finish()
+                                    }, Modifier.fillMaxWidth())
+                                }
+                                Action(stringResource(R.string.close), { finish() }, Modifier.fillMaxWidth(), primary = false)
+                            } else {
+                                PageHeading(stringResource(R.string.app_name))
+                                Caption(stringResource(R.string.alarm_idle))
+                                Action(stringResource(R.string.close), { finish() }, Modifier.fillMaxWidth(), primary = false)
                             }
-                        } else if (complete) {
-                            Sunrise()
-                            PageHeading(stringResource(R.string.completed_challenge))
-                            if (userUnlocked) {
-                                Action(stringResource(R.string.go_focus), {
-                                    graph.focusShortcut.value = true
-                                    startActivity(Intent(this@RingActivity, MainActivity::class.java)
-                                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
-                                    finish()
-                                }, Modifier.fillMaxWidth())
-                            }
-                            Action(stringResource(R.string.close), { finish() }, Modifier.fillMaxWidth(), primary = false)
-                        } else {
-                            PageHeading(stringResource(R.string.app_name))
-                            Caption(stringResource(R.string.alarm_idle))
-                            Action(stringResource(R.string.close), { finish() }, Modifier.fillMaxWidth(), primary = false)
                         }
                     }
                 }
@@ -191,7 +206,7 @@ private fun ChallengeBody(
                 Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(stringResource(challengeKey(challenge.kind)), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                SectionTitle(stringResource(challengeKey(challenge.kind)), Modifier.weight(1f))
                 Caption(stringResource(R.string.progress, progress.step, challenge.size),
                     Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             }
@@ -216,6 +231,7 @@ private fun ChallengeBody(
                         Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.answer)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = { submit() }), singleLine = true,
+                        shape = RoundedCornerShape(16.dp),
                     )
                     Action(stringResource(R.string.check_answer), ::submit, Modifier.fillMaxWidth(),
                         enabled = !pending && answer.toIntOrNull() != null)

@@ -35,7 +35,6 @@
     <string name="new_alarm">新規アラーム</string>
     <string name="alarm_name">名前</string>
     <string name="alarm_default">起床</string>
-    <string name="time_label">時刻</string>
     <string name="repeat_label">繰り返し</string>
     <string name="once">1回だけ</string>
     <string name="daily">毎日</string>
@@ -149,4 +148,18 @@
     <string name="access_ready">アラームに必要な権限はすべて許可されています。</string>
     <string name="alarm_idle">鳴っているアラームはありません。</string>
     <string name="duration_decimal_min">%1$s分</string>
+    <string name="intro_welcome">小さなチャレンジで目を覚ます</string>
+    <string name="intro_welcome_hint">短いチャレンジをクリアしてアラームを止めましょう。起きたら、最初のタスクに集中する時間を取りましょう。</string>
+    <string name="intro_try">チャレンジを試す</string>
+    <string name="intro_try_hint">正しい答えをタップして、アラームの計算チャレンジを試しましょう。</string>
+    <string name="intro_correct">正解です。</string>
+    <string name="intro_time">何時に起きますか？</string>
+    <string name="intro_time_hint">起きる時刻を選びましょう。保存前にアラーム音とチャレンジを設定できます。</string>
+    <string name="intro_change_time">時刻を変更</string>
+    <string name="intro_skip">スキップ</string>
+    <string name="intro_continue">続ける</string>
+    <string name="intro_review">アラームを設定</string>
+    <string name="intro_explore">iRouse を見る</string>
+    <string name="intro_guide">使い方ガイド</string>
+    <string name="alarm_enable_hint">アラームをオンにして、次の起床時刻を設定しましょう。</string>
 </resources>

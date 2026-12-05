@@ -1,10 +1,10 @@
 package app.irouse.android
 
-import android.app.TimePickerDialog
 import android.text.format.DateFormat
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -13,12 +13,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
@@ -28,10 +34,12 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -45,9 +53,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -70,6 +84,7 @@ fun AlarmsHome(
     add: () -> Unit,
     edit: (WakeAlarm) -> Unit,
     permissions: () -> Unit,
+    guide: () -> Unit,
     enable: (WakeAlarm, Boolean) -> Unit,
     skip: (WakeAlarm) -> Unit,
     unskip: (WakeAlarm) -> Unit,
@@ -85,58 +100,96 @@ fun AlarmsHome(
     }
     val next = alarms.filter { it.enabled && it.nextAt > now }.minByOrNull { it.nextAt }
     val first = stringResource(R.string.alarm_default)
+    val density = LocalDensity.current
+    val dialFits = density.fontScale <= 1.3f &&
+        with(density) { LocalWindowInfo.current.containerSize.width.toDp() >= 385.dp }
+    val zone = ZoneId.systemDefault()
+    val currentDay = Instant.ofEpochMilli(now).atZone(zone).toLocalDate().toEpochDay()
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        PageHeading(stringResource(R.string.app_name)) {
-            Action(stringResource(R.string.add_alarm), add)
-        }
-        Group {
-            Column(Modifier.padding(horizontal = 21.dp, vertical = 20.dp)) {
-                Row(
-                    Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Label(stringResource(R.string.next_alarm))
-                    Sunrise()
+        Column {
+            Row(
+                Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Sunrise(Modifier.size(25.dp))
+                Text(stringResource(R.string.app_name), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                val guideLabel = stringResource(R.string.intro_guide)
+                IconButton(guide, Modifier.semantics { contentDescription = guideLabel }) {
+                    Surface(shape = RoundedCornerShape(100.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
+                        Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
+                            Text("?", Modifier.clearAndSetSemantics {},
+                                style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                        }
+                    }
                 }
-                Spacer(Modifier.height(8.dp))
-                if (next == null) {
-                    Text(stringResource(R.string.no_next), style = MaterialTheme.typography.headlineMedium)
-                    Caption(stringResource(R.string.no_next_hint), Modifier.padding(top = 6.dp))
-                } else {
-                    TimeText(deviceTime(next.nextAt))
-                    Caption("${scheduleDay(next.nextAt, now)} · ${stringResource(R.string.until_alarm, shortDuration(next.nextAt - now))}")
-                    val label = labels[next.id].orEmpty()
-                    if (label.isNotBlank()) Label(label)
+            }
+            PageHeading(stringResource(R.string.nav_alarms)) {
+                if (alarms.isNotEmpty()) {
+                    val addLabel = stringResource(R.string.add_alarm)
+                    IconButton(add, Modifier.semantics { contentDescription = addLabel }) {
+                        Surface(shape = RoundedCornerShape(15.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                            Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                                val ink = MaterialTheme.colorScheme.onPrimaryContainer
+                                Canvas(Modifier.size(17.dp)) {
+                                    drawLine(ink, Offset(0f, center.y), Offset(size.width, center.y), 2.dp.toPx(), StrokeCap.Round)
+                                    drawLine(ink, Offset(center.x, 0f), Offset(center.x, size.height), 2.dp.toPx(), StrokeCap.Round)
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
-        if (needsAccess) Group {
-            SettingRow(stringResource(R.string.readiness), onClick = permissions) {
-                Text("›", color = MaterialTheme.colorScheme.primary)
+        DawnCard {
+            Column(Modifier.padding(21.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (next == null) {
+                    if (alarms.isEmpty()) {
+                        DawnHorizon(Modifier.fillMaxWidth().height(124.dp))
+                    }
+                    SectionTitle(stringResource(R.string.no_next))
+                    Caption(stringResource(if (alarms.isEmpty()) R.string.no_next_hint else R.string.alarm_enable_hint))
+                    if (alarms.isEmpty()) Action(stringResource(R.string.add_alarm), add, Modifier.fillMaxWidth())
+                } else {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Label(stringResource(R.string.next_alarm))
+                            TimeText(deviceTime(next.nextAt))
+                            Caption(scheduleDay(next.nextAt, now))
+                            val alarmLabel = labels[next.id].orEmpty()
+                            if (alarmLabel.isNotBlank()) Caption(alarmLabel)
+                        }
+                        if (dialFits) {
+                            val localTime = Instant.ofEpochMilli(next.nextAt).atZone(zone)
+                            DawnDial(localTime.hour, localTime.minute, Modifier.size(83.dp))
+                        }
+                    }
+                    val countdown = stringResource(R.string.until_alarm, shortDuration(next.nextAt - now))
+                    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface) {
+                        Text(countdown, Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
+                    }
+                }
             }
         }
         if (alarms.isNotEmpty()) {
-            Text(stringResource(R.string.alarms_heading), style = MaterialTheme.typography.titleLarge)
+            SectionTitle(stringResource(R.string.alarms_heading))
             Group {
                 alarms.forEachIndexed { index, alarm ->
                     if (index > 0) GroupLine()
                     val onOff = stringResource(if (alarm.enabled) R.string.disable_alarm else R.string.enable_alarm)
-                    val zone = ZoneId.systemDefault()
-                    val currentDay = Instant.ofEpochMilli(now).atZone(zone).toLocalDate().toEpochDay()
+                    val alarmLabel = labels[alarm.id].orEmpty().ifBlank { first }
                     val futureSkip = alarm.skippedDay >= currentDay
-                    Row(Modifier.fillMaxWidth().padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(
                             Modifier.weight(1f).clickable(role = Role.Button) { edit(alarm) }
                                 .padding(start = 14.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
                         ) {
-                            Text(
-                                wallTime(alarm.hour, alarm.minute), style = MaterialTheme.typography.headlineMedium,
-                                color = if (alarm.enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Label(labels[alarm.id].orEmpty().ifBlank { first })
+                            TimeText(wallTime(alarm.hour, alarm.minute), compact = true, muted = !alarm.enabled)
+                            Label(alarmLabel)
                             Caption(repeatText(alarm.days))
                             if (futureSkip && alarm.enabled) Caption(stringResource(R.string.skipped_next))
                         }
@@ -173,6 +226,11 @@ fun AlarmsHome(
                 }
             }
         }
+        if (needsAccess) Group {
+            SettingRow(stringResource(R.string.readiness), onClick = permissions) {
+                Text("›", color = MaterialTheme.colorScheme.primary)
+            }
+        }
         Spacer(Modifier.height(12.dp))
     }
     removing?.let { alarm ->
@@ -193,13 +251,14 @@ fun AlarmEditor(
     name: String,
     tones: List<ImportedTone>,
     graph: RouseGraph,
+    setupTime: Int?,
     close: () -> Unit,
     save: (WakeAlarm, String) -> Unit,
 ) {
     val initial = alarm?.options ?: AlarmOptions()
     val defaultTime = remember { LocalDateTime.now().plusMinutes(1) }
-    var hour by rememberSaveable { mutableIntStateOf(alarm?.hour ?: defaultTime.hour) }
-    var minute by rememberSaveable { mutableIntStateOf(alarm?.minute ?: defaultTime.minute) }
+    var hour by rememberSaveable { mutableIntStateOf(alarm?.hour ?: setupTime?.div(60) ?: defaultTime.hour) }
+    var minute by rememberSaveable { mutableIntStateOf(alarm?.minute ?: setupTime?.rem(60) ?: defaultTime.minute) }
     var text by rememberSaveable { mutableStateOf(name) }
     var typed by rememberSaveable { mutableStateOf(false) }
     var mode by rememberSaveable {
@@ -220,6 +279,7 @@ fun AlarmEditor(
     var sheet by rememberSaveable { mutableIntStateOf(0) }
     var seed by rememberSaveable { mutableLongStateOf(Random.nextLong()) }
     var saving by remember { mutableStateOf(false) }
+    val editorScroll = rememberScrollState()
     val settings = AlarmOptions(tone, gradual, vibrate, ChallengeKind.valueOf(challenge),
         Difficulty.valueOf(difficulty), snooze, recheck)
     val context = LocalContext.current
@@ -236,27 +296,52 @@ fun AlarmEditor(
         PracticeScreen(settings, seed) { sheet = 0 }
         return
     }
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+    EditorPage(
+        title = stringResource(if (alarm == null) R.string.new_alarm else R.string.edit_alarm),
+        closeLabel = stringResource(R.string.cancel),
+        close = close,
+        commitLabel = stringResource(R.string.save),
+        commitEnabled = !saving && (mode != 2 || days != 0),
+        scroll = editorScroll,
+        commit = {
+            saving = true
+            val repeat = when (mode) {
+                0 -> 0
+                1 -> AlarmCalendar.EVERY_DAY
+                else -> days
+            }
+            val updated = (alarm ?: WakeAlarm(hour = hour, minute = minute)).copy(
+                hour = hour, minute = minute, days = repeat, options = settings, enabled = alarm?.enabled ?: true,
+            )
+            save(updated, text)
+        },
     ) {
-        PageHeading(stringResource(if (alarm == null) R.string.new_alarm else R.string.edit_alarm)) {
-            TextButton(onClick = close) { Text(stringResource(R.string.cancel)) }
-        }
-        Group {
-            Column(
-                Modifier.fillMaxWidth().clickable(role = Role.Button) {
-                    TimePickerDialog(context, { _, h, m -> hour = h; minute = m }, hour, minute,
-                        DateFormat.is24HourFormat(context)).show()
-                }.padding(horizontal = 18.dp, vertical = 12.dp),
+        DawnCard(Modifier.clickable(role = Role.Button) {
+            showTimePicker(context, hour, minute) { h, m ->
+                hour = h
+                minute = m
+            }
+        }) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 19.dp, vertical = 15.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
-                Caption(stringResource(R.string.time_label))
-                TimeText(wallTime(hour, minute), compact = true)
+                Column(Modifier.weight(1f)) {
+                    TimeText(wallTime(hour, minute), compact = true)
+                    Label(stringResource(R.string.intro_change_time))
+                }
+                if (LocalConfiguration.current.fontScale <= 1.3f) DawnDial(hour, minute, Modifier.size(68.dp))
             }
         }
         OutlinedTextField(
             text, { typed = true; text = it.take(100) }, Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.alarm_name)) }, singleLine = true,
+            shape = RoundedCornerShape(16.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+            ),
         )
         Group {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
@@ -272,7 +357,7 @@ fun AlarmEditor(
                                 selected = days and bit != 0,
                                 onClick = { days = days xor bit },
                                 label = { Text(day.getDisplayName(TextStyle.SHORT, locale)) },
-                                modifier = Modifier.height(49.dp).widthIn(min = 48.dp)
+                                modifier = Modifier.heightIn(min = 49.dp).widthIn(min = 48.dp)
                                     .semantics { contentDescription = full },
                             )
                         }
@@ -308,26 +393,23 @@ fun AlarmEditor(
             GroupLine()
             ToggleRow(R.string.recheck, recheck, { recheck = it }, R.string.recheck_hint)
         }
-        Action(stringResource(R.string.save), {
-            saving = true
-            val repeat = when (mode) { 0 -> 0; 1 -> AlarmCalendar.EVERY_DAY; else -> days }
-            val updated = (alarm ?: WakeAlarm(hour = hour, minute = minute)).copy(
-                hour = hour, minute = minute, days = repeat, options = settings, enabled = alarm?.enabled ?: true,
-            )
-            save(updated, text)
-        }, Modifier.fillMaxWidth(), enabled = !saving && (mode != 2 || days != 0))
-        Spacer(Modifier.height(12.dp))
     }
 }
 
 @Composable
 private fun Choices(labels: List<Int>, picked: Int, select: (Int) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+    val grid = labels.size == 4
+    FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(7.dp),
+        maxItemsInEachRow = if (grid) 2 else Int.MAX_VALUE,
+    ) {
         labels.forEachIndexed { index, label ->
             FilterChip(
                 selected = index == picked, onClick = { select(index) },
                 label = { Text(stringResource(label)) },
-                modifier = Modifier.height(49.dp).widthIn(min = 48.dp),
+                modifier = Modifier.heightIn(min = 49.dp).widthIn(min = 48.dp)
+                    .then(if (grid) Modifier.weight(1f) else Modifier),
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                     selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -402,23 +484,24 @@ private fun ToneChooser(
             player.start(value, alarm = false) { preview = null }
         }
     }
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+    EditorPage(
+        title = stringResource(R.string.tone_label),
+        closeLabel = stringResource(R.string.back),
+        close = back,
+        commitLabel = stringResource(R.string.tone_use),
+        commitEnabled = !importing,
+        commit = { save(choice) },
     ) {
-        PageHeading(stringResource(R.string.tone_label)) {
-            TextButton(onClick = back) { Text(stringResource(R.string.back)) }
-        }
-        Text(stringResource(R.string.tone_builtins), style = MaterialTheme.typography.titleLarge)
-        Group {
+        SectionTitle(stringResource(R.string.tone_builtins))
+        Group(Modifier.selectableGroup()) {
             listOf("dawn", "orbit", "system").forEachIndexed { index, id ->
                 if (index != 0) GroupLine()
                 AudioChoice(toneName(id, tones), choice == id, preview == id, { choice = id }, { toggle(id) })
             }
         }
         if (tones.isNotEmpty()) {
-            Text(stringResource(R.string.tone_files), style = MaterialTheme.typography.titleLarge)
-            Group {
+            SectionTitle(stringResource(R.string.tone_files))
+            Group(Modifier.selectableGroup()) {
                 tones.forEachIndexed { index, tone ->
                     if (index > 0) GroupLine()
                     AudioChoice(tone.name, choice == tone.key, preview == tone.key, { choice = tone.key }, { toggle(tone.key) })
@@ -428,7 +511,6 @@ private fun ToneChooser(
         Action(stringResource(if (importing) R.string.tone_importing else R.string.tone_import),
             { stop(); picker.launch(arrayOf("audio/*")) }, Modifier.fillMaxWidth(), primary = false, enabled = !importing)
         error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
-        Action(stringResource(R.string.tone_use), { save(choice) }, Modifier.fillMaxWidth(), enabled = !importing)
     }
 }
 
@@ -437,10 +519,12 @@ private fun AudioChoice(label: String, picked: Boolean, playing: Boolean, pick: 
     val preview = stringResource(if (playing) R.string.tone_stop else R.string.tone_preview, label)
     Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(
-            Modifier.weight(1f).clickable(role = Role.RadioButton, onClick = pick).padding(horizontal = 6.dp, vertical = 5.dp),
+            Modifier.weight(1f).selectable(picked, role = Role.RadioButton, onClick = pick)
+                .defaultMinSize(minHeight = 48.dp).padding(horizontal = 12.dp, vertical = 5.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            RadioButton(selected = picked, onClick = pick)
+            RadioButton(selected = picked, onClick = null)
             Text(label, Modifier.padding(end = 4.dp))
         }
         IconButton(toggle, Modifier.semantics { contentDescription = preview }) {

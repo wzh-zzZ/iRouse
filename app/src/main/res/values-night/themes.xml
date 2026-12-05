@@ -1,7 +1,7 @@
 <resources>
     <style name="Theme.IRouse.Base" parent="android:style/Theme.Material.NoActionBar">
-        <item name="android:colorAccent">#F0BC79</item>
+        <item name="android:colorAccent">#FFCB84</item>
         <item name="android:windowActionModeOverlay">true</item>
-        <item name="android:windowBackground">#191713</item>
+        <item name="android:windowBackground">#131210</item>
     </style>
 </resources>

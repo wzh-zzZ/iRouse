@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-private val Context.preferences by preferencesDataStore(name = "focus_preferences")
+internal val Context.preferences by preferencesDataStore(name = "focus_preferences")
 
 data class FocusPreset(val work: Int = 25, val rest: Int = 5)
 

@@ -35,7 +35,6 @@
     <string name="new_alarm">新建鬧鐘</string>
     <string name="alarm_name">名稱</string>
     <string name="alarm_default">起床</string>
-    <string name="time_label">時間</string>
     <string name="repeat_label">重復</string>
     <string name="once">僅一次</string>
     <string name="daily">每天</string>
@@ -149,4 +148,18 @@
     <string name="access_ready">鬧鐘權限已就緒。</string>
     <string name="alarm_idle">沒有正在響鈴的鬧鐘。</string>
     <string name="duration_decimal_min">%1$s 分鐘</string>
+    <string name="intro_welcome">用一個小挑戰開啟早晨</string>
+    <string name="intro_welcome_hint">完成一個小挑戰來關閉鬧鐘。起床後，可以為第一項待辦開啟專注計時。</string>
+    <string name="intro_try">試一道題</string>
+    <string name="intro_try_hint">點選正確答案，體驗響鈴時的數學挑戰。</string>
+    <string name="intro_correct">答對了。</string>
+    <string name="intro_time">想幾點起床？</string>
+    <string name="intro_time_hint">先選起床時間，儲存前還可以設定鈴聲和挑戰。</string>
+    <string name="intro_change_time">更改時間</string>
+    <string name="intro_skip">略過</string>
+    <string name="intro_continue">繼續</string>
+    <string name="intro_review">設定鬧鐘</string>
+    <string name="intro_explore">先看看 iRouse</string>
+    <string name="intro_guide">使用指南</string>
+    <string name="alarm_enable_hint">開啟一項鬧鐘，安排下次起床。</string>
 </resources>

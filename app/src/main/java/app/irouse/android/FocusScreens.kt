@@ -26,6 +26,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -47,10 +48,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -111,53 +111,69 @@ fun FocusHome(focus: FocusEngine) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         PageHeading(stringResource(R.string.focus_title))
-        Group {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp),
+        DawnCard {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 19.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Label(stringResource(focusText))
                 if (incomplete && value.taskTitle.isNotBlank()) Caption(value.taskTitle)
                 TimerFace(displayMs, if (incomplete) value.targetMs else displayMs)
-                if (incomplete) {
+            }
+        }
+        when {
+            incomplete -> {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Action(stringResource(if (running) R.string.pause else R.string.resume),
                         { scope.launch { focus.toggle(value.token, value.segmentWallAt) } }, Modifier.fillMaxWidth())
                     Action(stringResource(R.string.end_session), { endDialog = true },
                         Modifier.fillMaxWidth(), primary = false)
                     if (paused) Caption(stringResource(R.string.focus_interrupted))
-                } else if (restReady) {
+                }
+            }
+            restReady -> {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Action(stringResource(R.string.rest_start), { scope.launch { focus.beginNext() } }, Modifier.fillMaxWidth())
                     Action(stringResource(R.string.rest_skip), {
                         scope.launch { focus.start(default.work, default.rest, currentTask?.id) }
                     }, Modifier.fillMaxWidth(), primary = false)
-                } else {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                }
+            }
+            else -> {
+                Group {
+                    FlowRow(
+                        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
                         listOf(FocusPreset(25, 5), FocusPreset(50, 10)).forEach { preset ->
                             FilterChip(
                                 default == preset, { scope.launch { focus.savePreset(preset.work, preset.rest) } },
                                 label = { Text(stringResource(R.string.focus_preset, preset.work, preset.rest)) },
-                                modifier = Modifier.height(48.dp),
+                                modifier = Modifier.heightIn(min = 48.dp),
                             )
                         }
                         FilterChip(
                             default !in listOf(FocusPreset(25, 5), FocusPreset(50, 10)), { custom = true },
-                            label = { Text(stringResource(R.string.focus_custom)) }, modifier = Modifier.height(48.dp),
+                            label = { Text(stringResource(R.string.focus_custom)) }, modifier = Modifier.heightIn(min = 48.dp),
                         )
                     }
                     if (openTasks.isNotEmpty()) {
-                        Box {
-                            Action(
-                                if (choice) stringResource(R.string.no_task) else currentTask?.title ?: stringResource(R.string.choose_task),
-                                { taskDialog = true; editing = TaskSelector }, Modifier.fillMaxWidth(), primary = false,
-                            )
+                        GroupLine()
+                        SettingRow(
+                            stringResource(R.string.choose_task),
+                            if (choice) stringResource(R.string.no_task) else currentTask?.title,
+                            onClick = { taskDialog = true; editing = TaskSelector },
+                        ) {
+                            Text("›", color = MaterialTheme.colorScheme.primary)
                         }
                     }
-                    Action(stringResource(R.string.focus_start), {
-                        scope.launch { focus.start(default.work, default.rest, if (choice) null else currentTask?.id) }
-                    }, Modifier.fillMaxWidth())
                 }
+                Action(stringResource(R.string.focus_start), {
+                    scope.launch { focus.start(default.work, default.rest, if (choice) null else currentTask?.id) }
+                }, Modifier.fillMaxWidth())
             }
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.tasks), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+            SectionTitle(stringResource(R.string.tasks), Modifier.weight(1f))
             TextButton(onClick = { editing = null; taskDialog = true }) { Text(stringResource(R.string.add_task)) }
         }
         Group {
@@ -234,13 +250,20 @@ private fun TimerFace(clock: Long, total: Long) {
     val seconds = (clock + 999) / 1000
     val time = if (seconds >= 3600) String.format(Locale.getDefault(), "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
         else String.format(Locale.getDefault(), "%02d:%02d", seconds / 60, seconds % 60)
+    if (LocalConfiguration.current.fontScale > 1.3f) {
+        TimeText(time, compact = true)
+        LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
+        return
+    }
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(190.dp).semantics { progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f) }) {
-            val stroke = 6.dp.toPx()
+        Canvas(Modifier.size(196.dp)) {
+            val stroke = 4.dp.toPx()
             val inset = Offset(stroke, stroke)
             val arcSize = Size(size.width - 2 * stroke, size.height - 2 * stroke)
             drawArc(muted, -90f, 360f, false, inset, arcSize, style = Stroke(stroke))
-            drawArc(accent, -90f, 360f * fraction, false, inset, arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
+            drawArc(accent, -90f, 360f * fraction, false, inset, arcSize,
+                alpha = if (fraction == 1f) .74f else 1f, style = Stroke(stroke, cap = StrokeCap.Round))
+            drawCircle(accent.copy(alpha = .14f), radius = size.minDimension * .425f, style = Stroke(1.dp.toPx()))
         }
         TimeText(time, compact = true)
     }
@@ -362,36 +385,42 @@ fun HistoryHome(graph: RouseGraph) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         PageHeading(stringResource(R.string.history_title))
-        Group {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Label(stringResource(R.string.today))
+        DawnCard {
+            Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                SectionTitle(stringResource(R.string.today))
                 Metrics(
                     formatMinutes(amounts.last()), stringResource(R.string.focus_minutes),
                     String.format(Locale.getDefault(), "%d", todayRounds), stringResource(R.string.rounds),
                 )
             }
-            GroupLine()
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Label(stringResource(R.string.week))
+        }
+        Group {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SectionTitle(stringResource(R.string.week))
                 Metrics(
                     formatMinutes(weekly), stringResource(R.string.focus_minutes),
                     String.format(Locale.getDefault(), "%d", rounds), stringResource(R.string.rounds),
                 )
-                val max = amounts.maxOrNull()?.coerceAtLeast(60_000) ?: 60_000
-                days.forEachIndexed { index, day ->
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Caption(day.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()), Modifier.widthIn(min = 38.dp))
-                        Box(Modifier.weight(1f).height(7.dp).clip(RoundedCornerShape(20.dp))
-                            .background(MaterialTheme.colorScheme.outlineVariant)) {
-                            Box(Modifier.fillMaxWidth(amounts[index].toFloat() / max)
-                                .height(7.dp).background(MaterialTheme.colorScheme.primary))
+                GroupLine()
+                val max = amounts.max().coerceAtLeast(60_000)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    days.forEachIndexed { index, day ->
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+                            Caption(day.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()), Modifier.widthIn(min = 40.dp))
+                            Box(Modifier.weight(1f).height(8.dp).clip(RoundedCornerShape(12.dp))
+                                .background(MaterialTheme.colorScheme.outlineVariant)) {
+                                Box(Modifier.fillMaxWidth(amounts[index].toFloat() / max)
+                                    .height(8.dp).clip(RoundedCornerShape(12.dp))
+                                    .background(MaterialTheme.colorScheme.primary))
+                            }
+                            Caption(formatMinutes(amounts[index]), Modifier.widthIn(min = 30.dp))
                         }
-                        Caption(formatMinutes(amounts[index]), Modifier.widthIn(min = 32.dp))
                     }
                 }
             }
         }
-        Text(stringResource(R.string.task_breakdown), style = MaterialTheme.typography.titleLarge)
+        SectionTitle(stringResource(R.string.task_breakdown))
         Group {
             if (byTask.isEmpty()) Caption(stringResource(R.string.no_focus_history), Modifier.padding(16.dp))
             byTask.forEachIndexed { index, task ->
@@ -401,7 +430,7 @@ fun HistoryHome(graph: RouseGraph) {
                 }
             }
         }
-        Text(stringResource(R.string.alarm_history), style = MaterialTheme.typography.titleLarge)
+        SectionTitle(stringResource(R.string.alarm_history))
         Group {
             if (wakeUps.isEmpty()) Caption(stringResource(R.string.no_wake_history), Modifier.padding(16.dp))
             wakeUps.forEachIndexed { index, run ->
