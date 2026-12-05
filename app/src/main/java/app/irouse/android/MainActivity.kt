@@ -16,16 +16,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -309,11 +306,11 @@ private fun TabDock(tab: Int, select: (Int) -> Unit) {
     val density = LocalDensity.current
     val largeType = density.fontScale > 1.3f
     val measurer = rememberTextMeasurer()
-    val labelPadding = with(density) { 20.dp.roundToPx() }
+    val labelPadding = with(density) { 8.dp.roundToPx() }
     Box(
         Modifier.fillMaxWidth()
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
-            .padding(horizontal = 20.dp, vertical = 7.dp),
+            .padding(horizontal = if (largeType) 8.dp else 20.dp, vertical = 7.dp),
         contentAlignment = Alignment.Center,
     ) {
         Surface(
@@ -323,8 +320,9 @@ private fun TabDock(tab: Int, select: (Int) -> Unit) {
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
             Row(
-                Modifier.selectableGroup().padding(5.dp).height(IntrinsicSize.Min),
+                Modifier.selectableGroup().padding(5.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 titles.forEachIndexed { index, label ->
                     val picked = index == tab
@@ -335,10 +333,11 @@ private fun TabDock(tab: Int, select: (Int) -> Unit) {
                         (measurer.measure(label, style = labelStyle, maxLines = 1).size.width + labelPadding).toFloat()
                     } else 1f
                     Column(
-                        Modifier.weight(widthWeight).fillMaxHeight().clip(shape)
+                        Modifier.weight(widthWeight).clip(shape)
                             .then(if (picked) Modifier.background(colors.primaryContainer) else Modifier)
                             .selectable(picked, role = Role.Tab, onClick = { select(index) })
-                            .defaultMinSize(minHeight = 54.dp).padding(horizontal = 4.dp, vertical = 5.dp),
+                            .defaultMinSize(minHeight = 54.dp)
+                            .padding(horizontal = if (largeType) 2.dp else 4.dp, vertical = 5.dp),
                         verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
