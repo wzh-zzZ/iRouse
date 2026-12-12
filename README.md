@@ -40,6 +40,8 @@ iRouse 是一款可离线使用的闹钟和专注计时器。早上答对三道�
 - 闹钟临近五分钟内、响铃、贪睡或复查期间会暂缓安装。请在提醒结束后再检查。若手机已显示系统安装确认，请避开闹钟时段再确认。
 - Mac 连接手机后，也可在仓库目录双击 `更新iRouse.command`。需要 Python 3、Android SDK 及已授权的 USB 调试。[脚本说明和发布约定](docs/updates.md)
 
+[查看 1.8.0 升到 1.8.1 的设备实测和截图](docs/acceptance-1.8.md#正式版之间的应用内升级)
+
 在 [GitHub Releases](https://github.com/wzh-zzZ/iRouse/releases/latest) 可一并下载同名的 `.sha256`。在 macOS 上用以下命令核对文件。
 
 ```sh
