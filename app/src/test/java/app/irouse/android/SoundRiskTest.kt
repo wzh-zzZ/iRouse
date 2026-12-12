@@ -6,6 +6,13 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class SoundRiskTest {
+    @Test fun lockScreenTrialOpensOnTheSecondMinuteEvenAcrossMidnight() {
+        for (minute in 0 until 1440) {
+            val time = java.time.LocalTime.of(minute / 60, minute % 60, 59)
+            assertEquals((minute + 2) % 1440, testDraftTime(time))
+        }
+    }
+
     @Test fun onlyAlarmAudioAndAppliedPolicyDetermineTheWarning() {
         assertNull(soundRisk(INTERRUPTION_FILTER_ALL, null, false, 6, 7))
         assertNull(soundRisk(INTERRUPTION_FILTER_ALARMS, false, false, 6, 7))

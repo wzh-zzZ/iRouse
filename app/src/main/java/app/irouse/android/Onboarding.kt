@@ -44,7 +44,7 @@ internal const val DefaultWakeMinutes = 7 * 60
 
 /** The empty alarm tab is the guide. No preference, sample alarm or forced tour. */
 @Composable
-internal fun FirstAlarm(add: (Int) -> Unit) {
+internal fun FirstAlarm(add: (Int) -> Unit, risk: SoundRisk?, check: () -> Unit) {
     var minutes by rememberSaveable { mutableIntStateOf(DefaultWakeMinutes) }
     var picking by rememberSaveable { mutableStateOf(false) }
     val height = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
@@ -104,7 +104,9 @@ internal fun FirstAlarm(add: (Int) -> Unit) {
                 style = MaterialTheme.typography.bodyLarge.copy(lineBreak = LineBreak.Heading),
                 textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(if (compact) 0.dp else 13.dp))
+            if (risk != null) SoundNotice(risk, check)
             Action(stringResource(R.string.add_alarm), { add(minutes) }, Modifier.widthIn(max = 400.dp).fillMaxWidth())
+            if (risk == null) BedtimeEntry(check)
         }
     }
     if (picking) WakeTimeDialog(minutes / 60, minutes % 60, { picking = false }) { h, m ->

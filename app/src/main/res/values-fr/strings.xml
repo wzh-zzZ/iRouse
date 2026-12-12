@@ -188,4 +188,11 @@
     <string name="time_keyboard">Utiliser le clavier</string>
     <string name="time_wheel">Utiliser les rouleaux</string>
     <string name="invalid_time">Heures %1$s · Minutes 00–59</string>
+    <string name="bedtime_check">Avant de dormir</string>
+    <string name="bedtime_modes">Ne pas déranger et Sommeil</string>
+    <string name="bedtime_modes_hint">Autorisez les alarmes dans chaque mode actif la nuit. Le silence total coupe aussi les alarmes.</string>
+    <string name="bedtime_volume">Volume des alarmes</string>
+    <string name="bedtime_volume_hint">Augmentez le volume des alarmes. Les appels peuvent rester silencieux.</string>
+    <string name="bedtime_try">Régler un test</string>
+    <string name="bedtime_trial_hint">L’écran suivant propose une alarme dans environ deux minutes. Vérifiez l’heure, enregistrez et verrouillez l’écran. Réussissez le défi pour arrêter la sonnerie.</string>
 </resources>

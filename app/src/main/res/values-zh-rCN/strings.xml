@@ -188,4 +188,11 @@
     <string name="time_keyboard">键盘输入</string>
     <string name="time_wheel">滚轮选择</string>
     <string name="invalid_time">小时 %1$s，分钟 00–59</string>
+    <string name="bedtime_check">睡前检查</string>
+    <string name="bedtime_modes">勿扰与睡眠模式</string>
+    <string name="bedtime_modes_hint">在每个夜间模式中允许「闹钟」。选择「禁止所有打扰」时，闹钟也会静音。</string>
+    <string name="bedtime_volume">闹钟音量</string>
+    <string name="bedtime_volume_hint">单独调高闹钟音量，来电可以保持静音。</string>
+    <string name="bedtime_try">设置试响</string>
+    <string name="bedtime_trial_hint">试响默认设在约两分钟后。请确认时间，保存后锁屏，响铃时完成挑战即可停铃。</string>
 </resources>

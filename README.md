@@ -1,61 +1,56 @@
 # iRouse
 
-An offline alarm clock for Android 11 and newer. Finish a short challenge before the alarm goes quiet, then start the first task of the day.
+[**下载 Android 发行版 APK · v1.7.0**](https://github.com/wzh-zzZ/iRouse/releases/download/v1.7.0/iRouse-1.7.0.apk)　[版本说明与校验文件](https://github.com/wzh-zzZ/iRouse/releases/latest)　[English](README.en.md)
 
-## Getting started
+iRouse 是一个离线闹钟和专注计时器。早上答对三道题，或玩完一个小游戏，就能关掉闹钟。通关后可以给今天的日出盖个邮戳，也可以从第一项待办开始专注。
 
-1. Choose a time on the **Alarms** tab and tap **Add alarm**. The time is a draft until you save. Review the next date, repeat days, ringtone and challenge.
-2. Try a challenge in the editor. Math requires three correct answers. Number order runs from 1 to 6. Memory has three rounds of 3, 4 and 5 digits. Random picks one challenge for that occurrence.
-3. Open **More options** to change gradual volume, vibration, a single five-minute snooze or the wake-up check. With the check enabled, a reminder appears three minutes after you finish. You have one minute to confirm before one more challenge.
-4. Save, allow notifications and review any remaining access notices above the list. Set a short test alarm with the screen locked before relying on a new phone.
+支持 Android 11 及以上系统。无需注册，不申请联网权限。当前仓库为私有，下载前请登录有访问权限的 GitHub 账号。
 
-Tap an alarm to edit or delete it. **Skip next alarm** leaves a repeating schedule in place and can be undone until the skipped time. When multiple alarms coincide, iRouse plays one at a time. A snoozed alarm keeps its own return time.
+| 拨动时间 | 睡前检查 | 清晨盖章 |
+| :---: | :---: | :---: |
+| ![在滚轮和键盘之间切换](docs/1.6/wheel.png) | ![勿扰阻止响铃时的睡前检查](docs/1.7/bedtime.png) | ![挑战完成后的日出明信片](docs/1.6/postcard.png) |
 
-## Follow the light
+## 第一次用，先锁屏试响
 
-- Slide the sky horizontally on the first alarm screen or in the editor. Each notch moves the draft by five minutes, even across midnight. Tap the time to spin the independent hour and minute wheels. Choose **Enter time** for numeric entry. The clock respects 12- and 24-hour settings. The sky uses illustrated day and night colors without location access. Tap the lake for jumping fish by day or a meteor shower by night. A tap leaves the draft time untouched.
-- Each correct step brings the sun higher in every challenge, including practice. Tap the scene on the completion card to watch the sunrise again. The alarm stops as soon as the last answer is accepted.
-- Stamp a sunrise postcard after a challenge to launch a paper plane. The seven illustrations and fourteen short messages rotate by local date. Tap the stamp to fly again. You can close the result or enter Focus immediately.
-- In **History**, select **Last 7 days** to revisit the cards. Multiple alarms on one day share a card. Each alarm still has its own statistics. Practice stamps are temporary.
-- To wind the focus timer, drag the orange dot clockwise around the dial and release at the top. Lift early to cancel. The **Start focus** button starts the same timer. Each finished work round lights a sun, with four suns marking the long break.
+1. 在初始页或闹钟列表底部打开 **睡前检查**。如果看到红色警示，轻点它查看设置。
+2. 在「勿扰与睡眠模式」里，逐一允许夜间会自动开启的模式放行闹钟。想让来电和消息静音，可以只允许闹钟。再单独调整系统的闹钟音量。
+3. 按需开启通知、准时响铃或锁屏全屏提醒。部分手机还需要在系统设置中允许后台运行或自启动。
+4. 点 **设置试响**。下一页会预填约两分钟后的时间，核对日期和时间，选好铃声及挑战，点 **保存** 后锁屏。试响使用真实单次闹钟，通关会写入记录，之后可以删除这条闹钟。
 
-The time picker and focus button remain available with large text or a screen reader. With system animations disabled the scenes update directly and the replay control is hidden.
+**「禁止所有打扰」可以同时阻止铃声、振动和锁屏弹出。** 应用只能检查当前状态，定时开启的睡眠模式可能在之后改变它。请用实际夜间配置测试。重要行程请保留独立备用闹钟。
 
-## Sounds and access
+## 日常使用
 
-**Ringtone → Import from files** opens the Android document picker. Preview a sound and select **Use ringtone** before saving. iRouse checks that a decoder can read the audio and keeps a private copy of up to 64 MB. Reimporting identical audio reuses the stored copy, even if the file was renamed.
+- **设闹钟**　左右滑动天空每次调整五分钟。轻点时间，用滚轮或键盘精确到分钟。支持单次、每天和自选星期。重复闹钟可只跳过下一次，到期前可以撤销。
+- **选铃声**　从「铃声 → 从文件导入」选择音频，可试听并分配给多个闹钟。导入上限 64 MiB，文件会复制到应用私有目录。首次解锁前或音频失效时使用内置「晨曦」。
+- **通过挑战**　数学题答对三道，顺序点数从 1 点到 6，记忆序列依次复现 3、4、5 步。也可以随机选择。多个闹钟同时响起时依次处理。
+- **防止睡回去**　在更多设置中开启渐响、振动、一次五分钟贪睡或起床复查。开启复查后，通关三分钟会收到提醒，一分钟内未确认将再次响铃。
+- **留住今天的日出**　轻点白天的湖面或夜空查看彩蛋。每天有一张日出明信片，点邮戳放飞纸飞机。记录页可以回看最近七天。
+- **专注与记录**　新增、整理或完成待办，选择 25/5、50/10 或自定时长。转动表冠或点按钮开始。起床闹钟会暂停专注，每四轮可长休息十五分钟。提前结束按实际时间计入统计。
 
-The clock uses the device alarm volume. An in-app notice links to system settings if alarm audio is muted, unusually quiet or blocked by Do Not Disturb. iRouse does not change volume, override Do Not Disturb or request control of notification policy. Check that alarms are allowed in all scheduled modes. A system restriction can suppress sound even when playback starts on time. Notification access lets you open a challenge when full-screen alerts are unavailable. Missing permissions appear only when relevant. Before the first unlock after a reboot, iRouse uses its bundled Dawn sound. Alarms, imported audio, task names and history stay on the device. Only alarm state and stamped calendar dates need storage accessible before the first unlock. Uninstalling removes local data.
+界面跟随系统语言、深色模式、字号和动画设置。支持简体中文、繁体中文、英语、日语、韩语、法语、德语和西班牙语。
 
-## Focus and history
+## 下载与更新
 
-- **Focus** offers 25/5, 50/10 and custom durations. Tap a task name to associate or deselect it. Use the checkbox to mark it complete and the menu to rename, reorder or delete it. Every fourth completed work round offers a 15-minute break.
-- An alarm pauses the timer. Resume at your own pace. Skipping a break returns to the next work setup without starting the clock.
-- **History** switches between today and the last seven local calendar days. Early stops count the actual time worked. Only finished rounds count toward the round total.
-
-The app follows the device language, theme, font size and animation scale. It includes English, Simplified Chinese, Traditional Chinese, Japanese, Korean, French, German and Spanish.
-
-## Build
-
-Open this directory in Android Studio with JDK 17 or newer and Android SDK 37. The project uses Kotlin, Jetpack Compose, Room and DataStore.
+在 [GitHub Releases](https://github.com/wzh-zzZ/iRouse/releases) 选择以 `.apk` 结尾的附件。可一并下载同名的 `.sha256`，在 macOS 上用以下命令核对文件。
 
 ```sh
-./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+shasum -a 256 -c iRouse-1.7.0.apk.sha256
 ```
 
-## Test without touching a personal alarm schedule
+- 包名为 `app.irouse.android`，发行签名证书的 SHA-256 指纹为 `ee0560dd49ce61fefdc3f47e51a2739990aad709dd4601b2cbc8e4a8ed4d79e7`。
+- 1.7.0 是首个独立签名发行版。以前的调试包签名不同，不能直接覆盖。**卸载会清空闹钟、导入铃声、待办和记录。** 如需保留原数据，请继续使用原构建，或在另一台设备试用发行版。
+- 商店外安装可能触发来源确认、开发者验证或安全扫描。请核对来源和签名，遇到风险拦截先停止安装，保留系统防护。
 
-The optional Gradle property below changes the debug application ID to `app.irouse.android.qa`. It uses separate storage, notifications and alarms. Connect a test device or emulator first. Build without the property when preparing the normal APK.
+## 开发与测试
+
+用 Android Studio 打开仓库根目录，准备 JDK 17 或更高版本及 Android SDK 37。工程使用 Kotlin、Jetpack Compose、Room 和 DataStore。
 
 ```sh
+./gradlew :app:testDebugUnitTest :app:lintRelease :app:assembleRelease
 ./gradlew -Pirouse.qa=true :app:connectedDebugAndroidTest
 ```
 
-For a manual regression check, set a math alarm with snooze enabled and a second number-order alarm for the same minute. Start a focus timer and lock the device. Snooze the first alarm, finish the next challenge and verify the timer is paused. After five minutes, the math challenge should return with no second snooze. Check the elapsed focus time and both wake-ups in History.
+第一条命令生成未签名发行包。第二条请在测试设备上运行，测试包名带有 `.qa` 后缀，数据和闹钟与正式应用隔离。仓库不包含签名密钥或密码。
 
-The minimum-version test device uses Android 11. The reference emulator uses stock Android 17 at 1272 × 2772 and 480 dpi. ColorOS lock-screen alerts, autostart and battery-management behavior still need validation on an OPPO device.
-
-[Android exact alarms](https://developer.android.com/develop/background-work/services/alarms) · [Direct Boot](https://developer.android.com/privacy-and-security/direct-boot) · [Apple HIG onboarding](https://developer.apple.com/design/human-interface-guidelines/onboarding)
-
-[1.6.0 acceptance report (简体中文)](docs/acceptance-1.6.md)
+[1.7 发行验收](docs/acceptance-1.7.md) · [1.6 完整功能验收](docs/acceptance-1.6.md) · [数据与权限](docs/data.md) · [分发与身份验证](docs/distribution.md)

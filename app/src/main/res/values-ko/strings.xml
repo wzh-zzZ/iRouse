@@ -188,4 +188,11 @@
     <string name="time_keyboard">키보드 입력</string>
     <string name="time_wheel">휠로 선택</string>
     <string name="invalid_time">시 %1$s · 분 00–59</string>
+    <string name="bedtime_check">취침 전 확인</string>
+    <string name="bedtime_modes">방해 금지 및 수면 모드</string>
+    <string name="bedtime_modes_hint">밤에 사용하는 모든 모드에서 알람을 허용하세요. 모든 방해를 차단하면 알람도 울리지 않아요.</string>
+    <string name="bedtime_volume">알람 음량</string>
+    <string name="bedtime_volume_hint">전화는 무음으로 두고 알람 음량만 높이세요.</string>
+    <string name="bedtime_try">테스트 설정</string>
+    <string name="bedtime_trial_hint">다음 화면에 약 2분 뒤의 시각이 표시됩니다. 시간을 확인하고 저장한 후 화면을 잠그세요. 도전을 완료하면 알람이 멈춥니다.</string>
 </resources>

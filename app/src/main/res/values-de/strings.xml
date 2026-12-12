@@ -188,4 +188,11 @@
     <string name="time_keyboard">Zeit eingeben</string>
     <string name="time_wheel">Drehräder</string>
     <string name="invalid_time">Stunden %1$s · Minuten 00–59</string>
+    <string name="bedtime_check">Vor dem Schlafen</string>
+    <string name="bedtime_modes">Nicht stören und Schlafenszeit</string>
+    <string name="bedtime_modes_hint">Erlaube Wecker in jedem Nachtmodus. Bei völliger Stille bleiben auch Wecker stumm.</string>
+    <string name="bedtime_volume">Weckerlautstärke</string>
+    <string name="bedtime_volume_hint">Stelle den Wecker lauter. Anrufe können stumm bleiben.</string>
+    <string name="bedtime_try">Test einstellen</string>
+    <string name="bedtime_trial_hint">Im nächsten Schritt wird eine Zeit in etwa zwei Minuten vorgeschlagen. Prüfe die Uhrzeit, speichere und sperre den Bildschirm. Löse die Aufgabe, um den Wecker zu stoppen.</string>
 </resources>

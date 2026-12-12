@@ -9,6 +9,12 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.style.TextAlign
+import java.time.LocalTime
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -84,16 +90,80 @@ internal fun alarmSoundRisk(): SoundRisk? {
 }
 
 @Composable
-internal fun SoundNotice(risk: SoundRisk) {
+internal fun SoundNotice(risk: SoundRisk, check: (() -> Unit)? = null) {
     val context = LocalContext.current
     val urgent = risk == SoundRisk.BLOCKED || risk == SoundRisk.MUTED
     val outline = MaterialTheme.colorScheme.error.copy(alpha = if (urgent) .52f else .24f)
     Group(Modifier.border(1.dp, outline, RoundedCornerShape(22.dp))
         .semantics { liveRegion = LiveRegionMode.Polite }) {
-        SettingRow(stringResource(risk.text), stringResource(R.string.check_alarm_sound),
-            symbol = R.drawable.ic_tone, onClick = {
-                val opened = runCatching { context.startActivity(Intent(risk.settings)) }
-                if (opened.isFailure) runCatching { context.startActivity(Intent(Settings.ACTION_SOUND_SETTINGS)) }
-            }) { Chevron() }
+        val detail = when {
+            check != null -> R.string.bedtime_check
+            risk == SoundRisk.BLOCKED || risk == SoundRisk.UNKNOWN -> R.string.bedtime_modes_hint
+            else -> R.string.check_alarm_sound
+        }
+        SettingRow(stringResource(risk.text), stringResource(detail), symbol = R.drawable.ic_tone,
+            onClick = check ?: { context.openSoundSettings(risk.settings) }) { Chevron() }
+    }
+}
+
+private fun Context.openSoundSettings(action: String) {
+    for (target in listOf(action, Settings.ACTION_SOUND_SETTINGS, Settings.ACTION_SETTINGS).distinct()) {
+        if (runCatching { startActivity(Intent(target)) }.isSuccess) return
+    }
+}
+
+// This pre-fills the regular one-time editor. Only the user's Save schedules an alarm.
+internal fun testDraftTime(now: LocalTime): Int = now.plusMinutes(2).toSecondOfDay() / 60
+
+@Composable
+internal fun BedtimeEntry(open: () -> Unit) {
+    TextButton(onClick = open, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+        Text(stringResource(R.string.bedtime_check), style = MaterialTheme.typography.titleMedium)
+    }
+}
+
+@Composable
+internal fun AccessRows(missing: List<Access>, access: (Access) -> Unit) {
+    if (missing.isEmpty()) return
+    Group {
+        missing.forEachIndexed { index, kind ->
+            if (index != 0) GroupLine()
+            val hint = when (kind) {
+                Access.EXACT -> R.string.exact_required
+                Access.FULLSCREEN -> R.string.readiness_note
+                else -> R.string.notification_reason
+            }
+            SettingRow(stringResource(kind.label), stringResource(hint), onClick = { access(kind) }) { Chevron() }
+        }
+    }
+}
+
+@Composable
+internal fun BedtimePanel(
+    risk: SoundRisk?, missing: List<Access>, access: (Access) -> Unit,
+    dismiss: () -> Unit, draft: () -> Unit,
+) {
+    val context = LocalContext.current
+    RousePanel(stringResource(R.string.bedtime_check), dismiss, stringResource(R.string.bedtime_try),
+        enabled = Access.EXACT !in missing && risk != SoundRisk.MUTED && risk != SoundRisk.BLOCKED,
+        submit = draft) {
+        if (risk != null) {
+            Text(stringResource(risk.text), Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.error)
+        }
+        Group {
+            SettingRow(stringResource(R.string.bedtime_modes), stringResource(R.string.bedtime_modes_hint),
+                symbol = R.drawable.ic_bedtime, onClick = {
+                    context.openSoundSettings(Settings.ACTION_ZEN_MODE_PRIORITY_SETTINGS)
+                }) { Chevron() }
+            GroupLine()
+            SettingRow(stringResource(R.string.bedtime_volume), stringResource(R.string.bedtime_volume_hint),
+                symbol = R.drawable.ic_tone, onClick = {
+                    context.openSoundSettings(Settings.ACTION_SOUND_SETTINGS)
+                }) { Chevron() }
+        }
+        AccessRows(missing, access)
+        Caption(stringResource(R.string.bedtime_trial_hint))
     }
 }

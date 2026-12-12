@@ -188,4 +188,11 @@
     <string name="time_keyboard">Usar teclado</string>
     <string name="time_wheel">Usar ruedas</string>
     <string name="invalid_time">Horas %1$s · Minutos 00–59</string>
+    <string name="bedtime_check">Antes de dormir</string>
+    <string name="bedtime_modes">No molestar y Descanso</string>
+    <string name="bedtime_modes_hint">Permite las alarmas en cada modo nocturno. El silencio total también silencia las alarmas.</string>
+    <string name="bedtime_volume">Volumen de alarmas</string>
+    <string name="bedtime_volume_hint">Sube el volumen de las alarmas. Las llamadas pueden seguir en silencio.</string>
+    <string name="bedtime_try">Configurar prueba</string>
+    <string name="bedtime_trial_hint">La siguiente pantalla propone una alarma para dentro de unos dos minutos. Comprueba la hora, guarda y bloquea la pantalla. Supera el reto para detener la alarma.</string>
 </resources>

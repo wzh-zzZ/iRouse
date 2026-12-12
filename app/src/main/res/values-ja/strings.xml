@@ -188,4 +188,11 @@
     <string name="time_keyboard">キーボードで入力</string>
     <string name="time_wheel">ホイールで選択</string>
     <string name="invalid_time">時は %1$s、分は 00–59</string>
+    <string name="bedtime_check">就寝前の確認</string>
+    <string name="bedtime_modes">おやすみモードと睡眠モード</string>
+    <string name="bedtime_modes_hint">夜間に使うすべてのモードでアラームを許可してください。すべての割り込みを禁止するとアラームも鳴りません。</string>
+    <string name="bedtime_volume">アラームの音量</string>
+    <string name="bedtime_volume_hint">着信音は消したまま、アラームの音量を上げてください。</string>
+    <string name="bedtime_try">テスト設定</string>
+    <string name="bedtime_trial_hint">次の画面では約2分後の時刻を提案します。時刻を確認し、保存して画面をロックしてください。チャレンジをクリアすると音が止まります。</string>
 </resources>

@@ -113,8 +113,16 @@ fun AlarmsHome(
     skip: (WakeAlarm) -> Unit,
     unskip: (WakeAlarm) -> Unit,
 ) {
+    var checking by rememberSaveable { mutableStateOf(false) }
+    val soundRisk = alarmSoundRisk()
+    if (checking) {
+        BedtimePanel(soundRisk, missing, access, dismiss = { checking = false }) {
+            checking = false
+            add(testDraftTime(java.time.LocalTime.now()))
+        }
+    }
     if (alarms.isEmpty() && snooze == null) {
-        FirstAlarm(add)
+        FirstAlarm(add, soundRisk) { checking = true }
         return
     }
     val now = minuteNow()
@@ -123,7 +131,6 @@ fun AlarmsHome(
     val featured = next.takeUnless { snoozeFirst }
     val sorted = if (featured == null) alarms else listOf(featured) + alarms.filterNot { it.id == featured.id }
     val mayRing = Access.EXACT !in missing
-    val soundRisk = alarmSoundRisk()
     val zone = ZoneId.systemDefault()
     val defaultLabel = stringResource(R.string.alarm_default)
     LazyColumn(
@@ -151,17 +158,7 @@ fun AlarmsHome(
             item("sound") { SoundNotice(soundRisk) }
         }
         if (missing.isNotEmpty() && (alarms.any { it.enabled } || snooze != null)) item("access") {
-            Group {
-                missing.forEachIndexed { index, kind ->
-                    if (index != 0) GroupLine()
-                    val hint = when (kind) {
-                        Access.EXACT -> stringResource(R.string.exact_required)
-                        Access.FULLSCREEN -> stringResource(R.string.readiness_note)
-                        else -> stringResource(R.string.notification_reason)
-                    }
-                    SettingRow(stringResource(kind.label), hint, onClick = { access(kind) }) { Chevron() }
-                }
-            }
+            AccessRows(missing, access)
         }
         if (snooze != null) item("snooze") {
             DawnCard {
@@ -225,6 +222,9 @@ fun AlarmsHome(
                     }
                 }
             }
+        }
+        item("bedtime") {
+            BedtimeEntry { checking = true }
         }
     }
 }

@@ -10,3 +10,11 @@ local.properties
 
 # Android Studio can generate local Gradle JDK selection for this checkout.
 gradle/gradle-daemon-jvm.properties
+*.p12
+*.pfx
+*.pem
+*.key
+keystore.properties
+*.apk
+*.idsig
+*.aab
