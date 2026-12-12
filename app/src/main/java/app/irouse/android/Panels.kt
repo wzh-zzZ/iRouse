@@ -28,6 +28,7 @@ import kotlinx.coroutines.launch
 internal fun RousePanel(
     title: String, dismiss: () -> Unit, button: String? = null, enabled: Boolean = true,
     destructive: Boolean = false, submit: () -> Unit = {},
+    closeLabel: Int = R.string.cancel, allowClose: Boolean = true,
     body: @Composable ColumnScope.(close: (() -> Unit) -> Unit) -> Unit,
 ) {
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -46,7 +47,7 @@ internal fun RousePanel(
     }
     val colors = MaterialTheme.colorScheme
     ModalBottomSheet(
-        onDismissRequest = { if (!closing) dismiss() },
+        onDismissRequest = { if (allowClose && !closing) dismiss() },
         sheetState = sheet, sheetMaxWidth = 530.dp,
         shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp),
         containerColor = colors.background, contentColor = colors.onSurface,
@@ -65,8 +66,8 @@ internal fun RousePanel(
             Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge,
                 textAlign = TextAlign.Center)
             body(exit)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Action(stringResource(R.string.cancel), { exit(dismiss) }, Modifier.weight(1f), primary = false,
+            if (allowClose) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Action(stringResource(closeLabel), { exit(dismiss) }, Modifier.weight(1f), primary = false,
                     enabled = !closing)
                 if (button != null) {
                     if (destructive) {

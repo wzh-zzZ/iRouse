@@ -69,3 +69,14 @@ internal fun PrivacyButton() {
         }
     }
 }
+
+@Composable
+internal fun CopyrightLine() {
+    Text(
+        stringResource(R.string.copyright_credit),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+    )
+}

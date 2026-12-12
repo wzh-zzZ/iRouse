@@ -1,6 +1,6 @@
 # iRouse 发行与安装验证
 
-核对日期为 2026 年 12 月 13 日。当前渠道为私有 GitHub Releases。发行 APK 的包名是 `app.irouse.android`。请将正式签名密钥和密码分开加密备份，后续发行沿用同一签名并递增版本号。详情见 [Android 应用签名](https://developer.android.com/studio/publish/app-signing)。
+核对日期为 2026 年 12 月 13 日。当前渠道为公开的 [GitHub Releases](https://github.com/wzh-zzZ/iRouse/releases/latest)，见[升级说明](updates.md)。发行 APK 的包名是 `app.irouse.android`。请将正式签名密钥和密码分开加密备份，后续发行沿用同一签名并递增版本号。详情见 [Android 应用签名](https://developer.android.com/studio/publish/app-signing)。
 
 ## 国内手机的安装提示
 
@@ -15,7 +15,7 @@
 
 ## 应用商店
 
-- **OPPO 软件商店**　[上传指南](https://open.oppomobile.com/new/developmentDoc/info?id=10035)列出应用资料、隐私声明地址、截图等要求。需核实当前个人主体能否发布本品类、单机应用的资质和费用。不要将能通过身份验证理解为必然可上架。当前私有仓库中的数据说明不能直接当作对外隐私政策链接。
+- **OPPO 软件商店**　[上传指南](https://open.oppomobile.com/new/developmentDoc/info?id=10035)列出应用资料、隐私声明地址、截图等要求。需核实当前个人主体能否发布本品类、单机应用的资质和费用。不要将能通过身份验证理解为必然可上架。当前 GitHub 包包含联网与自更新能力，不能沿用此前离线候选包的单机声明。
 - **Samsung Galaxy Store**　[费用说明](https://developer.samsung.com/galaxy-store/faq.html)确认无注册费和年费。[入驻说明](https://developer.samsung.com/galaxy-store/prepare.html)要求免费应用也申请商业卖家资格，需按所在地区完成审核。
 - **Google Play**　[开发者账号注册](https://support.google.com/googleplay/android-developer/answer/6112435)需一次性支付 25 美元。首次提交还需按控制台要求准备应用包、测试和权限声明。
-- **F-Droid**　[收录政策](https://f-droid.org/docs/Inclusion_Policy/)要求自由开源许可及可供审核构建的源码。当前私有项目不符合这一前提。
+- **F-Droid**　[收录政策](https://f-droid.org/docs/Inclusion_Policy/)要求自由开源许可及可供审核构建的源码。项目已公开，尚未指定开源许可证。

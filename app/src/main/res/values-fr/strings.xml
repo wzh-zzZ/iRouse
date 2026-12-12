@@ -196,4 +196,17 @@
     <string name="bedtime_try">Régler un test</string>
     <string name="bedtime_trial_hint">L’écran suivant propose une alarme dans environ deux minutes. Vérifiez l’heure, enregistrez et verrouillez l’écran. Réussissez le défi pour arrêter la sonnerie.</string>
     <string name="privacy_policy">Confidentialité</string>
+    <string name="update_check">Rechercher une mise à jour</string>
+    <string name="update_detail">iRouse %1$s · Téléchargement et installation automatiques depuis GitHub</string>
+    <string name="update_checking">Recherche sur GitHub…</string>
+    <string name="update_progress">Téléchargement et vérification · %1$d %%</string>
+    <string name="update_installing">Installation en cours. L’application peut se fermer.</string>
+    <string name="update_current">Votre version est à jour.</string>
+    <string name="update_network">GitHub est inaccessible. Vérifiez votre connexion et réessayez.</string>
+    <string name="update_invalid">Échec de la vérification. Installation annulée.</string>
+    <string name="update_other_signer">La signature diffère. Conservez cette application pour garder vos données.</string>
+    <string name="update_storage">Libérez de l’espace et réessayez.</string>
+    <string name="update_permission">Autorisez les installations depuis iRouse dans les réglages, puis réessayez.</string>
+    <string name="update_install_failed">Installation inachevée. Consultez les messages du système et réessayez.</string>
+    <string name="update_wait">Une alarme ou une confirmation de réveil est en cours ou imminente. Réessayez ensuite.</string>
 </resources>

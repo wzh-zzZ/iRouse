@@ -196,4 +196,17 @@
     <string name="bedtime_try">Test einstellen</string>
     <string name="bedtime_trial_hint">Im nächsten Schritt wird eine Zeit in etwa zwei Minuten vorgeschlagen. Prüfe die Uhrzeit, speichere und sperre den Bildschirm. Löse die Aufgabe, um den Wecker zu stoppen.</string>
     <string name="privacy_policy">Datenschutz</string>
+    <string name="update_check">Nach Updates suchen</string>
+    <string name="update_detail">iRouse %1$s · Neue Versionen von GitHub automatisch laden und installieren</string>
+    <string name="update_checking">Suche auf GitHub…</string>
+    <string name="update_progress">Laden und Prüfen · %1$d %%</string>
+    <string name="update_installing">Geprüftes Update wird installiert. Die App kann sich schließen.</string>
+    <string name="update_current">Die Version ist aktuell.</string>
+    <string name="update_network">GitHub ist nicht erreichbar. Prüfe deine Verbindung.</string>
+    <string name="update_invalid">Prüfung fehlgeschlagen. Die Installation wurde gestoppt.</string>
+    <string name="update_other_signer">Die Signaturen unterscheiden sich. Behalte die App, um deine Daten zu schützen.</string>
+    <string name="update_storage">Gib Speicherplatz frei und versuche es erneut.</string>
+    <string name="update_permission">Erlaube in den Einstellungen Installationen von iRouse und prüfe erneut.</string>
+    <string name="update_install_failed">Nicht installiert. Beachte die Systemhinweise und versuche es erneut.</string>
+    <string name="update_wait">Ein Wecker oder eine Aufstehkontrolle läuft oder steht bevor. Bitte danach aktualisieren.</string>
 </resources>

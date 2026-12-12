@@ -11,7 +11,13 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.VIBRATE" />
 
+    <!-- Networking and install access are used only for an explicit update check. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+
     <application
+        android:usesCleartextTraffic="false"
         android:name=".RouseApp"
         android:allowBackup="false"
         android:fullBackupContent="false"
@@ -44,6 +50,7 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
+        <receiver android:name=".UpdateReceiver" android:exported="false" />
         <receiver android:name=".ClockReceiver" android:directBootAware="true" android:exported="false" />
         <receiver android:name=".RestoreReceiver" android:directBootAware="true" android:exported="false">
             <intent-filter>

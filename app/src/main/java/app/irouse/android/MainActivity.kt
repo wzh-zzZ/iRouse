@@ -91,6 +91,7 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(active?.id) {
                     if (active != null && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) openRing()
                 }
+                if (active == null) UpdateSheet(graph.updates)
                 Home(
                     graph, revision, requested, active != null, ::openAccess, ::openRing,
                     requestNotifications = {

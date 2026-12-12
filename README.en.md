@@ -1,10 +1,16 @@
 # iRouse
 
-[简体中文](README.md) · [Download the signed APK](https://github.com/wzh-zzZ/iRouse/releases/download/v1.7.0/iRouse-1.7.0.apk) · [Release and checksum](https://github.com/wzh-zzZ/iRouse/releases/latest)
+[简体中文](README.md) · [Download the signed APK](https://github.com/wzh-zzZ/iRouse/releases/download/v1.8.0/iRouse-1.8.0.apk) · [Release and checksum](https://github.com/wzh-zzZ/iRouse/releases/latest)
 
-Access to this private repository is required. The production signing certificate differs from the debug certificate. Uninstalling the debug version erases local data.
+The production signing certificate differs from the debug certificate. Uninstalling the debug version erases local data.
 
-An offline alarm clock for Android 11 and newer. Finish a short challenge before the alarm goes quiet, then start the first task of the day.
+An offline-capable alarm clock for Android 11 and newer. Finish a short challenge before the alarm goes quiet, then start the first task of the day.
+
+## Updates
+
+Install the signed APK once, including when upgrading from an earlier release. Starting with 1.8.0, tap **History → Check for updates**. A newer stable GitHub release is downloaded, verified and submitted to the Android installer automatically. Allow installation from iRouse if prompted. Some versions of Android require confirmation for each update. Check the next alarm after reopening.
+
+Only a manual update check connects to GitHub. No account, access token or background polling is needed. Alarms and focus sessions work offline. Installation is deferred around active or imminent alarms. The optional [Mac script](tools/update.py) updates a connected device with USB debugging enabled.
 
 ## Before bed
 
@@ -67,3 +73,7 @@ The minimum-version test device uses Android 11. The reference emulator uses sto
 [Android exact alarms](https://developer.android.com/develop/background-work/services/alarms) · [Direct Boot](https://developer.android.com/privacy-and-security/direct-boot) · [Apple HIG onboarding](https://developer.apple.com/design/human-interface-guidelines/onboarding)
 
 [1.6.0 acceptance report (简体中文)](docs/acceptance-1.6.md)
+
+---
+
+© 2026 王子涵 · [Contact](mailto:iam_wzh@qq.com) · [Copyright](COPYRIGHT.md) · [Privacy policy in Simplified Chinese](app/src/main/assets/privacy-zh-CN.txt)

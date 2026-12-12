@@ -56,6 +56,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -469,7 +470,14 @@ fun HistoryHome(graph: RouseGraph) {
         Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        item { PageHeading(stringResource(R.string.history_title)) { PrivacyButton() } }
+        item {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                itemVerticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.history_title), Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.headlineLarge)
+                PrivacyButton()
+            }
+        }
         item {
             Segments(listOf(stringResource(R.string.today), stringResource(R.string.week)), if (week) 1 else 0) {
                 week = it == 1
@@ -490,6 +498,7 @@ fun HistoryHome(graph: RouseGraph) {
             }
         }
         if (prints.isNotEmpty()) item("postcards") { MorningGallery(prints, graph.postmarks) }
+        item("update") { UpdateRow(graph.updates) }
         item { SectionTitle(stringResource(R.string.alarm_history), Modifier.padding(top = 8.dp)) }
         if (wakeUps.isEmpty()) {
             item {
@@ -522,6 +531,7 @@ fun HistoryHome(graph: RouseGraph) {
                 }
             }
         }
+        item("copyright") { CopyrightLine() }
     }
 }
 

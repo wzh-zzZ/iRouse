@@ -196,4 +196,17 @@
     <string name="bedtime_try">设置试响</string>
     <string name="bedtime_trial_hint">试响默认设在约两分钟后。请确认时间，保存后锁屏，响铃时完成挑战即可停铃。</string>
     <string name="privacy_policy">隐私政策</string>
+    <string name="update_check">检查更新</string>
+    <string name="update_detail">v%1$s · 自动下载并安装 GitHub 新版</string>
+    <string name="update_checking">正在检查 GitHub 上的最新版本…</string>
+    <string name="update_progress">正在下载并校验 · %1$d%%</string>
+    <string name="update_installing">校验通过，正在安装。应用可能会关闭。</string>
+    <string name="update_current">已是最新版本。</string>
+    <string name="update_network">无法连接 GitHub，请检查网络后重试。</string>
+    <string name="update_invalid">更新包未通过校验，已停止安装。</string>
+    <string name="update_other_signer">当前安装包签名不同，无法覆盖。请保留原应用和数据。</string>
+    <string name="update_storage">存储空间不足，请清理后重试。</string>
+    <string name="update_permission">请在系统设置中允许 iRouse 安装应用，再检查更新。</string>
+    <string name="update_install_failed">未完成安装，请查看系统提示后重试。</string>
+    <string name="update_wait">闹钟或起床复查即将开始或正在进行，请结束后再更新。</string>
 </resources>

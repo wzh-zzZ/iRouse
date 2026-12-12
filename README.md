@@ -1,10 +1,10 @@
 # iRouse
 
-[**下载 Android 发行版 APK · v1.7.0**](https://github.com/wzh-zzZ/iRouse/releases/download/v1.7.0/iRouse-1.7.0.apk)　[版本说明与校验文件](https://github.com/wzh-zzZ/iRouse/releases/latest)　[English](README.en.md)
+[**下载 Android 发行版 APK · v1.8.0**](https://github.com/wzh-zzZ/iRouse/releases/download/v1.8.0/iRouse-1.8.0.apk)　[版本说明与校验文件](https://github.com/wzh-zzZ/iRouse/releases/latest)　[English](README.en.md)
 
-iRouse 是一个离线闹钟和专注计时器。早上答对三道题，或玩完一个小游戏，就能关掉闹钟。通关后可以给今天的日出盖个邮戳，也可以从第一项待办开始专注。
+iRouse 是一款可离线使用的闹钟和专注计时器。早上答对三道题，或玩完一个小游戏，就能关掉闹钟。通关后可以给今天的日出盖个邮戳，也可以从第一项待办开始专注。
 
-支持 Android 11 及以上系统。无需注册，不申请联网权限。当前仓库为私有，下载前请登录有访问权限的 GitHub 账号。
+支持 Android 11 及以上系统，无需注册。闹钟、铃声、待办和记录都保存在本机。仅当你点「检查更新」时才会连接 GitHub。
 
 | 拨动时间 | 睡前检查 | 清晨盖章 |
 | :---: | :---: | :---: |
@@ -32,10 +32,18 @@ iRouse 是一个离线闹钟和专注计时器。早上答对三道题，或玩�
 
 ## 下载与更新
 
-在 [GitHub Releases](https://github.com/wzh-zzZ/iRouse/releases) 选择以 `.apk` 结尾的附件。可一并下载同名的 `.sha256`，在 macOS 上用以下命令核对文件。
+**首次安装或从旧版升级**　点击顶部的发行版 APK 链接，在手机上打开下载文件，按系统提示安装。1.7.0 和 1.7.1 发行版用户可直接覆盖安装一次，无需先卸载。
+
+**从 1.8.0 开始**　在「记录」页点 **检查更新**。发现新版后，iRouse 会自动下载并校验文件大小、SHA-256、包名、签名和版本，然后请求系统安装。无需登录或安装其他更新工具。首次可能要允许 iRouse 安装应用，返回即可继续。若系统弹出安装确认，请核对后点「安装」。更新可能关闭应用，完成后请重新打开并核对闹钟。
+
+- 不会定时检查，也不会从远端加载或执行脚本。检查更新会产生网络流量。无网时照常使用闹钟和专注。
+- 闹钟临近五分钟内、响铃、贪睡或复查期间会暂缓安装。请在提醒结束后再检查。若手机已显示系统安装确认，请避开闹钟时段再确认。
+- Mac 连接手机后，也可在仓库目录双击 `更新iRouse.command`。需要 Python 3、Android SDK 及已授权的 USB 调试。[脚本说明和发布约定](docs/updates.md)
+
+在 [GitHub Releases](https://github.com/wzh-zzZ/iRouse/releases/latest) 可一并下载同名的 `.sha256`。在 macOS 上用以下命令核对文件。
 
 ```sh
-shasum -a 256 -c iRouse-1.7.0.apk.sha256
+shasum -a 256 -c iRouse-1.8.0.apk.sha256
 ```
 
 - 包名为 `app.irouse.android`，发行签名证书的 SHA-256 指纹为 `ee0560dd49ce61fefdc3f47e51a2739990aad709dd4601b2cbc8e4a8ed4d79e7`。
@@ -53,4 +61,8 @@ shasum -a 256 -c iRouse-1.7.0.apk.sha256
 
 第一条命令生成未签名发行包。第二条请在测试设备上运行，测试包名带有 `.qa` 后缀，数据和闹钟与正式应用隔离。仓库不包含签名密钥或密码。
 
-[1.7 发行验收](docs/acceptance-1.7.md) · [1.6 完整功能验收](docs/acceptance-1.6.md) · [数据与权限](docs/data.md) · [分发与身份验证](docs/distribution.md)
+[1.8 更新验收](docs/acceptance-1.8.md) · [1.7 发行验收](docs/acceptance-1.7.md) · [1.6 完整功能验收](docs/acceptance-1.6.md) · [数据与权限](docs/data.md) · [分发与身份验证](docs/distribution.md)
+
+---
+
+© 2026 王子涵　·　[反馈](mailto:iam_wzh@qq.com)　·　[版权说明](COPYRIGHT.md)　·　[隐私政策](app/src/main/assets/privacy-zh-CN.txt)

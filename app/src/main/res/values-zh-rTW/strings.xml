@@ -196,4 +196,17 @@
     <string name="bedtime_try">設定試響</string>
     <string name="bedtime_trial_hint">試響預設為約兩分鐘後。請在下一頁確認時間，儲存後鎖定螢幕。試響時也要完成挑戰才能停鈴。</string>
     <string name="privacy_policy">隱私權政策</string>
+    <string name="update_check">檢查更新</string>
+    <string name="update_detail">v%1$s · 自動下載並安裝 GitHub 新版</string>
+    <string name="update_checking">正在檢查 GitHub 上的最新版本…</string>
+    <string name="update_progress">正在下載並驗證 · %1$d%%</string>
+    <string name="update_installing">驗證通過，正在安裝。應用程式可能會關閉。</string>
+    <string name="update_current">已是最新版本。</string>
+    <string name="update_network">無法連上 GitHub，請檢查網路後再試。</string>
+    <string name="update_invalid">更新檔未通過驗證，已停止安裝。</string>
+    <string name="update_other_signer">目前的簽章不同，無法覆蓋。請保留原應用程式與資料。</string>
+    <string name="update_storage">儲存空間不足，請清理後再試。</string>
+    <string name="update_permission">請在系統設定中允許 iRouse 安裝應用程式，再檢查更新。</string>
+    <string name="update_install_failed">未完成安裝，請查看系統提示後再試。</string>
+    <string name="update_wait">鬧鐘或起床確認即將開始或正在進行，請結束後再更新。</string>
 </resources>
