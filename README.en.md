@@ -1,6 +1,6 @@
 # iRouse
 
-[简体中文](README.md) · [Download the signed APK](https://github.com/wzh-zzZ/iRouse/releases/download/v1.8.0/iRouse-1.8.0.apk) · [Release and checksum](https://github.com/wzh-zzZ/iRouse/releases/latest)
+[简体中文](README.md) · [Download the signed APK](https://github.com/wzh-zzZ/iRouse/releases/download/v1.8.1/iRouse-1.8.1.apk) · [Release and checksum](https://github.com/wzh-zzZ/iRouse/releases/latest)
 
 The production signing certificate differs from the debug certificate. Uninstalling the debug version erases local data.
 

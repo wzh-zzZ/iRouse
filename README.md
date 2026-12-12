@@ -1,6 +1,6 @@
 # iRouse
 
-[**下载 Android 发行版 APK · v1.8.0**](https://github.com/wzh-zzZ/iRouse/releases/download/v1.8.0/iRouse-1.8.0.apk)　[版本说明与校验文件](https://github.com/wzh-zzZ/iRouse/releases/latest)　[English](README.en.md)
+[**下载 Android 发行版 APK · v1.8.1**](https://github.com/wzh-zzZ/iRouse/releases/download/v1.8.1/iRouse-1.8.1.apk)　[版本说明与校验文件](https://github.com/wzh-zzZ/iRouse/releases/latest)　[English](README.en.md)
 
 iRouse 是一款可离线使用的闹钟和专注计时器。早上答对三道题，或玩完一个小游戏，就能关掉闹钟。通关后可以给今天的日出盖个邮戳，也可以从第一项待办开始专注。
 
@@ -43,7 +43,7 @@ iRouse 是一款可离线使用的闹钟和专注计时器。早上答对三道�
 在 [GitHub Releases](https://github.com/wzh-zzZ/iRouse/releases/latest) 可一并下载同名的 `.sha256`。在 macOS 上用以下命令核对文件。
 
 ```sh
-shasum -a 256 -c iRouse-1.8.0.apk.sha256
+shasum -a 256 -c iRouse-1.8.1.apk.sha256
 ```
 
 - 包名为 `app.irouse.android`，发行签名证书的 SHA-256 指纹为 `ee0560dd49ce61fefdc3f47e51a2739990aad709dd4601b2cbc8e4a8ed4d79e7`。

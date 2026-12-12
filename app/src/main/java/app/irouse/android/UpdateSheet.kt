@@ -69,7 +69,12 @@ internal fun UpdateSheet(updates: AppUpdates) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     RowSymbol(R.drawable.ic_update)
-                    Label("iRouse  " + (if (current is UpdateState.Progress) current.version else updates.version))
+                    val number = when {
+                        current is UpdateState.Progress -> current.version
+                        result != null -> updates.version
+                        else -> updates.targetVersion ?: updates.version
+                    }
+                    Label("iRouse  $number")
                 }
                 if (current is UpdateState.Progress) {
                     LinearProgressIndicator(progress = { current.percent / 100f }, modifier = Modifier.fillMaxWidth())

@@ -46,12 +46,15 @@ internal class AppUpdates(private val app: Context, private val graph: RouseGrap
     private var job: Job? = null
     private var access: CompletableDeferred<Boolean>? = null
     private var sessionId = -1
+    var targetVersion: String? = null
+        private set
 
     // Main-thread entry points. The application owns the transfer across rotation.
     fun check() = start(null)
 
     private fun start(resume: Bundle?) {
         if (state.value != UpdateState.Idle) return
+        targetVersion = null
         val previous = job
         state.value = UpdateState.Checking
         job = graph.scope.launch(Dispatchers.Main.immediate) {
@@ -103,6 +106,7 @@ internal class AppUpdates(private val app: Context, private val graph: RouseGrap
                             requireNotNull(parsed.applicationInfo).minSdkVersion <= Build.VERSION.SDK_INT)
                     }
                 }
+                targetVersion = release.version
                 errorMessage = R.string.update_install_failed
                 // Only continue to the installer while our activity is visible.
                 val gate = CompletableDeferred<Boolean>()

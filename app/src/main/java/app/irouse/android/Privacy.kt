@@ -25,8 +25,10 @@ internal fun PrivacyButton() {
     }
     if (!open) return
     val context = LocalContext.current
-    val blocks = remember(context) {
-        context.assets.open("privacy-zh-CN.txt").bufferedReader().use { it.readText() }.trim().split("\n\n")
+    val credit = stringResource(R.string.copyright_credit)
+    val blocks = remember(context, credit) {
+        context.assets.open("privacy-zh-CN.txt").bufferedReader().use { it.readText() }.trim()
+            .removeSuffix(credit).trimEnd().split("\n\n")
     }
     val intro = blocks.first().lines()
     Dialog(onDismissRequest = { open = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -56,12 +58,20 @@ internal fun PrivacyButton() {
                         items(blocks.size - 1) { index ->
                             val lines = blocks[index + 1].lines()
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Text(lines.first(), Modifier.semantics { heading() },
-                                    style = MaterialTheme.typography.titleMedium)
-                                for (paragraph in lines.drop(1)) {
+                                val title = lines.first().takeIf { it.matches(Regex("^[一二三四五六七八九十]+、.+")) }
+                                if (title != null) {
+                                    Text(title, Modifier.semantics { heading() },
+                                        style = MaterialTheme.typography.titleMedium)
+                                }
+                                for (paragraph in lines.drop(if (title == null) 0 else 1)) {
                                     Text(paragraph, style = MaterialTheme.typography.bodyLarge)
                                 }
                             }
+                        }
+                        item {
+                            androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            Spacer(Modifier.height(14.dp))
+                            CopyrightLine()
                         }
                     }
                 }
