@@ -469,7 +469,7 @@ fun HistoryHome(graph: RouseGraph) {
         Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        item { PageHeading(stringResource(R.string.history_title)) }
+        item { PageHeading(stringResource(R.string.history_title)) { PrivacyButton() } }
         item {
             Segments(listOf(stringResource(R.string.today), stringResource(R.string.week)), if (week) 1 else 0) {
                 week = it == 1

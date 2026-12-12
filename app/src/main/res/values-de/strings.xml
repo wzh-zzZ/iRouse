@@ -195,4 +195,5 @@
     <string name="bedtime_volume_hint">Stelle den Wecker lauter. Anrufe können stumm bleiben.</string>
     <string name="bedtime_try">Test einstellen</string>
     <string name="bedtime_trial_hint">Im nächsten Schritt wird eine Zeit in etwa zwei Minuten vorgeschlagen. Prüfe die Uhrzeit, speichere und sperre den Bildschirm. Löse die Aufgabe, um den Wecker zu stoppen.</string>
+    <string name="privacy_policy">Datenschutz</string>
 </resources>

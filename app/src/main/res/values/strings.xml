@@ -195,4 +195,5 @@
     <string name="bedtime_volume_hint">Turn up the alarm volume. Calls can stay silent.</string>
     <string name="bedtime_try">Set test alarm</string>
     <string name="bedtime_trial_hint">The next screen suggests a time about two minutes from now. Check the time, save, then lock the screen. Complete the challenge to stop the alarm.</string>
+    <string name="privacy_policy">Privacy policy</string>
 </resources>

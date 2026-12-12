@@ -195,4 +195,5 @@
     <string name="bedtime_volume_hint">单独调高闹钟音量，来电可以保持静音。</string>
     <string name="bedtime_try">设置试响</string>
     <string name="bedtime_trial_hint">试响默认设在约两分钟后。请确认时间，保存后锁屏，响铃时完成挑战即可停铃。</string>
+    <string name="privacy_policy">隐私政策</string>
 </resources>

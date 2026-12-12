@@ -106,7 +106,15 @@ internal fun FirstAlarm(add: (Int) -> Unit, risk: SoundRisk?, check: () -> Unit)
             Spacer(Modifier.height(if (compact) 0.dp else 13.dp))
             if (risk != null) SoundNotice(risk, check)
             Action(stringResource(R.string.add_alarm), { add(minutes) }, Modifier.widthIn(max = 400.dp).fillMaxWidth())
-            if (risk == null) BedtimeEntry(check)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (risk == null) {
+                    androidx.compose.material3.TextButton(check, Modifier.heightIn(min = 48.dp)) {
+                        Text(stringResource(R.string.bedtime_check), style = MaterialTheme.typography.titleMedium)
+                    }
+                    Spacer(Modifier.size(12.dp))
+                }
+                PrivacyButton()
+            }
         }
     }
     if (picking) WakeTimeDialog(minutes / 60, minutes % 60, { picking = false }) { h, m ->

@@ -195,4 +195,5 @@
     <string name="bedtime_volume_hint">着信音は消したまま、アラームの音量を上げてください。</string>
     <string name="bedtime_try">テスト設定</string>
     <string name="bedtime_trial_hint">次の画面では約2分後の時刻を提案します。時刻を確認し、保存して画面をロックしてください。チャレンジをクリアすると音が止まります。</string>
+    <string name="privacy_policy">プライバシー</string>
 </resources>
