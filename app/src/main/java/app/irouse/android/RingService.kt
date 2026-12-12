@@ -11,6 +11,7 @@ import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -28,24 +29,19 @@ class RingService : Service() {
     }
     private var started = false
     private var commands = 0
+    private var latestStartId = 0
+    private var observer: Job? = null
     private var audioId: Pair<String, Long>? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
-
-    override fun onCreate() {
-        super.onCreate()
-        scope.launch {
-            graph.wake.dao.watchRinging().collect { run ->
-                if (started && commands == 0) show(run)
-            }
-        }
-    }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (!started) {
             startForeground(Alerts.RING_NOTIFICATION, graph.notifications.preparing(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
             started = true
         }
+        observer?.cancel()
+        latestStartId = startId
         commands++
         scope.launch {
             try {
@@ -55,9 +51,15 @@ class RingService : Service() {
                     graph.wake.fire(AlarmEvent(type, id, intent.getLongExtra("stamp", 0)))
                 }
             } finally {
-                val run = graph.wake.dao.ringing()
                 commands--
-                if (commands == 0) show(run)
+                // Subscribe after the last command. A separate snapshot plus a
+                // filtered observer can drop a snooze or dismissal between reads.
+                if (commands == 0) observer = scope.launch {
+                    graph.wake.dao.watchRinging().collect { run ->
+                        show(run)
+                        if (run == null) cancel()
+                    }
+                }
             }
         }
         return START_STICKY
@@ -68,9 +70,10 @@ class RingService : Service() {
             player.stop()
             vibrator.cancel()
             audioId = null
-            stopForeground(STOP_FOREGROUND_REMOVE)
-            started = false
-            stopSelf()
+            if (stopSelfResult(latestStartId)) {
+                stopForeground(STOP_FOREGROUND_REMOVE)
+                started = false
+            }
             return
         }
         val key = run.id to run.soundedAt

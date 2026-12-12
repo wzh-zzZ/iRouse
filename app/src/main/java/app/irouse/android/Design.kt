@@ -1,6 +1,19 @@
 package app.irouse.android
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -159,14 +172,16 @@ fun TimeText(
         text.length > 6 -> 58
         else -> 72
     }
-    Text(
+    BasicText(
         text, modifier,
+        maxLines = 1,
+        autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = size.sp, stepSize = 1.sp),
         style = TextStyle(
-            fontSize = size.sp, lineHeight = (size + 6).sp, fontWeight = FontWeight.Medium,
+            fontSize = size.sp, fontWeight = FontWeight.Medium,
+            color = with(MaterialTheme.colorScheme) { if (muted) onSurfaceVariant else onSurface },
+            textAlign = align ?: TextAlign.Start,
             letterSpacing = (-size / 30f).sp, fontFeatureSettings = "tnum",
         ),
-        color = with(MaterialTheme.colorScheme) { if (muted) onSurfaceVariant else onSurface },
-        textAlign = align,
     )
 }
 
@@ -411,6 +426,71 @@ fun TabSymbol(index: Int, color: Color) {
                 val x = w * (.25f + .25f * i)
                 drawLine(color, Offset(x, w * top), Offset(x, w * .79f), w * .082f, StrokeCap.Round)
             }
+        }
+    }
+}
+
+/** Keep a row when labels fit, then split evenly or stack at larger text sizes. */
+@Composable
+internal fun Segments(labels: List<String>, selected: Int, select: (Int) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
+    val measure = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val widest = labels.maxOf { measure.measure(it, style = style, maxLines = 1).size.width }
+    val motion = LocalMotionEnabled.current
+    BoxWithConstraints(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.surfaceVariant)
+            .padding(3.dp).selectableGroup(),
+    ) {
+        val fit = constraints.maxWidth / (widest + with(density) { 16.dp.roundToPx() }).coerceAtLeast(1)
+        val columns = when {
+            fit >= labels.size -> labels.size
+            fit >= 2 && labels.size == 4 -> 2
+            else -> 1
+        }
+        val rows = labels.size / columns
+        val travel = if (motion) spring<Float>(stiffness = 620f) else snap()
+        val x = animateFloatAsState((selected % columns).toFloat(), travel, label = "Selection column")
+        val y = animateFloatAsState((selected / columns).toFloat(), travel, label = "Selection row")
+        Column(Modifier.drawBehind {
+            val cell = Size(size.width / columns, size.height / rows)
+            val left = if (layoutDirection == LayoutDirection.Ltr) x.value else columns - 1 - x.value
+            drawRoundRect(colors.surface, Offset(left * cell.width, y.value * cell.height), cell,
+                CornerRadius(13.dp.toPx()))
+        }) {
+            labels.indices.chunked(columns).forEach { indices ->
+                Row(Modifier.fillMaxWidth()) {
+                    indices.forEach { index ->
+                        val chosen = selected == index
+                        val interactions = remember { MutableInteractionSource() }
+                        Box(
+                            Modifier.weight(1f).clip(RoundedCornerShape(13.dp))
+                                .selectable(chosen, interactions, null, role = Role.RadioButton) { select(index) }
+                                .defaultMinSize(minHeight = 48.dp).padding(4.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(labels[index], Modifier.pressFeedback(interactions),
+                                color = if (chosen) colors.primary else colors.onSurfaceVariant,
+                                style = style, textAlign = TextAlign.Center)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun Chevron(expanded: Boolean = false) {
+    val ink = MaterialTheme.colorScheme.onSurfaceVariant
+    val direction = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1f else -1f
+    val rotation = animateFloatAsState(if (expanded) 90f else 0f, tween(160), label = "Disclosure")
+    Canvas(Modifier.size(18.dp).graphicsLayer { rotationZ = direction * rotation.value }) {
+        val tip = Offset(center.x + direction * size.width * .14f, center.y)
+        for (side in listOf(-1, 1)) {
+            val end = Offset(center.x - direction * size.width * .14f, center.y + side * size.height * .28f)
+            drawLine(ink, tip, end, 1.8.dp.toPx(), StrokeCap.Round)
         }
     }
 }

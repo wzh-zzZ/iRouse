@@ -1,6 +1,6 @@
 <resources>
     <style name="Theme.IRouse" parent="Theme.IRouse.Base">
         <item name="android:windowSplashScreenBackground">?android:attr/windowBackground</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_rouse</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
     </style>
 </resources>

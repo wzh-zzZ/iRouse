@@ -1,10 +1,17 @@
 package app.irouse.android
 
+import android.content.ContextWrapper
 import android.content.res.Configuration
+import android.net.Uri
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import java.io.File
+import java.nio.file.Files
+import java.time.ZonedDateTime
 import java.util.Locale
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -17,6 +24,79 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class WorkflowTest {
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
+
+    @Test
+    fun concurrentImportsReuseAudioAndBadFilesLeaveTheCopyAlone() = runBlocking {
+        val directory = Files.createTempDirectory(context.cacheDir.toPath(), "tone-test").toFile()
+        val isolated = object : ContextWrapper(context) {
+            override fun getFilesDir() = directory
+        }
+        val personal = Room.inMemoryDatabaseBuilder(context, PersonalDatabase::class.java).build()
+        try {
+            val importer = ToneImporter(isolated, personal.dao())
+            val samples = listOf("first.wav", "renamed.wav").map { File(directory, it) }
+            context.resources.openRawResource(R.raw.dawn).use { source ->
+                samples.first().outputStream().use { source.copyTo(it) }
+            }
+            samples.first().copyTo(samples.last())
+            val results = samples.map { async { importer.import(Uri.fromFile(it)) } }.awaitAll()
+            val imported = (results.first() as ToneResult.Success).tone
+            assertEquals(results.first(), results.last())
+            assertEquals(listOf(imported), personal.dao().tones().first())
+            val copy = File(directory, "tones").listFiles()!!.single()
+            samples.first().writeText("broken")
+            assertTrue(importer.import(Uri.fromFile(samples.first())) is ToneResult.Failed)
+            assertTrue(samples.last().readBytes().contentEquals(copy.readBytes()))
+            assertEquals(listOf(copy), File(directory, "tones").listFiles()!!.toList())
+        } finally {
+            personal.close()
+            directory.deleteRecursively()
+        }
+        Unit
+    }
+
+    @Test
+    fun skipAndUndoRejectStaleCommandsAndPreserveNewerEdits() = runBlocking {
+        val clock = DeviceAlarm(context)
+        val wake = Room.inMemoryDatabaseBuilder(context, WakeDatabase::class.java).build()
+        val personal = Room.inMemoryDatabaseBuilder(context, PersonalDatabase::class.java).build()
+        val engine = WakeEngine(context, wake, personal::dao, clock, Alerts(context, clock))
+        val id = 100_000_002L
+        try {
+            val now = ZonedDateTime.now()
+            val time = now.plusHours(2)
+            val template = WakeAlarm(id = id, hour = time.hour, minute = time.minute, days = AlarmCalendar.EVERY_DAY)
+            val due = AlarmCalendar.next(template, now.toInstant().toEpochMilli(), now.zone)!!
+            val alarm = template.copy(nextAt = due.at, nextDay = due.day)
+            engine.dao.insert(alarm)
+            engine.skip(alarm)
+            val skipped = engine.dao.alarm(id)!!
+            assertEquals(due.day, skipped.skippedDay)
+            assertTrue(skipped.nextAt > due.at)
+            engine.skip(alarm)
+            engine.skip(skipped)
+            assertEquals(skipped, engine.dao.alarm(id))
+            engine.fire(AlarmEvent(Event.ALARM, id.toString(), due.at))
+            engine.fire(AlarmEvent(Event.ALARM, id.toString(), skipped.nextAt))
+            assertNull(engine.dao.ringing())
+
+            val edited = skipped.copy(options = skipped.options.copy(tone = "orbit"))
+            engine.save(edited, "Weekday")
+            engine.undoSkip(skipped)
+            engine.undoSkip(skipped)
+            assertEquals(alarm.copy(options = edited.options), engine.dao.alarm(id))
+            assertEquals("Weekday", engine.label(id))
+            engine.delete(alarm)
+            engine.undoSkip(skipped)
+            engine.save(edited, "Outdated")
+            assertNull(engine.dao.alarm(id))
+            assertNull(personal.dao().label(id))
+        } finally {
+            clock.cancel(Event.ALARM, id.toString())
+            personal.close()
+            wake.close()
+        }
+    }
 
     @Test
     fun queueSnoozeAndWakeCheckTransitions() = runBlocking {
@@ -39,6 +119,8 @@ class WorkflowTest {
             val first = AlarmEvent(Event.ALARM, alarmId.toString(), due)
             engine.fire(first)
             engine.fire(first)
+            engine.save(alarm, "Renamed after ringing")
+            assertFalse(engine.dao.alarm(alarmId)!!.enabled)
             engine.fire(AlarmEvent(Event.ALARM, otherId.toString(), due + 1))
             assertEquals(id, engine.dao.ringing()?.id)
             assertEquals(other, engine.dao.queued()?.id)
@@ -67,6 +149,7 @@ class WorkflowTest {
             assertEquals(RingPhase.DONE, engine.dao.run(id)?.phase)
             assertTrue((engine.dao.run(id)?.completedAt ?: 0) > 0)
         } finally {
+            clock.cancel(Event.ALARM, alarmId.toString())
             listOf(Event.SNOOZE, Event.CHECK, Event.CHECK_END).forEach { clock.cancel(it, id) }
             engine.dao.run(id)?.let(alerts::clearCheck)
             personal.close()

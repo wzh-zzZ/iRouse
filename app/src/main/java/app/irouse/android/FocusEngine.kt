@@ -4,10 +4,15 @@ import android.content.Context
 import android.os.SystemClock
 import android.provider.Settings
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.withTransaction
+import java.io.IOException
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.UUID
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
@@ -15,7 +20,9 @@ import kotlinx.coroutines.sync.withLock
 
 internal val Context.preferences by preferencesDataStore(name = "focus_preferences")
 
-data class FocusPreset(val work: Int = 25, val rest: Int = 5)
+data class FocusPreset(val work: Int = 25, val rest: Int = 5) {
+    fun normalized() = FocusPreset(work.coerceIn(1, 240), rest.coerceIn(1, 120))
+}
 
 class FocusEngine(
     private val context: Context,
@@ -27,44 +34,50 @@ class FocusEngine(
     private val lock = Mutex()
     private val workKey = intPreferencesKey("work_minutes")
     private val restKey = intPreferencesKey("rest_minutes")
-    val presets = context.preferences.data.map { FocusPreset(it[workKey] ?: 25, it[restKey] ?: 5) }
-    private val bootCount: Int get() = Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, 0)
-
-    suspend fun savePreset(work: Int, rest: Int) = context.preferences.edit {
-        it[workKey] = work.coerceIn(1, 240)
-        it[restKey] = rest.coerceIn(1, 120)
+    val presets = context.preferences.data.catch { error ->
+        if (error is IOException) emit(emptyPreferences()) else throw error
+    }.map { FocusPreset(it[workKey] ?: 25, it[restKey] ?: 5).normalized() }
+    private val bootCount by lazy {
+        Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, 0)
     }
 
-    suspend fun startFirstTask() {
-        val preset = presets.first()
-        start(preset.work, preset.rest, chooseFirst = true)
+    suspend fun savePreset(work: Int, rest: Int) = lock.withLock {
+        val preset = FocusPreset(work, rest).normalized()
+        context.preferences.edit {
+            it[workKey] = preset.work
+            it[restKey] = preset.rest
+        }
     }
 
-    suspend fun start(work: Int, rest: Int, taskId: Long? = null, chooseFirst: Boolean = false) = lock.withLock {
+    suspend fun startFirstTask() = start(chooseFirst = true)
+
+    suspend fun start(taskId: Long? = null, chooseFirst: Boolean = false) = lock.withLock {
         val previous = dao.focus()
         if (previous != null && previous.phase != FocusPhase.READY) return@withLock
-        val task = taskId?.let { dao.task(it) } ?: if (chooseFirst) dao.openTasks().firstOrNull() else null
-        savePreset(work, rest)
+        val task = if (chooseFirst) dao.openTasks().firstOrNull() else taskId?.let { dao.task(it) }?.takeUnless { it.done }
+        // Read after any pending selection write, even if the UI hasn't observed it yet.
+        val preset = presets.first()
         val value = FocusSession(
             token = UUID.randomUUID().toString(),
             kind = FocusKind.WORK,
             phase = FocusPhase.READY,
-            targetMs = work.coerceIn(1, 240) * 60_000L,
+            targetMs = preset.work * 60_000L,
             taskId = task?.id,
             taskTitle = task?.title.orEmpty(),
-            workMinutes = work,
-            restMinutes = rest,
+            workMinutes = preset.work,
+            restMinutes = preset.rest,
             rounds = previous?.rounds ?: 0,
         )
         begin(value)
     }
 
-    suspend fun beginNext() = lock.withLock {
+    suspend fun chooseBreak(token: String, skip: Boolean) = lock.withLock {
         val value = dao.focus() ?: return@withLock
-        if (value.phase != FocusPhase.READY) return@withLock
-        val task = value.taskId?.let { dao.task(it) }?.takeUnless { it.done }
-        val next = if (value.kind == FocusKind.WORK) value.copy(taskId = task?.id, taskTitle = task?.title.orEmpty()) else value
-        begin(next)
+        if (value.token != token || value.phase != FocusPhase.READY || value.kind != FocusKind.REST) return@withLock
+        if (skip) {
+            finish(value, complete = false)
+            alerts.clearFocusNotice()
+        } else begin(value)
     }
 
     suspend fun toggle(token: String, stamp: Long) = lock.withLock {
@@ -111,11 +124,16 @@ class FocusEngine(
         val clean = name.trim().take(100)
         if (clean.isEmpty()) return@withLock
         if (task == null) dao.addTask(FocusTask(title = clean, rank = dao.lastRank() + 1))
-        else dao.task(task.id)?.let { dao.updateTask(it.copy(title = clean)) }
+        else database.withTransaction {
+            val saved = dao.task(task.id) ?: return@withTransaction
+            dao.updateTask(saved.copy(title = clean))
+            // The current round follows renames. Already recorded rounds retain their original titles.
+            dao.focus()?.takeIf { it.taskId == task.id }?.let { dao.putFocus(it.copy(taskTitle = clean)) }
+        }
     }
 
     suspend fun checkTask(task: FocusTask) = lock.withLock {
-        dao.task(task.id)?.let { dao.updateTask(it.copy(done = !it.done)) }
+        dao.task(task.id)?.let { dao.updateTask(it.copy(done = !task.done)) }
     }
 
     suspend fun moveTask(task: FocusTask, offset: Int) = lock.withLock {
@@ -177,20 +195,9 @@ class FocusEngine(
     }
 
     private suspend fun finish(value: FocusSession, complete: Boolean) {
-        val work = value.kind == FocusKind.WORK
-        val rounds = value.rounds + if (work && complete) 1 else 0
-        val resting = work && complete
-        val minutes = if (resting) {
-            if (rounds % 4 == 0) 15 else value.restMinutes
-        } else value.workMinutes
-        val next = value.copy(
-            token = UUID.randomUUID().toString(),
-            kind = if (resting) FocusKind.REST else FocusKind.WORK,
-            phase = FocusPhase.READY, targetMs = minutes * 60_000L, elapsedMs = 0,
-            segmentWallAt = 0, segmentElapsedAt = 0, slices = "", rounds = rounds,
-        )
+        val next = value.afterSession(complete)
         database.withTransaction {
-            if (work && (value.elapsedMs > 0 || complete)) {
+            if (value.kind == FocusKind.WORK && (value.elapsedMs > 0 || complete)) {
                 val end = FocusSlice.parse(value.slices).lastOrNull()?.let { it.at + it.duration } ?: System.currentTimeMillis()
                 dao.addFocusLog(FocusLog(value.token, value.taskTitle, value.slices, complete, end))
             }
@@ -209,4 +216,51 @@ class FocusEngine(
         }
         alerts.focus(value, remaining)
     }
+}
+
+internal fun FocusSession.afterSession(complete: Boolean): FocusSession {
+    val offerBreak = kind == FocusKind.WORK && complete
+    val completedRounds = if (offerBreak) rounds + 1 else rounds
+    val minutes = when {
+        !offerBreak -> workMinutes
+        completedRounds % 4 == 0 -> 15
+        else -> restMinutes
+    }
+    return copy(
+        token = UUID.randomUUID().toString(),
+        kind = if (offerBreak) FocusKind.REST else FocusKind.WORK,
+        phase = FocusPhase.READY, targetMs = minutes * 60_000L, elapsedMs = 0,
+        segmentWallAt = 0, segmentElapsedAt = 0, slices = "", rounds = completedRounds,
+    )
+}
+
+internal data class HistoryPeriod(val today: LocalDate, val zone: ZoneId, val week: Boolean) {
+    val days = ((if (week) 6L else 0L) downTo 0L).map(today::minusDays)
+    private val boundaries = (days + today.plusDays(1)).map { it.atStartOfDay(zone).toInstant().toEpochMilli() }
+    val start = boundaries.first()
+    val end = boundaries.last()
+
+    fun summarize(logs: List<FocusLog>): FocusSummary {
+        val daily = MutableList(days.size) { 0L }
+        val tasks = mutableMapOf<String, Long>()
+        var rounds = 0
+        for (log in logs) {
+            if (log.completed && log.endedAt in start until end) rounds++
+            var duration = 0L
+            for (slice in FocusSlice.parse(log.slices)) {
+                // Local midnights can be 23 or 25 hours apart. Count only time spent working.
+                for (index in days.indices) {
+                    val amount = slice.inRange(boundaries[index], boundaries[index + 1])
+                    daily[index] += amount
+                    duration += amount
+                }
+            }
+            if (duration > 0) tasks[log.taskTitle] = tasks.getOrDefault(log.taskTitle, 0L) + duration
+        }
+        return FocusSummary(daily, rounds, tasks.toList().sortedByDescending { it.second })
+    }
+}
+
+internal data class FocusSummary(val daily: List<Long>, val rounds: Int, val tasks: List<Pair<String, Long>>) {
+    val totalMs = daily.sum()
 }

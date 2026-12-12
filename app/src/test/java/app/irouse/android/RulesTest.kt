@@ -41,6 +41,28 @@ class RulesTest {
     }
 
     @Test
+    fun skippedAlarmCanOnlyBeUndoneBeforeItsLocalTime() {
+        val scheduled = ZonedDateTime.of(2026, 12, 7, 7, 15, 0, 0, shanghai)
+        val due = scheduled.toInstant().toEpochMilli()
+        val alarm = WakeAlarm(hour = 7, minute = 15, days = AlarmCalendar.EVERY_DAY,
+            skippedDay = scheduled.toLocalDate().toEpochDay())
+        assertTrue(AlarmCalendar.hasPendingSkip(alarm, due - 1, shanghai))
+        assertFalse(AlarmCalendar.hasPendingSkip(alarm, due, shanghai))
+        assertFalse(AlarmCalendar.hasPendingSkip(alarm.copy(enabled = false), due - 1, shanghai))
+        assertFalse(AlarmCalendar.hasPendingSkip(alarm.copy(skippedDay = Long.MIN_VALUE), due - 1, shanghai))
+    }
+
+    @Test
+    fun weeklyAlarmSurvivesRollbackAcrossTwoExcludedMondays() {
+        val monday = ZonedDateTime.of(2026, 12, 7, 7, 0, 0, 0, shanghai)
+        val alarm = WakeAlarm(hour = 7, minute = 0, days = AlarmCalendar.mask(DayOfWeek.MONDAY),
+            lastDay = monday.plusWeeks(1).toLocalDate().toEpochDay(),
+            skippedDay = monday.plusWeeks(2).toLocalDate().toEpochDay())
+        val after = monday.plusMinutes(1).toInstant().toEpochMilli()
+        assertEquals(monday.plusWeeks(3).toInstant().toEpochMilli(), AlarmCalendar.next(alarm, after, shanghai)?.at)
+    }
+
+    @Test
     fun daylightSavingGapStillHasAnOccurrence() {
         val zone = ZoneId.of("Europe/Berlin")
         val now = ZonedDateTime.of(2026, 3, 29, 1, 0, 0, 0, zone)

@@ -2,7 +2,6 @@ package app.irouse.android
 
 import android.Manifest
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -27,20 +26,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -69,24 +63,16 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.emptyPreferences
+import androidx.core.net.toUri
+import androidx.core.content.edit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import java.io.IOException
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private val graph by lazy { (application as RouseApp).graph }
-    private val introSeen by lazy {
-        preferences.data.catch { error ->
-            if (error is IOException) emit(emptyPreferences()) else throw error
-        }.map { it[IntroSeen] == true }
-    }
     private val refresh = MutableStateFlow(0)
     private val notificationRequest = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
         refresh.value++
@@ -99,62 +85,19 @@ class MainActivity : ComponentActivity() {
             RouseTheme {
                 val revision by refresh.collectAsStateWithLifecycle()
                 val requested by graph.focusShortcut.collectAsStateWithLifecycle()
-                val seen by introSeen.collectAsStateWithLifecycle(initialValue = null)
                 val active by remember(graph) { graph.wake.dao.watchRinging() }.collectAsStateWithLifecycle(null)
-                var replay by rememberSaveable { mutableStateOf(false) }
-                var dismissed by rememberSaveable { mutableStateOf(false) }
-                var fromWakeResult by rememberSaveable { mutableStateOf(false) }
-                var setupTime by rememberSaveable { mutableStateOf<Int?>(null) }
                 LaunchedEffect(active?.id) {
                     if (active != null && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) openRing()
                 }
-                if (seen == null && !requested) {
-                    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {}
-                } else {
-                    val showGuide = (replay || seen == false && !dismissed && !fromWakeResult) && !requested
-                    val motion = LocalMotionEnabled.current
-                    AnimatedContent(
-                        showGuide, Modifier.fillMaxSize(),
-                        transitionSpec = { fadeTransition(motion) },
-                        label = "Guide and main screen",
-                    ) { guide ->
-                        val current = guide == showGuide
-                        Box(Modifier.fillMaxSize().visiblePage(current)) {
-                            if (guide) {
-                                Onboarding(replay, current) { minutes ->
-                                    setupTime = minutes
-                                    replay = false
-                                    dismissed = true
-                                    if (seen != true) {
-                                        lifecycleScope.launch {
-                                            try {
-                                                preferences.edit { it[IntroSeen] = true }
-                                            } catch (error: IOException) {
-                                                android.util.Log.w("iRouse", "Could not persist onboarding completion", error)
-                                            }
-                                        }
-                                    }
-                                }
-                            } else Home(
-                                graph = graph,
-                                revision = revision,
-                                requested = requested,
-                                foreground = current,
-                                active = active != null,
-                                setupTime = setupTime,
-                                clearSetup = { setupTime = null },
-                                access = this@MainActivity::openAccess,
-                                appResume = this@MainActivity::openRing,
-                                showGuide = { replay = true },
-                                consumeRequest = {
-                                    fromWakeResult = true
-                                    replay = false
-                                    graph.focusShortcut.value = false
-                                },
-                            )
+                Home(
+                    graph, revision, requested, active != null, ::openAccess, ::openRing,
+                    requestNotifications = {
+                        if (Build.VERSION.SDK_INT >= 33 && !graph.notifications.canNotify &&
+                            !getPreferences(MODE_PRIVATE).getBoolean("requested_notifications", false)) {
+                            openAccess(Access.NOTIFY)
                         }
-                    }
-                }
+                    },
+                )
             }
         }
     }
@@ -173,13 +116,13 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openAccess(access: Access) {
-        val uri = Uri.parse("package:$packageName")
+        val uri = "package:$packageName".toUri()
         if (access == Access.NOTIFY && Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
         ) {
             val denied = getPreferences(MODE_PRIVATE).getBoolean("requested_notifications", false)
             if (!denied || shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
-                getPreferences(MODE_PRIVATE).edit().putBoolean("requested_notifications", true).apply()
+                getPreferences(MODE_PRIVATE).edit { putBoolean("requested_notifications", true) }
                 notificationRequest.launch(Manifest.permission.POST_NOTIFICATIONS)
                 return
             }
@@ -199,50 +142,47 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-enum class Access { EXACT, NOTIFY, FULLSCREEN, CHANNEL }
+enum class Access(val label: Int) {
+    EXACT(R.string.exact_access), NOTIFY(R.string.notification_access),
+    FULLSCREEN(R.string.fullscreen_access), CHANNEL(R.string.channel_access),
+}
+
+private fun RouseGraph.missingAccess() = buildList {
+    if (!clock.canSchedule) add(Access.EXACT)
+    if (!notifications.canNotify) add(Access.NOTIFY)
+    else if (!notifications.alarmChannelEnabled) add(Access.CHANNEL)
+    if (!notifications.canShowFullScreen) add(Access.FULLSCREEN)
+}
 
 @Composable
 private fun Home(
     graph: RouseGraph,
     revision: Int,
     requested: Boolean,
-    foreground: Boolean,
     active: Boolean,
-    setupTime: Int?,
-    clearSetup: () -> Unit,
     access: (Access) -> Unit,
     appResume: () -> Unit,
-    showGuide: () -> Unit,
-    consumeRequest: () -> Unit,
+    requestNotifications: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    var editId by rememberSaveable { mutableStateOf(if (setupTime != null) 0L else null) }
-    var permissions by rememberSaveable { mutableStateOf(false) }
-    val alarms by remember(graph) { graph.wake.dao.watchAlarms() }.collectAsStateWithLifecycle(emptyList())
-    val labels by remember(graph) { graph.personal.dao().labels() }.collectAsStateWithLifecycle(emptyList())
-    val tones by remember(graph) { graph.personal.dao().tones() }.collectAsStateWithLifecycle(emptyList())
+    var editId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var setupTime by rememberSaveable { mutableIntStateOf(DefaultWakeMinutes) }
+    val alarmsState by remember(graph) { graph.wake.dao.watchAlarms() }.collectAsStateWithLifecycle(null)
+    val labelsState by remember(graph) { graph.personal.dao().labels() }.collectAsStateWithLifecycle(null)
+    val snooze by remember(graph) { graph.wake.dao.watchSnooze() }.collectAsStateWithLifecycle(null)
     val check by remember(graph) { graph.wake.dao.watchCheck() }.collectAsStateWithLifecycle(null)
-    val needsAccess = remember(revision) {
-        !graph.clock.canSchedule || !graph.notifications.canNotify ||
-            !graph.notifications.canShowFullScreen || !graph.notifications.alarmChannelEnabled
-    }
-    fun closeEditor() {
-        editId = null
-        clearSetup()
-    }
-    LaunchedEffect(setupTime, foreground) {
-        if (setupTime != null && foreground && !requested) editId = 0L
-    }
-    LaunchedEffect(requested, foreground) {
-        if (requested && foreground) {
+    val missing = remember(revision) { graph.missingAccess() }
+    fun closeEditor() { editId = null }
+    LaunchedEffect(requested) {
+        if (requested) {
             tab = 1
             closeEditor()
             graph.focus.startFirstTask()
-            consumeRequest()
+            graph.focusShortcut.value = false
         }
     }
-    BackHandler(foreground && editId != null, ::closeEditor)
+    BackHandler(editId != null, ::closeEditor)
     val tabState = rememberSaveableStateHolder()
     val motion = LocalMotionEnabled.current
     val direction = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1 else -1
@@ -263,24 +203,31 @@ private fun Home(
                 val isCurrent = opened == editId
                 Column(Modifier.fillMaxSize().visiblePage(isCurrent)) {
                     if (opened != null) {
-                        val selected = alarms.firstOrNull { it.id == opened }
-                        if (opened == 0L || selected != null) {
+                        val selected = alarmsState?.firstOrNull { it.id == opened }
+                        val tones by remember(graph) { graph.personal.dao().tones() }.collectAsStateWithLifecycle(emptyList())
+                        LaunchedEffect(isCurrent, alarmsState) {
+                            if (isCurrent && opened != 0L && alarmsState != null && selected == null) closeEditor()
+                        }
+                        if (opened == 0L || selected != null && labelsState != null) {
                             AlarmEditor(
                                 alarm = selected,
-                                name = labels.firstOrNull { it.id == selected?.id }?.text.orEmpty(),
+                                name = labelsState?.firstOrNull { it.id == selected?.id }?.text.orEmpty(),
                                 tones = tones,
                                 graph = graph,
                                 setupTime = setupTime,
-                                active = foreground && isCurrent,
+                                active = isCurrent,
+                                delete = { alarm ->
+                                    scope.launch {
+                                        graph.wake.delete(alarm)
+                                        if (editId == opened) closeEditor()
+                                    }
+                                },
                                 close = ::closeEditor,
                                 save = { alarm, name ->
                                     scope.launch {
                                         graph.wake.save(alarm, name)
                                         if (editId == opened) closeEditor()
-                                        if (!graph.clock.canSchedule || !graph.notifications.canNotify ||
-                                            !graph.notifications.canShowFullScreen || !graph.notifications.alarmChannelEnabled) {
-                                            permissions = true
-                                        }
+                                        if (alarm.enabled) requestNotifications()
                                     }
                                 },
                             )
@@ -315,24 +262,23 @@ private fun Home(
                             Box(Modifier.fillMaxSize().visiblePage(displayedTab == tab)) {
                                 tabState.SaveableStateProvider(displayedTab) {
                                     when (displayedTab) {
-                                        0 -> AlarmsHome(
-                                            alarms, labels.associate { it.id to it.text }, needsAccess,
-                                            add = { editId = 0L }, edit = { editId = it.id }, permissions = { permissions = true },
-                                            guide = showGuide,
-                                            enable = { item, flag ->
-                                                scope.launch {
-                                                    graph.wake.enable(item, flag)
-                                                    if (flag && needsAccess) permissions = true
-                                                }
-                                            },
-                                            skip = { scope.launch { graph.wake.skip(it) } },
-                                            unskip = { item ->
-                                                scope.launch { graph.wake.save(item.copy(skippedDay = Long.MIN_VALUE),
-                                                    labels.firstOrNull { it.id == item.id }?.text.orEmpty(), clearSkip = true) }
-                                            },
-                                            delete = { scope.launch { graph.wake.delete(it) } },
-                                        )
-                                        1 -> FocusHome(graph.focus)
+                                        0 -> alarmsState?.let { alarms ->
+                                            AlarmsHome(
+                                                alarms, labelsState.orEmpty().associate { it.id to it.text },
+                                                snooze, missing, access,
+                                                add = { setupTime = it; editId = 0L },
+                                                edit = { editId = it.id },
+                                                enable = { item, flag ->
+                                                    scope.launch {
+                                                        graph.wake.enable(item, flag)
+                                                        if (flag) requestNotifications()
+                                                    }
+                                                },
+                                                skip = { scope.launch { graph.wake.skip(it) } },
+                                                unskip = { scope.launch { graph.wake.undoSkip(it) } },
+                                            )
+                                        }
+                                        1 -> FocusHome(graph.focus, requestNotifications)
                                         2 -> HistoryHome(graph)
                                     }
                                 }
@@ -344,7 +290,6 @@ private fun Home(
             }
         }
     }
-    if (permissions) AccessDialog(graph, revision, access, { permissions = false })
 }
 
 @Composable
@@ -418,34 +363,4 @@ private fun TabDock(tab: Int, select: (Int) -> Unit) {
             }
         }
     }
-}
-
-@Composable
-private fun AccessDialog(graph: RouseGraph, revision: Int, open: (Access) -> Unit, close: () -> Unit) {
-    val missing = remember(revision) {
-        buildList {
-            if (!graph.clock.canSchedule) add(Access.EXACT to R.string.exact_access)
-            if (!graph.notifications.canNotify) add(Access.NOTIFY to R.string.notification_access)
-            if (!graph.notifications.canShowFullScreen) add(Access.FULLSCREEN to R.string.fullscreen_access)
-            if (!graph.notifications.alarmChannelEnabled) add(Access.CHANNEL to R.string.channel_access)
-        }
-    }
-    AlertDialog(
-        onDismissRequest = close,
-        title = { Text(stringResource(R.string.readiness)) },
-        text = {
-            Column(
-                Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                if (missing.isEmpty()) Caption(stringResource(R.string.access_ready))
-                missing.forEach { (kind, label) ->
-                    Action(stringResource(label), { open(kind) }, Modifier.fillMaxWidth(), primary = false)
-                }
-                if (missing.any { it.first == Access.FULLSCREEN }) Caption(stringResource(R.string.readiness_note))
-            }
-        },
-        confirmButton = { TextButton(onClick = close) { Text(stringResource(R.string.close)) } },
-        containerColor = MaterialTheme.colorScheme.surface,
-    )
 }

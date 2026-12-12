@@ -212,6 +212,7 @@ class Alerts(private val context: Context, private val scheduler: DeviceAlarm) {
             .setContentText(context.getString(R.string.check_notification))
             .setContentIntent(scheduler.open())
             .setCategory(Notification.CATEGORY_REMINDER)
+            .setOnlyAlertOnce(true)
             .setAutoCancel(false)
             .setTimeoutAfter((run.actionAt - System.currentTimeMillis()).coerceAtLeast(1))
             .addAction(Notification.Action.Builder(
@@ -232,6 +233,7 @@ class Alerts(private val context: Context, private val scheduler: DeviceAlarm) {
         }
         val running = session.phase == FocusPhase.RUNNING
         val message = when {
+            !running && session.kind == FocusKind.REST -> R.string.rest_paused
             !running -> R.string.focus_paused
             session.kind == FocusKind.WORK -> R.string.focus_running
             else -> R.string.rest_running

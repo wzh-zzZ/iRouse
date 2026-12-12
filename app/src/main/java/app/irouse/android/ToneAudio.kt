@@ -12,6 +12,7 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.OpenableColumns
 import android.util.Log
+import java.io.DataInputStream
 import java.io.File
 import java.io.FileInputStream
 import java.io.IOException
@@ -21,7 +22,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 enum class ImportFailure { TOO_LARGE, UNREADABLE, UNSUPPORTED }
@@ -34,11 +38,15 @@ sealed interface ToneResult {
 internal const val MAX_TONE_BYTES = 64L * 1024 * 1024
 
 private fun toneDir(context: Context) = File(context.filesDir, "tones")
+private fun toneFile(context: Context, key: String) =
+    File(toneDir(context), UUID.fromString(key.removePrefix("file:")).toString())
+
+private val toneCommitLock = Mutex()
 
 class ToneImporter(private val context: Context, private val dao: PersonalDao) {
     suspend fun import(uri: Uri): ToneResult = withContext(Dispatchers.IO) {
         val directory = toneDir(context)
-        if (!directory.isDirectory && !directory.mkdirs()) return@withContext ToneResult.Failed(ImportFailure.UNREADABLE)
+        if (!directory.mkdirs() && !directory.isDirectory) return@withContext ToneResult.Failed(ImportFailure.UNREADABLE)
         val name = runCatching {
             context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
                 if (cursor.moveToFirst()) cursor.getString(0)?.trim()?.take(160) else null
@@ -65,13 +73,18 @@ class ToneImporter(private val context: Context, private val dao: PersonalDao) {
                 }
             } ?: return@withContext ToneResult.Failed(ImportFailure.UNREADABLE)
             if (!decodesAudio(staged)) return@withContext ToneResult.Failed(ImportFailure.UNSUPPORTED)
-            if (!staged.renameTo(saved)) return@withContext ToneResult.Failed(ImportFailure.UNREADABLE)
-            val tone = ImportedTone("file:$key", name)
-            withContext(kotlinx.coroutines.NonCancellable) {
-                dao.addTone(tone)
-                committed = true
+            // Serialize only the duplicate check and commit, not picker I/O or decoding.
+            toneCommitLock.withLock {
+                val match = dao.tones().first().firstOrNull { sameAudio(staged, toneFile(context, it.key)) }
+                if (match != null) return@withLock ToneResult.Success(match)
+                if (!staged.renameTo(saved)) return@withLock ToneResult.Failed(ImportFailure.UNREADABLE)
+                val tone = ImportedTone("file:$key", name)
+                withContext(kotlinx.coroutines.NonCancellable) {
+                    dao.addTone(tone)
+                    committed = true
+                }
+                ToneResult.Success(tone)
             }
-            ToneResult.Success(tone)
         } catch (exception: CancellationException) {
             throw exception
         } catch (_: Exception) {
@@ -79,6 +92,27 @@ class ToneImporter(private val context: Context, private val dao: PersonalDao) {
         } finally {
             temp?.delete()
             if (!committed) saved.delete()
+        }
+    }
+
+    private fun sameAudio(source: File, stored: File): Boolean {
+        if (!stored.isFile || stored.length() != source.length()) return false
+        return try {
+            source.inputStream().use { a ->
+                DataInputStream(stored.inputStream()).use { b ->
+                    val left = ByteArray(32 * 1024)
+                    val right = ByteArray(left.size)
+                    while (true) {
+                        val size = a.read(left)
+                        if (size < 0) break
+                        b.readFully(right, 0, size)
+                        if (!left.contentEquals(right)) return false
+                    }
+                    true
+                }
+            }
+        } catch (_: IOException) {
+            false
         }
     }
 
@@ -141,6 +175,7 @@ class ToneImporter(private val context: Context, private val dao: PersonalDao) {
 class TonePlayer(private val context: Context, private val scope: CoroutineScope) {
     private var player: MediaPlayer? = null
     private var ramp: Job? = null
+    private var preparationTimeout: Job? = null
 
     fun start(key: String, alarm: Boolean, gradual: Boolean = false, ended: () -> Unit = {}) {
         stop()
@@ -170,8 +205,7 @@ class TonePlayer(private val context: Context, private val scope: CoroutineScope
                     current.setDataSource(context, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM))
                 }
                 key.startsWith("file:") -> {
-                    val id = UUID.fromString(key.removePrefix("file:")).toString()
-                    FileInputStream(File(toneDir(context), id)).use { current.setDataSource(it.fd) }
+                    FileInputStream(toneFile(context, key)).use { current.setDataSource(it.fd) }
                 }
                 else -> {
                     val res = if (key == "orbit") R.raw.orbit else R.raw.dawn
@@ -185,13 +219,18 @@ class TonePlayer(private val context: Context, private val scope: CoroutineScope
                 true
             }
             current.setOnCompletionListener {
-                if (player === current) {
+                if (alarm) {
+                    // A looping alarm should never complete, even with a truncated source.
+                    fail()
+                } else if (player === current) {
                     stop()
                     ended()
                 }
             }
             current.setOnPreparedListener {
                 if (player !== current) return@setOnPreparedListener
+                preparationTimeout?.cancel()
+                preparationTimeout = null
                 try {
                     it.isLooping = alarm
                     val initial = if (gradual) 0.18f else 1f
@@ -211,12 +250,18 @@ class TonePlayer(private val context: Context, private val scope: CoroutineScope
                 }
             }
             current.prepareAsync()
+            if (alarm && key != "dawn") preparationTimeout = scope.launch {
+                delay(4_000)
+                fail()
+            }
         } catch (_: Exception) {
             fail()
         }
     }
 
     fun stop() {
+        preparationTimeout?.cancel()
+        preparationTimeout = null
         ramp?.cancel()
         ramp = null
         val obsolete = player

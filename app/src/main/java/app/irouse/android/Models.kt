@@ -148,6 +148,10 @@ object AlarmCalendar {
         return if (occurrence(alarm, today, zone).at > now) today.toEpochDay() else today.plusDays(1).toEpochDay()
     }
 
+    fun hasPendingSkip(alarm: WakeAlarm, now: Long, zone: ZoneId): Boolean =
+        alarm.enabled && alarm.days != 0 && alarm.skippedDay != Long.MIN_VALUE &&
+            occurrence(alarm, LocalDate.ofEpochDay(alarm.skippedDay), zone).at > now
+
     fun next(alarm: WakeAlarm, now: Long, zone: ZoneId): Occurrence? {
         if (!alarm.enabled) return null
         val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
@@ -155,7 +159,9 @@ object AlarmCalendar {
             val day = if (alarm.oneDay == Long.MIN_VALUE) oneTimeDay(alarm, now, zone) else alarm.oneDay
             return occurrence(alarm, LocalDate.ofEpochDay(day), zone).takeIf { it.at > now }
         }
-        return (0L..15L).asSequence().map { today.plusDays(it) }
+        // A clock rollback can put both the last and skipped dates ahead of us.
+        // Even a weekly alarm must always reach a third candidate.
+        return (0L..21L).asSequence().map { today.plusDays(it) }
             .filter { alarm.days and mask(it.dayOfWeek) != 0 }
             .filter { it.toEpochDay() != alarm.skippedDay && it.toEpochDay() != alarm.lastDay }
             .map { occurrence(alarm, it, zone) }

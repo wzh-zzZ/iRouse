@@ -1,30 +1,49 @@
 # iRouse
 
-iRouse is an offline Android alarm and focus app. Stop a wake-up alarm by completing a math challenge, number-order puzzle, or memory sequence. Each alarm can have its own offline ringtone, one optional five-minute snooze, and an optional wake-up check.
+An offline alarm clock for Android 11 and newer. Finish a short challenge before the alarm goes quiet, then start the first task of the day.
 
-- **Alarms** supports one-time and repeating schedules, skipping the next repeat, built-in sounds, the system alarm sound, and audio imported through the Android file picker.
-- **Focus** combines a reorderable to-do list with configurable work and break timers. Every fourth completed work round offers a 15-minute break.
-- **History** shows seven days of focus time and rounds, time by task, challenge duration, and snoozes.
+## Getting started
 
-## Build and run
+1. Choose a time on the **Alarms** tab and tap **Add alarm**. The time is a draft until you save. Review the next date, repeat days, ringtone and challenge.
+2. Try a challenge in the editor. Math requires three correct answers. Number order runs from 1 to 6. Memory has three rounds of 3, 4 and 5 digits. Random picks one challenge for that occurrence.
+3. Open **More options** to change gradual volume, vibration, a single five-minute snooze or the wake-up check. With the check enabled, a reminder appears three minutes after you finish. You have one minute to confirm before one more challenge.
+4. Save, allow notifications and review any remaining access notices above the list. Set a short test alarm with the screen locked before relying on a new phone.
 
-Open the project directory in Android Studio. Set the Gradle JDK to JDK 17 or later and install Android SDK 37. The project uses Gradle 9.6, Android Gradle Plugin 9.5.3, Kotlin, Jetpack Compose, Room, and DataStore. It runs on Android 11 and later.
+Tap an alarm to edit or delete it. **Skip next alarm** leaves a repeating schedule in place and can be undone until the skipped time. When multiple alarms coincide, iRouse plays one at a time. A snoozed alarm keeps its own return time.
 
-With an Android SDK configured, run these commands from the project root.
+## Sounds and access
 
-```bash
-./gradlew :app:testDebugUnitTest :app:assembleDebug
+**Ringtone → Import from files** opens the Android document picker. Preview a sound and select **Use ringtone** before saving. iRouse checks that a decoder can read the audio and keeps a private copy of up to 64 MB. Reimporting identical audio reuses the stored copy, even if the file was renamed.
+
+The clock uses the device alarm volume. Notification access lets you open a challenge when full-screen alerts are unavailable. Missing permissions appear only when relevant. Before the first unlock after a reboot, iRouse uses its bundled Dawn sound. Alarms, imported audio, task names and history stay on the device. Uninstalling removes local data.
+
+## Focus and history
+
+- **Focus** offers 25/5, 50/10 and custom durations. Tap a task name to associate or deselect it. Use the checkbox to mark it complete and the menu to rename, reorder or delete it. Every fourth completed work round offers a 15-minute break.
+- An alarm pauses the timer. Resume at your own pace. Skipping a break returns to the next work setup without starting the clock.
+- **History** switches between today and the last seven local calendar days. Early stops count the actual time worked. Only finished rounds count toward the round total.
+
+The app follows the device language, theme, font size and animation scale. It includes English, Simplified Chinese, Traditional Chinese, Japanese, Korean, French, German and Spanish.
+
+## Build
+
+Open this directory in Android Studio with JDK 17 or newer and Android SDK 37. The project uses Kotlin, Jetpack Compose, Room and DataStore.
+
+```sh
+./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The app follows the system language, with English, Simplified Chinese, Traditional Chinese, Japanese, Korean, French, German, and Spanish translations.
+## Test without touching a personal alarm schedule
 
-## Alarm access
+The optional Gradle property below changes the debug application ID to `app.irouse.android.qa`. It uses separate storage, notifications and alarms. Connect a test device or emulator first. Build without the property when preparing the normal APK.
 
-Use **Alarms → Alarm access** to review notification and full-screen access on the device. On Android 12, the app also shows the exact-alarm permission when needed. Alarm playback uses the system’s alarm volume. When full-screen access is unavailable, the wake notification opens the challenge. Try a scheduled alarm once when setting up a physical phone.
+```sh
+./gradlew -Pirouse.qa=true :app:connectedDebugAndroidTest
+```
 
-Imported audio files up to 64 MB are validated and copied into app-private storage. During the first locked boot after a restart, iRouse can schedule and ring with its bundled sound. The user’s custom audio is available after the first unlock.
+For a manual regression check, set a math alarm with snooze enabled and a second number-order alarm for the same minute. Start a focus timer and lock the device. Snooze the first alarm, finish the next challenge and verify the timer is paused. After five minutes, the math challenge should return with no second snooze. Check the elapsed focus time and both wake-ups in History.
 
-The launcher mark and the two bundled waveforms were made for iRouse. The app stores alarms, audio, tasks, and history on the device.
+The reference emulator uses stock Android 17 at 1272 × 2772 and 480 dpi. ColorOS lock-screen alerts, autostart and battery-management behavior still need validation on an OPPO device.
 
-[Android exact alarms](https://developer.android.com/develop/background-work/services/alarms) · [Android Direct Boot](https://developer.android.com/privacy-and-security/direct-boot) · [Apple design principles](https://developer.apple.com/design/human-interface-guidelines/design-principles)
+[Android exact alarms](https://developer.android.com/develop/background-work/services/alarms) · [Direct Boot](https://developer.android.com/privacy-and-security/direct-boot) · [Apple HIG onboarding](https://developer.apple.com/design/human-interface-guidelines/onboarding)

@@ -47,8 +47,11 @@ interface WakeDao {
     @Query("SELECT * FROM WakeRun WHERE phase = 'CHECK_OPEN' ORDER BY actionAt LIMIT 1")
     fun watchCheck(): Flow<WakeRun?>
 
-    @Query("SELECT * FROM WakeRun WHERE completedAt > 0 ORDER BY completedAt DESC")
-    fun history(): Flow<List<WakeRun>>
+    @Query("SELECT * FROM WakeRun WHERE phase = 'SNOOZED' ORDER BY actionAt, id LIMIT 1")
+    fun watchSnooze(): Flow<WakeRun?>
+
+    @Query("SELECT * FROM WakeRun WHERE completedAt > 0 AND completedAt >= :since ORDER BY completedAt DESC")
+    fun history(since: Long = 0): Flow<List<WakeRun>>
 }
 
 @Database(entities = [WakeAlarm::class, WakeRun::class], version = 1)
@@ -100,8 +103,8 @@ interface PersonalDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun addFocusLog(log: FocusLog)
 
-    @Query("SELECT * FROM FocusLog ORDER BY endedAt DESC")
-    fun focusHistory(): Flow<List<FocusLog>>
+    @Query("SELECT * FROM FocusLog WHERE endedAt >= :since ORDER BY endedAt DESC")
+    fun focusHistory(since: Long = 0): Flow<List<FocusLog>>
 }
 
 @Database(

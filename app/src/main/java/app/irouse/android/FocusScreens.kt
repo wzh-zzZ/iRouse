@@ -4,25 +4,28 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -31,7 +34,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -44,7 +46,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -54,14 +55,23 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -69,190 +79,187 @@ import java.time.format.TextStyle
 import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
+private val presets = listOf(FocusPreset(25, 5), FocusPreset(50, 10))
+
+private data class FocusState(val session: FocusSession?, val tasks: List<FocusTask>, val preset: FocusPreset)
+
 @Composable
-fun FocusHome(focus: FocusEngine) {
-    val scope = rememberCoroutineScope()
-    val session by remember(focus) { focus.dao.watchFocus() }.collectAsStateWithLifecycle(null)
-    val tasks by remember(focus) { focus.dao.watchTasks() }.collectAsStateWithLifecycle(emptyList())
-    val default by remember(focus) { focus.presets }.collectAsStateWithLifecycle(FocusPreset())
-    val value = session
-    val running = value?.phase == FocusPhase.RUNNING
-    val paused = value?.phase == FocusPhase.PAUSED
-    val incomplete = running || paused
-    val restReady = value?.kind == FocusKind.REST && value.phase == FocusPhase.READY
-    var remaining by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(value) {
-        if (value != null) {
-            do {
-                remaining = focus.remaining(value)
-                if (!running || remaining <= 0) break
-                delay(250)
-            } while (true)
-            if (running && remaining == 0L) focus.finishIfDue(value.token, value.segmentWallAt)
-        }
-    }
-    var selected by rememberSaveable { mutableStateOf<Long?>(null) }
+fun FocusHome(focus: FocusEngine, requestNotifications: () -> Unit) {
+    val state by remember(focus) {
+        combine(focus.dao.watchFocus(), focus.dao.watchTasks(), focus.presets, ::FocusState)
+    }.collectAsStateWithLifecycle(null)
+    val (session, tasks, preset) = state ?: return
+    val scope = LocalLifecycleOwner.current.lifecycleScope
+    val active = session?.takeUnless { it.phase == FocusPhase.READY }
+    val breakOffer = session?.takeIf { it.kind == FocusKind.REST && it.phase == FocusPhase.READY }
+    val ready = active == null && breakOffer == null
     val openTasks = tasks.filterNot { it.done }
-    val currentTask = openTasks.firstOrNull { it.id == selected } ?: openTasks.firstOrNull()
-    var choice by rememberSaveable { mutableStateOf(false) }
+    // null follows the suggested task. Zero explicitly starts a session without a task.
+    var selectedId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val selected = if (selectedId == 0L) null
+        else openTasks.find { it.id == (selectedId ?: session?.taskId) } ?: openTasks.firstOrNull()
     var custom by rememberSaveable { mutableStateOf(false) }
-    var editing by remember { mutableStateOf<FocusTask?>(null) }
-    var taskDialog by remember { mutableStateOf(false) }
-    var endDialog by remember { mutableStateOf(false) }
-    val focusText = when {
-        paused -> R.string.focus_paused
-        incomplete && value.kind == FocusKind.REST -> R.string.rest_running
-        incomplete -> R.string.focus_running
-        restReady -> R.string.rest_start
-        else -> R.string.focus_ready
-    }
-    val displayMs = when {
-        incomplete -> remaining.takeIf { it > 0L } ?: focus.remaining(value)
-        restReady -> value.targetMs
-        else -> default.work * 60_000L
-    }
+    var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var deletingId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var endToken by rememberSaveable { mutableStateOf<String?>(null) }
     val motion = LocalMotionEnabled.current
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        PageHeading(stringResource(R.string.focus_title))
-        DawnCard {
-            Column(Modifier.fillMaxWidth().animateContentSize(if (motion) spring(stiffness = 640f) else snap())
-                .padding(horizontal = 20.dp, vertical = 19.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                horizontalAlignment = Alignment.CenterHorizontally) {
-                AnimatedContent(focusText, transitionSpec = { fadeTransition(motion) }, label = "Focus status") { message ->
-                    Text(stringResource(message), Modifier.visiblePage(message == focusText),
-                        style = MaterialTheme.typography.titleMedium)
-                }
-                if (incomplete && value.taskTitle.isNotBlank()) Caption(value.taskTitle)
-                TimerFace(displayMs, if (incomplete) value.targetMs else displayMs, running, paused)
-            }
-        }
-        when {
-            incomplete -> {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Action(stringResource(if (running) R.string.pause else R.string.resume),
-                        { scope.launch { focus.toggle(value.token, value.segmentWallAt) } }, Modifier.fillMaxWidth())
-                    Action(stringResource(R.string.end_session), { endDialog = true },
-                        Modifier.fillMaxWidth(), primary = false)
-                    if (paused) Caption(stringResource(R.string.focus_interrupted))
-                }
-            }
-            restReady -> {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Action(stringResource(R.string.rest_start), { scope.launch { focus.beginNext() } }, Modifier.fillMaxWidth())
-                    Action(stringResource(R.string.rest_skip), {
-                        scope.launch { focus.start(default.work, default.rest, currentTask?.id) }
-                    }, Modifier.fillMaxWidth(), primary = false)
-                }
-            }
-            else -> {
-                Group {
-                    FlowRow(
-                        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)) {
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                PageHeading(stringResource(R.string.focus_title))
+                DawnCard {
+                    Column(
+                        Modifier.fillMaxWidth().animateContentSize(if (motion) spring(stiffness = 640f) else snap())
+                            .padding(horizontal = 18.dp, vertical = 18.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        listOf(FocusPreset(25, 5), FocusPreset(50, 10)).forEach { preset ->
-                            FilterChip(
-                                default == preset, { scope.launch { focus.savePreset(preset.work, preset.rest) } },
-                                label = { Text(stringResource(R.string.focus_preset, preset.work, preset.rest)) },
-                                modifier = Modifier.heightIn(min = 48.dp),
-                            )
+                        val status = when {
+                            ready -> null
+                            breakOffer != null -> R.string.focus_rest
+                            active?.phase == FocusPhase.PAUSED ->
+                                if (active.kind == FocusKind.REST) R.string.rest_paused else R.string.focus_paused
+                            active?.kind == FocusKind.REST -> R.string.rest_running
+                            else -> R.string.focus_running
                         }
-                        FilterChip(
-                            default !in listOf(FocusPreset(25, 5), FocusPreset(50, 10)), { custom = true },
-                            label = { Text(stringResource(R.string.focus_custom)) }, modifier = Modifier.heightIn(min = 48.dp),
-                        )
-                    }
-                    if (openTasks.isNotEmpty()) {
-                        GroupLine()
-                        SettingRow(
-                            stringResource(R.string.choose_task),
-                            if (choice) stringResource(R.string.no_task) else currentTask?.title,
-                            onClick = { taskDialog = true; editing = TaskSelector },
-                        ) {
-                            Text("›", color = MaterialTheme.colorScheme.primary)
+                        if (status != null) {
+                            AnimatedContent(status, transitionSpec = { fadeTransition(motion) }, label = "Focus status") {
+                                Text(stringResource(it), Modifier.visiblePage(it == status), style = MaterialTheme.typography.titleMedium)
+                            }
+                        }
+                        SessionClock(focus, active, breakOffer?.targetMs ?: preset.work * 60_000L)
+                        val task = when {
+                            ready && openTasks.isNotEmpty() -> selected?.title ?: stringResource(R.string.no_task)
+                            active?.kind == FocusKind.WORK -> active.taskTitle
+                            else -> null
+                        }
+                        if (!task.isNullOrBlank()) {
+                            Text(task, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
+                                maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
-                Action(stringResource(R.string.focus_start), {
-                    scope.launch { focus.start(default.work, default.rest, if (choice) null else currentTask?.id) }
-                }, Modifier.fillMaxWidth())
-            }
-        }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            SectionTitle(stringResource(R.string.tasks), Modifier.weight(1f))
-            TextButton(onClick = { editing = null; taskDialog = true }) { Text(stringResource(R.string.add_task)) }
-        }
-        Group {
-            if (tasks.isEmpty()) {
-                Caption(stringResource(R.string.tasks_empty), Modifier.padding(18.dp))
-            } else {
-                tasks.forEachIndexed { index, task ->
-                    if (index > 0) GroupLine()
-                    TaskRow(task, focus, editing = { editing = task; taskDialog = true },
-                        enableUp = openTasks.indexOfFirst { it.id == task.id } > 0,
-                        enableDown = task in openTasks && task.id != openTasks.lastOrNull()?.id)
+                when {
+                    active != null -> {
+                        Action(stringResource(if (active.phase == FocusPhase.RUNNING) R.string.pause else R.string.resume),
+                            { scope.launch { focus.toggle(active.token, active.segmentWallAt) } }, Modifier.fillMaxWidth())
+                        Action(stringResource(R.string.end_session), { endToken = active.token },
+                            Modifier.fillMaxWidth(), primary = false)
+                    }
+                    breakOffer != null -> {
+                        Action(stringResource(R.string.rest_start), {
+                            scope.launch { focus.chooseBreak(breakOffer.token, skip = false) }
+                        }, Modifier.fillMaxWidth())
+                        Action(stringResource(R.string.rest_skip), {
+                            scope.launch { focus.chooseBreak(breakOffer.token, skip = true) }
+                        }, Modifier.fillMaxWidth(), primary = false)
+                    }
+                    else -> {
+                        val index = presets.indexOf(preset).takeIf { it >= 0 } ?: presets.size
+                        val labels = presets.map { stringResource(R.string.focus_preset, it.work, it.rest) } +
+                            stringResource(R.string.focus_custom)
+                        Segments(labels, index) { i ->
+                            if (i == presets.size) custom = true
+                            else scope.launch { focus.savePreset(presets[i].work, presets[i].rest) }
+                        }
+                        Action(stringResource(R.string.focus_start), {
+                            scope.launch { focus.start(selected?.id) }
+                            requestNotifications()
+                        }, Modifier.fillMaxWidth())
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    SectionTitle(stringResource(R.string.tasks), Modifier.weight(1f))
+                    TextButton(onClick = { editingId = 0L }) { Text(stringResource(R.string.add_task)) }
                 }
             }
+            if (ready && openTasks.isNotEmpty() && selectedId == null) {
+                Caption(stringResource(R.string.task_link_hint), Modifier.padding(bottom = 10.dp))
+            }
         }
-        Spacer(Modifier.height(12.dp))
+        itemsIndexed(tasks, key = { _, task -> task.id }) { index, task ->
+            val shape = RoundedCornerShape(
+                topStart = if (index == 0) 22.dp else 0.dp, topEnd = if (index == 0) 22.dp else 0.dp,
+                bottomStart = if (index == tasks.lastIndex) 22.dp else 0.dp,
+                bottomEnd = if (index == tasks.lastIndex) 22.dp else 0.dp,
+            )
+            val movement = if (motion) Modifier.animateItem() else Modifier
+            Column(movement.clip(shape).background(MaterialTheme.colorScheme.surface)) {
+                if (index > 0) GroupLine()
+                TaskRow(
+                    task, focus, editing = { editingId = task.id }, deleting = { deletingId = task.id },
+                    enableUp = !task.done && index > 0, enableDown = index < openTasks.lastIndex,
+                    picked = ready && selected == task,
+                    select = if (!ready || task.done) null else {
+                        { selectedId = if (selected == task) 0L else task.id }
+                    },
+                )
+            }
+        }
     }
-    if (custom) PresetDialog(default, close = { custom = false }) { work, rest ->
+    if (custom) PresetDialog(preset, close = { custom = false }) { work, rest ->
         scope.launch { focus.savePreset(work, rest) }
         custom = false
     }
-    if (taskDialog) {
-        if (editing == TaskSelector) {
-            AlertDialog(
-                onDismissRequest = { taskDialog = false },
-                title = { Text(stringResource(R.string.choose_task)) },
-                text = {
-                    Column(Modifier.heightIn(max = 330.dp).verticalScroll(rememberScrollState())) {
-                        SettingRow(stringResource(R.string.no_task), onClick = {
-                            choice = true
-                            taskDialog = false
-                        })
-                        openTasks.forEach { task ->
-                            GroupLine()
-                            SettingRow(task.title, onClick = {
-                                selected = task.id
-                                choice = false
-                                taskDialog = false
-                            })
-                        }
-                    }
-                },
-                confirmButton = { TextButton(onClick = { taskDialog = false }) { Text(stringResource(R.string.cancel)) } },
-            )
-        } else {
-            val task = editing
-            NameDialog(task, { taskDialog = false }) {
-                scope.launch { focus.putTask(task, it) }
-                taskDialog = false
-            }
+    editingId?.let { id ->
+        val task = tasks.find { it.id == id }
+        if (id == 0L || task != null) NameDialog(task, { editingId = null }) {
+            scope.launch { focus.putTask(task, it) }
+            editingId = null
         }
     }
-    if (endDialog && value != null) {
+    tasks.find { it.id == deletingId }?.let { task ->
         AlertDialog(
-            onDismissRequest = { endDialog = false },
+            onDismissRequest = { deletingId = null },
+            title = { Text(stringResource(R.string.delete_task)) },
+            text = { Text(task.title) },
+            confirmButton = {
+                TextButton(onClick = {
+                    deletingId = null
+                    scope.launch { focus.deleteTask(task) }
+                }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { deletingId = null }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+    if (active != null && endToken == active.token) {
+        AlertDialog(
+            onDismissRequest = { endToken = null },
             title = { Text(stringResource(R.string.end_confirm)) },
             confirmButton = {
                 TextButton(onClick = {
-                    scope.launch { focus.endEarly(value.token) }
-                    endDialog = false
+                    scope.launch { focus.endEarly(active.token) }
+                    endToken = null
                 }) { Text(stringResource(R.string.end_session)) }
             },
-            dismissButton = { TextButton(onClick = { endDialog = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { endToken = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }
 
-private val TaskSelector = FocusTask(id = -1, title = "", rank = 0)
+@Composable
+private fun SessionClock(focus: FocusEngine, active: FocusSession?, idleMillis: Long) {
+    val running = active?.phase == FocusPhase.RUNNING
+    var remaining by remember(active, idleMillis) {
+        mutableLongStateOf(active?.let(focus::remaining) ?: idleMillis)
+    }
+    val owner = LocalLifecycleOwner.current
+    if (active != null && running) LaunchedEffect(active, owner) {
+        owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            // AlarmManager owns expiry in the background. Refresh only the visible clock at second boundaries.
+            while (true) {
+                remaining = focus.remaining(active)
+                if (remaining == 0L) break
+                delay((remaining - 1L) % 1_000L + 1L)
+            }
+            focus.finishIfDue(active.token, active.segmentWallAt)
+        }
+    }
+    TimerFace(remaining, active?.targetMs ?: idleMillis, running, active?.phase == FocusPhase.PAUSED)
+}
 
 @Composable
 private fun TimerFace(clock: Long, total: Long, running: Boolean, paused: Boolean) {
@@ -261,13 +268,15 @@ private fun TimerFace(clock: Long, total: Long, running: Boolean, paused: Boolea
     val base = MaterialTheme.colorScheme.primary
     val accent = animateColorAsState(if (paused) base.copy(alpha = .48f) else base,
         tween(180, easing = EaseIntoPlace), label = "Timer color")
+    val progress = animateFloatAsState(fraction,
+        if (LocalMotionEnabled.current) tween(220, easing = EaseIntoPlace) else snap(), label = "Time remaining")
     val weight = animateDpAsState(if (running) 5.dp else 4.dp, spring(stiffness = 535f), label = "Timer ring")
     val seconds = (clock + 999) / 1000
     val time = if (seconds >= 3600) String.format(Locale.getDefault(), "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
         else String.format(Locale.getDefault(), "%02d:%02d", seconds / 60, seconds % 60)
     if (LocalConfiguration.current.fontScale > 1.3f) {
         TimeText(time, compact = true)
-        LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
+        LinearProgressIndicator(progress = { progress.value }, modifier = Modifier.fillMaxWidth())
         return
     }
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -277,30 +286,49 @@ private fun TimerFace(clock: Long, total: Long, running: Boolean, paused: Boolea
             val inset = Offset(edge, edge)
             val arcSize = Size(size.width - 2 * edge, size.height - 2 * edge)
             drawArc(muted, -90f, 360f, false, inset, arcSize, style = Stroke(4.dp.toPx()))
-            drawArc(accent.value, -90f, 360f * fraction, false, inset, arcSize,
-                alpha = if (fraction == 1f) .74f else 1f, style = Stroke(stroke, cap = StrokeCap.Round))
+            drawArc(accent.value, -90f, 360f * progress.value, false, inset, arcSize,
+                style = Stroke(stroke, cap = StrokeCap.Round))
             drawCircle(base.copy(alpha = .14f), radius = size.minDimension * .425f, style = Stroke(1.dp.toPx()))
         }
-        TimeText(time, compact = true)
+        TimeText(time, Modifier.widthIn(max = 150.dp), compact = true)
     }
 }
 
 @Composable
-private fun TaskRow(task: FocusTask, focus: FocusEngine, editing: () -> Unit, enableUp: Boolean, enableDown: Boolean) {
-    val scope = rememberCoroutineScope()
+private fun TaskRow(
+    task: FocusTask, focus: FocusEngine, editing: () -> Unit, deleting: () -> Unit,
+    enableUp: Boolean, enableDown: Boolean, picked: Boolean, select: (() -> Unit)?,
+) {
+    val scope = LocalLifecycleOwner.current.lifecycleScope
     var actions by remember(task.id) { mutableStateOf(false) }
     val toggle = stringResource(if (task.done) R.string.task_open else R.string.task_done)
     val options = stringResource(R.string.task_options)
+    val background by animateColorAsState(
+        if (picked) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+        tween(160, easing = EaseIntoPlace), label = "Selected task",
+    )
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp),
+        Modifier.fillMaxWidth().background(background).padding(horizontal = 5.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Checkbox(task.done, { scope.launch { focus.checkTask(task) } },
-            Modifier.semantics { contentDescription = toggle })
-        Text(task.title, Modifier.weight(1f).padding(vertical = 8.dp),
-            color = if (task.done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
+            Modifier.semantics { contentDescription = "$toggle, ${task.title}" })
+        val click = if (select == null) Modifier else Modifier
+            .clickable(role = Role.Button, onClickLabel = stringResource(if (picked) R.string.no_task else R.string.choose_task),
+                onClick = select)
+            .semantics { selected = picked }
+        Row(Modifier.weight(1f).then(click).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(task.title, Modifier.weight(1f).padding(vertical = 8.dp),
+                textDecoration = if (task.done) TextDecoration.LineThrough else null,
+                color = when {
+                    task.done -> MaterialTheme.colorScheme.onSurfaceVariant
+                    picked -> MaterialTheme.colorScheme.onPrimaryContainer
+                    else -> MaterialTheme.colorScheme.onSurface
+                })
+            if (picked) TabSymbol(1, MaterialTheme.colorScheme.primary)
+        }
         Box {
-            IconButton({ actions = true }, Modifier.semantics { contentDescription = options }) {
+            IconButton({ actions = true }, Modifier.semantics { contentDescription = "$options, ${task.title}" }) {
                 Text("⋯", style = MaterialTheme.typography.titleLarge)
             }
             DropdownMenu(actions, { actions = false }) {
@@ -316,10 +344,8 @@ private fun TaskRow(task: FocusTask, focus: FocusEngine, editing: () -> Unit, en
                     actions = false
                     scope.launch { focus.moveTask(task, 1) }
                 })
-                DropdownMenuItem(text = { Text(stringResource(R.string.delete)) }, onClick = {
-                    actions = false
-                    scope.launch { focus.deleteTask(task) }
-                })
+                DropdownMenuItem(text = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
+                    onClick = { actions = false; deleting() })
             }
         }
     }
@@ -336,7 +362,7 @@ private fun PresetDialog(preset: FocusPreset, close: () -> Unit, save: (Int, Int
         onDismissRequest = close,
         title = { Text(stringResource(R.string.focus_custom)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(work, { work = it.filter(Char::isDigit).take(3) },
                     label = { Text(stringResource(R.string.focus_work)) },
                     suffix = { Text(stringResource(R.string.minutes_input)) },
@@ -371,96 +397,93 @@ private fun NameDialog(task: FocusTask?, close: () -> Unit, save: (String) -> Un
 
 @Composable
 fun HistoryHome(graph: RouseGraph) {
-    val focus by remember(graph) { graph.focus.dao.focusHistory() }.collectAsStateWithLifecycle(emptyList())
-    val alarms by remember(graph) { graph.wake.dao.history() }.collectAsStateWithLifecycle(emptyList())
-    val labels by remember(graph) { graph.personal.dao().labels() }.collectAsStateWithLifecycle(emptyList())
-    val names = labels.associate { it.id to it.text }
-    var today by remember { mutableStateOf(LocalDate.now()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            today = LocalDate.now()
-            delay(30_000)
-        }
-    }
+    var week by rememberSaveable { mutableStateOf(false) }
     val zone = ZoneId.systemDefault()
-    val days = remember(today) { (6L downTo 0L).map(today::minusDays) }
-    fun LocalDate.millis() = atStartOfDay(zone).toInstant().toEpochMilli()
-    val beginning = days.first().millis()
-    val end = today.plusDays(1).millis()
-    val sessions = remember(focus) { focus.map { it to FocusSlice.parse(it.slices) } }
-    val weekly = sessions.flatMap { it.second }.sumOf { it.inRange(beginning, end) }
-    val amounts = days.map { day -> sessions.flatMap { it.second }.sumOf { it.inRange(day.millis(), day.plusDays(1).millis()) } }
-    val rounds = focus.count { it.completed && it.endedAt in beginning until end }
-    val todayRounds = focus.count { it.completed && it.endedAt in today.millis() until end }
-    val byTask = sessions.groupBy { it.first.taskTitle }.mapValues { (_, items) ->
-        items.flatMap { it.second }.sumOf { it.inRange(beginning, end) }
-    }.filterValues { it > 0 }.entries.sortedByDescending { it.value }
-    val wakeUps = alarms.filter { it.completedAt in beginning until end }
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 10.dp),
+    val today = Instant.ofEpochMilli(minuteNow()).atZone(zone).toLocalDate()
+    val fullPeriod = remember(today, zone) { HistoryPeriod(today, zone, week = true) }
+    val period = remember(fullPeriod, week) { fullPeriod.copy(week = week) }
+    val focus by remember(graph, fullPeriod) {
+        graph.focus.dao.focusHistory(fullPeriod.start)
+    }.collectAsStateWithLifecycle(emptyList())
+    val alarms by remember(graph, fullPeriod) {
+        graph.wake.dao.history(fullPeriod.start)
+    }.collectAsStateWithLifecycle(emptyList())
+    val labels by remember(graph) { graph.personal.dao().labels() }.collectAsStateWithLifecycle(emptyList())
+    val names = remember(labels) { labels.associate { it.id to it.text } }
+    val summary = remember(period, focus) { period.summarize(focus) }
+    val wakeUps = remember(period, alarms) { alarms.filter { it.completedAt in period.start until period.end } }
+    val motion = LocalMotionEnabled.current
+    val dateFormat = android.text.format.DateFormat.getMediumDateFormat(LocalContext.current)
+    LazyColumn(
+        Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        PageHeading(stringResource(R.string.history_title))
-        DawnCard {
-            Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                SectionTitle(stringResource(R.string.today))
-                Metrics(
-                    formatMinutes(amounts.last()), stringResource(R.string.focus_minutes),
-                    String.format(Locale.getDefault(), "%d", todayRounds), stringResource(R.string.rounds),
-                )
+        item { PageHeading(stringResource(R.string.history_title)) }
+        item {
+            Segments(listOf(stringResource(R.string.today), stringResource(R.string.week)), if (week) 1 else 0) {
+                week = it == 1
             }
         }
-        Group {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SectionTitle(stringResource(R.string.week))
-                Metrics(
-                    formatMinutes(weekly), stringResource(R.string.focus_minutes),
-                    String.format(Locale.getDefault(), "%d", rounds), stringResource(R.string.rounds),
-                )
-                GroupLine()
-                val max = amounts.max().coerceAtLeast(60_000)
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    days.forEachIndexed { index, day ->
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
-                            Caption(day.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()), Modifier.widthIn(min = 40.dp))
-                            Box(Modifier.weight(1f).height(8.dp).clip(RoundedCornerShape(12.dp))
-                                .background(MaterialTheme.colorScheme.outlineVariant)) {
-                                Box(Modifier.fillMaxWidth(amounts[index].toFloat() / max)
-                                    .height(8.dp).clip(RoundedCornerShape(12.dp))
-                                    .background(MaterialTheme.colorScheme.primary))
-                            }
-                            Caption(formatMinutes(amounts[index]), Modifier.widthIn(min = 30.dp))
-                        }
-                    }
+        item {
+            DawnCard {
+                Column(Modifier.fillMaxWidth().animateContentSize(if (motion) spring(stiffness = 640f) else snap())
+                    .padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Metrics(
+                        formatMinutes(summary.totalMs), stringResource(R.string.focus_minutes),
+                        String.format(Locale.getDefault(), "%d", summary.rounds), stringResource(R.string.rounds),
+                    )
+                    if (summary.totalMs == 0L && summary.rounds == 0) Caption(stringResource(R.string.no_focus_history))
+                    else if (week && summary.totalMs > 0) DailyChart(period.days, summary.daily)
                 }
             }
         }
-        SectionTitle(stringResource(R.string.task_breakdown))
-        Group {
-            if (byTask.isEmpty()) Caption(stringResource(R.string.no_focus_history), Modifier.padding(16.dp))
-            byTask.forEachIndexed { index, task ->
-                if (index > 0) GroupLine()
-                SettingRow(task.key.ifBlank { stringResource(R.string.no_task) }) {
-                    Caption(stringResource(R.string.duration_decimal_min, formatMinutes(task.value)))
-                }
-            }
+        item { SectionTitle(stringResource(R.string.alarm_history)) }
+        if (wakeUps.isEmpty()) {
+            item { Group { Caption(stringResource(R.string.no_wake_history), Modifier.padding(16.dp)) } }
         }
-        SectionTitle(stringResource(R.string.alarm_history))
-        Group {
-            if (wakeUps.isEmpty()) Caption(stringResource(R.string.no_wake_history), Modifier.padding(16.dp))
-            wakeUps.forEachIndexed { index, run ->
-                if (index > 0) GroupLine()
-                val date = android.text.format.DateFormat.getMediumDateFormat(LocalContext.current).format(Date(run.completedAt))
+        items(wakeUps, key = { it.id }) { run ->
+            Group {
                 Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Label(names[run.alarmId].orEmpty().ifBlank { stringResource(R.string.alarm_default) })
-                    Caption("$date · ${deviceTime(run.completedAt)}")
+                    Caption("${dateFormat.format(Date(run.completedAt))} · ${deviceTime(run.completedAt)}")
                     Metrics(formatPrecision(run.challengeMillis), stringResource(R.string.challenge_time),
                         String.format(Locale.getDefault(), "%d", run.snoozes), stringResource(R.string.snoozes))
                 }
             }
         }
-        Spacer(Modifier.height(10.dp))
+        if (summary.tasks.isNotEmpty()) {
+            item { SectionTitle(stringResource(R.string.task_breakdown)) }
+            item {
+                Group {
+                    summary.tasks.forEachIndexed { index, (title, duration) ->
+                        if (index > 0) GroupLine()
+                        SettingRow(title.ifBlank { stringResource(R.string.no_task) }) {
+                            Caption(stringResource(R.string.duration_decimal_min, formatMinutes(duration)))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DailyChart(days: List<LocalDate>, amounts: List<Long>) {
+    val max = amounts.max().coerceAtLeast(1L)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        days.forEachIndexed { index, day ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+                Caption(day.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()), Modifier.widthIn(min = 40.dp))
+                Box(Modifier.weight(1f).height(8.dp).clip(RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.outlineVariant)) {
+                    Box(Modifier.fillMaxWidth(amounts[index].toFloat() / max)
+                        .height(8.dp).clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.primary))
+                }
+                Caption(stringResource(R.string.duration_decimal_min, formatMinutes(amounts[index])))
+            }
+        }
     }
 }
 
@@ -468,7 +491,7 @@ fun HistoryHome(graph: RouseGraph) {
 private fun Metrics(left: String, leftLabel: String, right: String, rightLabel: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         listOf(left to leftLabel, right to rightLabel).forEach { (number, caption) ->
-            Column(Modifier.weight(1f)) {
+            Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
                 Text(number, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
                 Caption(caption)
             }

@@ -1,13 +1,20 @@
 package app.irouse.android
 
 import android.text.format.DateFormat
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.flow
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,17 +28,18 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.foundation.background
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -62,17 +70,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.LayoutDirection
 import java.time.DayOfWeek
 import java.time.Instant
-import java.time.LocalDateTime
+import java.util.TimeZone
 import java.time.ZoneId
 import java.time.format.TextStyle
 import java.util.Date
@@ -82,171 +88,130 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
+internal fun minuteNow(): Long {
+    val now by remember {
+        flow {
+            while (true) {
+                val at = System.currentTimeMillis()
+                emit(at)
+                delay(60_000L - at % 60_000L)
+            }
+        }
+    }.collectAsStateWithLifecycle(System.currentTimeMillis())
+    return now
+}
+
+@Composable
 fun AlarmsHome(
     alarms: List<WakeAlarm>,
     labels: Map<Long, String>,
-    needsAccess: Boolean,
-    add: () -> Unit,
+    snooze: WakeRun?,
+    missing: List<Access>,
+    access: (Access) -> Unit,
+    add: (Int) -> Unit,
     edit: (WakeAlarm) -> Unit,
-    permissions: () -> Unit,
-    guide: () -> Unit,
     enable: (WakeAlarm, Boolean) -> Unit,
     skip: (WakeAlarm) -> Unit,
     unskip: (WakeAlarm) -> Unit,
-    delete: (WakeAlarm) -> Unit,
 ) {
-    var removing by remember { mutableStateOf<WakeAlarm?>(null) }
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            now = System.currentTimeMillis()
-            delay(15_000)
-        }
+    if (alarms.isEmpty() && snooze == null) {
+        FirstAlarm(add)
+        return
     }
-    val next = alarms.filter { it.enabled && it.nextAt > now }.minByOrNull { it.nextAt }
-    val first = stringResource(R.string.alarm_default)
-    val density = LocalDensity.current
-    val dialFits = density.fontScale <= 1.3f &&
-        with(density) { LocalWindowInfo.current.containerSize.width.toDp() >= 385.dp }
+    val now = minuteNow()
+    val next = alarms.asSequence().filter { it.enabled && it.nextAt > now }.minByOrNull { it.nextAt }
+    val snoozeFirst = snooze != null && snooze.actionAt <= (next?.nextAt ?: Long.MAX_VALUE)
+    val featured = next.takeUnless { snoozeFirst }
+    val sorted = if (featured == null) alarms else listOf(featured) + alarms.filterNot { it.id == featured.id }
+    val mayRing = Access.EXACT !in missing
     val zone = ZoneId.systemDefault()
-    val currentDay = Instant.ofEpochMilli(now).atZone(zone).toLocalDate().toEpochDay()
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 6.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+    val defaultLabel = stringResource(R.string.alarm_default)
+    LazyColumn(
+        Modifier.fillMaxSize().padding(horizontal = 20.dp),
+        contentPadding = PaddingValues(vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column {
-            Row(
-                Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Sunrise(Modifier.size(25.dp))
-                Text(stringResource(R.string.app_name), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                val guideLabel = stringResource(R.string.intro_guide)
-                IconButton(guide, Modifier.semantics { contentDescription = guideLabel }) {
-                    Surface(shape = RoundedCornerShape(100.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
-                        Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
-                            Text("?", Modifier.clearAndSetSemantics {},
-                                style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-                        }
-                    }
-                }
-            }
+        item("title") {
             PageHeading(stringResource(R.string.nav_alarms)) {
-                if (alarms.isNotEmpty()) {
-                    val addLabel = stringResource(R.string.add_alarm)
-                    IconButton(add, Modifier.semantics { contentDescription = addLabel }) {
-                        Surface(shape = RoundedCornerShape(15.dp), color = MaterialTheme.colorScheme.primaryContainer) {
-                            Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-                                val ink = MaterialTheme.colorScheme.onPrimaryContainer
-                                Canvas(Modifier.size(17.dp)) {
-                                    drawLine(ink, Offset(0f, center.y), Offset(size.width, center.y), 2.dp.toPx(), StrokeCap.Round)
-                                    drawLine(ink, Offset(center.x, 0f), Offset(center.x, size.height), 2.dp.toPx(), StrokeCap.Round)
-                                }
+                val addLabel = stringResource(R.string.add_alarm)
+                IconButton({ add(DefaultWakeMinutes) }, Modifier.semantics { contentDescription = addLabel }) {
+                    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                        Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                            val ink = MaterialTheme.colorScheme.onPrimaryContainer
+                            Canvas(Modifier.size(17.dp)) {
+                                drawLine(ink, Offset(0f, center.y), Offset(size.width, center.y), 2.dp.toPx(), StrokeCap.Round)
+                                drawLine(ink, Offset(center.x, 0f), Offset(center.x, size.height), 2.dp.toPx(), StrokeCap.Round)
                             }
                         }
                     }
                 }
             }
         }
-        DawnCard {
-            Column(Modifier.padding(21.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (next == null) {
-                    if (alarms.isEmpty()) {
-                        DawnHorizon(Modifier.fillMaxWidth().height(124.dp))
-                    }
-                    SectionTitle(stringResource(R.string.no_next))
-                    Caption(stringResource(if (alarms.isEmpty()) R.string.no_next_hint else R.string.alarm_enable_hint))
-                    if (alarms.isEmpty()) Action(stringResource(R.string.add_alarm), add, Modifier.fillMaxWidth())
-                } else {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Label(stringResource(R.string.next_alarm))
-                            TimeText(deviceTime(next.nextAt))
-                            Caption(scheduleDay(next.nextAt, now))
-                            val alarmLabel = labels[next.id].orEmpty()
-                            if (alarmLabel.isNotBlank()) Caption(alarmLabel)
-                        }
-                        if (dialFits) {
-                            val localTime = Instant.ofEpochMilli(next.nextAt).atZone(zone)
-                            DawnDial(localTime.hour, localTime.minute, Modifier.size(83.dp))
-                        }
-                    }
-                    val countdown = stringResource(R.string.until_alarm, shortDuration(next.nextAt - now))
-                    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface) {
-                        Text(countdown, Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
-                    }
-                }
-            }
-        }
-        if (alarms.isNotEmpty()) {
-            SectionTitle(stringResource(R.string.alarms_heading))
+        if (missing.isNotEmpty() && (alarms.any { it.enabled } || snooze != null)) item("access") {
             Group {
-                alarms.forEachIndexed { index, alarm ->
-                    if (index > 0) GroupLine()
-                    val onOff = stringResource(if (alarm.enabled) R.string.disable_alarm else R.string.enable_alarm)
-                    val alarmLabel = labels[alarm.id].orEmpty().ifBlank { first }
-                    val futureSkip = alarm.skippedDay >= currentDay
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(
-                            Modifier.weight(1f).clickable(role = Role.Button) { edit(alarm) }
-                                .padding(start = 14.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
-                        ) {
-                            TimeText(wallTime(alarm.hour, alarm.minute), compact = true, muted = !alarm.enabled)
-                            Label(alarmLabel)
-                            Caption(repeatText(alarm.days))
-                            if (futureSkip && alarm.enabled) Caption(stringResource(R.string.skipped_next))
-                        }
-                        Switch(
-                            checked = alarm.enabled,
-                            onCheckedChange = { enable(alarm, it) },
-                            modifier = Modifier.semantics { contentDescription = onOff },
-                        )
-                        var menu by remember(alarm.id) { mutableStateOf(false) }
-                        val menuName = stringResource(R.string.alarm_options)
-                        Box {
-                            IconButton({ menu = true }, Modifier.semantics { contentDescription = menuName }) {
-                                Text("⋯", style = MaterialTheme.typography.titleLarge)
-                            }
-                            DropdownMenu(menu, { menu = false }) {
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.edit_alarm)) },
-                                    onClick = { menu = false; edit(alarm) },
-                                )
-                                if (alarm.days != 0 && alarm.enabled && alarm.nextAt > 0) {
-                                    val skipLabel = if (futureSkip) R.string.undo_skip else R.string.skip_next
-                                    DropdownMenuItem(text = { Text(stringResource(skipLabel)) }, onClick = {
-                                        menu = false
-                                        if (futureSkip) unskip(alarm) else skip(alarm)
-                                    })
-                                }
-                                DropdownMenuItem(text = { Text(stringResource(R.string.delete)) }, onClick = {
-                                    menu = false
-                                    removing = alarm
-                                })
-                            }
-                        }
+                missing.forEachIndexed { index, kind ->
+                    if (index != 0) GroupLine()
+                    val hint = when (kind) {
+                        Access.EXACT -> stringResource(R.string.exact_required)
+                        Access.FULLSCREEN -> stringResource(R.string.readiness_note)
+                        else -> stringResource(R.string.notification_reason)
                     }
+                    SettingRow(stringResource(kind.label), hint, onClick = { access(kind) }) { Chevron() }
                 }
             }
         }
-        if (needsAccess) Group {
-            SettingRow(stringResource(R.string.readiness), onClick = permissions) {
-                Text("›", color = MaterialTheme.colorScheme.primary)
+        if (snooze != null) item("snooze") {
+            DawnCard {
+                Column(Modifier.padding(20.dp)) {
+                    Label(stringResource(R.string.snooze))
+                    TimeText(deviceTime(snooze.actionAt), compact = !snoozeFirst)
+                    if (mayRing) Caption(stringResource(R.string.until_alarm, shortDuration(snooze.actionAt - now)))
+                }
             }
         }
-        Spacer(Modifier.height(12.dp))
-    }
-    removing?.let { alarm ->
-        AlertDialog(
-            onDismissRequest = { removing = null },
-            title = { Text(stringResource(R.string.delete_alarm)) },
-            confirmButton = {
-                TextButton(onClick = { delete(alarm); removing = null }) { Text(stringResource(R.string.delete)) }
-            },
-            dismissButton = { TextButton(onClick = { removing = null }) { Text(stringResource(R.string.cancel)) } },
-        )
+        if (next == null && snooze == null) item("idle") {
+            Caption(stringResource(R.string.alarm_enable_hint))
+        }
+        items(sorted, key = { it.id }) { alarm ->
+            val isNext = alarm.id == featured?.id
+            val title = labels[alarm.id].orEmpty().ifBlank { defaultLabel }
+            val time = if (isNext) deviceTime(alarm.nextAt) else wallTime(alarm.hour, alarm.minute)
+            val skipped = AlarmCalendar.hasPendingSkip(alarm, now, zone)
+            val toggle = stringResource(if (alarm.enabled) R.string.disable_alarm else R.string.enable_alarm)
+            val editable = Modifier.fillMaxWidth().clickable(
+                role = Role.Button, onClickLabel = stringResource(R.string.edit_alarm),
+            ) { edit(alarm) }.padding(horizontal = 20.dp, vertical = if (isNext) 20.dp else 14.dp)
+            val contents: @Composable ColumnScope.() -> Unit = {
+                Column(editable, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    if (isNext && mayRing) Label(stringResource(R.string.next_alarm))
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        TimeText(time, Modifier.weight(1f), compact = !isNext, muted = !alarm.enabled)
+                        Switch(alarm.enabled, { enable(alarm, it) },
+                            modifier = Modifier.semantics { contentDescription = "$toggle, $title, $time" })
+                    }
+                    if (isNext && mayRing) {
+                        Caption(scheduleDay(alarm.nextAt, now))
+                        Text(stringResource(R.string.until_alarm, shortDuration(alarm.nextAt - now)),
+                            style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.height(8.dp))
+                    }
+                    if (!labels[alarm.id].isNullOrBlank()) Label(title)
+                    Caption(listOf(repeatText(alarm.days), stringResource(challengeKey(alarm.options.challenge)))
+                        .joinToString(" · "))
+                }
+                if (alarm.enabled && alarm.days != 0 && alarm.nextAt > now) {
+                    GroupLine()
+                    TextButton(
+                        onClick = { if (skipped) unskip(alarm) else skip(alarm) },
+                        modifier = Modifier.padding(horizontal = 8.dp).heightIn(min = 48.dp),
+                    ) {
+                        Text(stringResource(if (skipped) R.string.undo_skip else R.string.skip_next))
+                    }
+                }
+            }
+            if (isNext) DawnCard(content = contents) else Group(content = contents)
+        }
     }
 }
 
@@ -256,15 +221,20 @@ fun AlarmEditor(
     name: String,
     tones: List<ImportedTone>,
     graph: RouseGraph,
-    setupTime: Int?,
+    setupTime: Int,
+    delete: (WakeAlarm) -> Unit,
     active: Boolean,
     close: () -> Unit,
     save: (WakeAlarm, String) -> Unit,
 ) {
     val initial = alarm?.options ?: AlarmOptions()
-    val defaultTime = remember { LocalDateTime.now().plusMinutes(1) }
-    var hour by rememberSaveable { mutableIntStateOf(alarm?.hour ?: setupTime?.div(60) ?: defaultTime.hour) }
-    var minute by rememberSaveable { mutableIntStateOf(alarm?.minute ?: setupTime?.rem(60) ?: defaultTime.minute) }
+    var hour by rememberSaveable { mutableIntStateOf(alarm?.hour ?: setupTime / 60) }
+    var minute by rememberSaveable { mutableIntStateOf(alarm?.minute ?: setupTime % 60) }
+    var picking by rememberSaveable { mutableStateOf(false) }
+    var removing by rememberSaveable { mutableStateOf(false) }
+    var advanced by rememberSaveable { mutableStateOf(false) }
+    val options = remember { BringIntoViewRequester() }
+    var revealOptions by remember { mutableStateOf(false) }
     var text by rememberSaveable { mutableStateOf(name) }
     var typed by rememberSaveable { mutableStateOf(false) }
     var mode by rememberSaveable {
@@ -288,13 +258,38 @@ fun AlarmEditor(
     val editorScroll = rememberScrollState()
     val settings = AlarmOptions(tone, gradual, vibrate, ChallengeKind.valueOf(challenge),
         Difficulty.valueOf(difficulty), snooze, recheck)
-    val context = LocalContext.current
+    val repeat = when (mode) {
+        0 -> 0
+        1 -> AlarmCalendar.EVERY_DAY
+        else -> days
+    }
+    val draft = (alarm ?: WakeAlarm(hour = hour, minute = minute)).copy(
+        hour = hour, minute = minute, days = repeat, options = settings,
+    )
     val focusManager = LocalFocusManager.current
     val motion = LocalMotionEnabled.current
     val direction = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1 else -1
     val offset = with(LocalDensity.current) { 22.dp.roundToPx() } * direction
     LaunchedEffect(name) { if (!typed) text = name }
     BackHandler(active && sheet != 0) { sheet = 0 }
+    if (picking && active) WakeTimeDialog(hour, minute, { picking = false }) { h, m ->
+        hour = h
+        minute = m
+    }
+    if (removing && alarm != null && active) AlertDialog(
+        onDismissRequest = { removing = false },
+        title = { Text(stringResource(R.string.delete_alarm)) },
+        text = { Text(listOf(name.ifBlank { stringResource(R.string.alarm_default) },
+            wallTime(alarm.hour, alarm.minute)).joinToString(" · ")) },
+        confirmButton = {
+            TextButton(onClick = { removing = false; delete(alarm) }) {
+                Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { removing = false }) { Text(stringResource(R.string.cancel)) }
+        },
+    )
     fun open(page: Int) {
         focusManager.clearFocus()
         sheet = page
@@ -322,32 +317,34 @@ fun AlarmEditor(
                     scroll = editorScroll,
                     commit = {
                         saving = true
-                        val repeat = when (mode) {
-                            0 -> 0
-                            1 -> AlarmCalendar.EVERY_DAY
-                            else -> days
-                        }
-                        val updated = (alarm ?: WakeAlarm(hour = hour, minute = minute)).copy(
-                            hour = hour, minute = minute, days = repeat, options = settings, enabled = alarm?.enabled ?: true,
-                        )
-                        save(updated, text)
+                        save(draft, text)
                     },
                 ) {
                     DawnCard(Modifier.clickable(role = Role.Button) {
-                        showTimePicker(context, hour, minute) { h, m ->
-                            hour = h
-                            minute = m
-                        }
+                        focusManager.clearFocus()
+                        picking = true
                     }) {
-                        Row(
-                            Modifier.fillMaxWidth().padding(horizontal = 19.dp, vertical = 15.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(Modifier.weight(1f)) {
-                                TimeText(wallTime(hour, minute), compact = true)
-                                Label(stringResource(R.string.intro_change_time))
+                        Column(Modifier.padding(horizontal = 19.dp, vertical = 15.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(
+                                Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    TimeText(wallTime(hour, minute), compact = true)
+                                    Label(stringResource(R.string.intro_change_time))
+                                }
+                                if (LocalConfiguration.current.fontScale <= 1.3f) DawnDial(hour, minute, Modifier.size(66.dp))
                             }
-                            if (LocalConfiguration.current.fontScale <= 1.3f) DawnDial(hour, minute, Modifier.size(68.dp))
+                            if (!draft.enabled) Caption(stringResource(R.string.disabled_note))
+                            else if (mode != 2 || days != 0) {
+                                val now = minuteNow()
+                                val same = alarm != null && alarm.hour == hour && alarm.minute == minute && alarm.days == repeat
+                                val preview = if (same) draft else WakeAlarm(hour = hour, minute = minute, days = repeat)
+                                val due = AlarmCalendar.next(preview, now, ZoneId.systemDefault())
+                                if (due != null) Caption(scheduleDay(due.at, now) + " · " +
+                                    stringResource(R.string.until_alarm, shortDuration(due.at - now)))
+                            }
                         }
                     }
                     OutlinedTextField(
@@ -361,55 +358,77 @@ fun AlarmEditor(
                         ),
                     )
                     Group {
-                        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Label(stringResource(R.string.repeat_label))
-                            Choices(listOf(R.string.once, R.string.daily, R.string.custom_days), mode) { mode = it }
-                            if (mode == 2) {
-                                val locale = Locale.getDefault()
-                                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    DayOfWeek.entries.forEach { day ->
-                                        val bit = AlarmCalendar.mask(day)
-                                        val full = day.getDisplayName(TextStyle.FULL, locale)
-                                        FilterChip(
-                                            selected = days and bit != 0,
-                                            onClick = { days = days xor bit },
-                                            label = { Text(day.getDisplayName(TextStyle.SHORT, locale)) },
-                                            modifier = Modifier.heightIn(min = 49.dp).widthIn(min = 48.dp)
-                                                .semantics { contentDescription = full },
-                                        )
-                                    }
+                            Segments(listOf(R.string.once, R.string.daily, R.string.custom_days).map { stringResource(it) }, mode) { mode = it }
+                            AnimatedVisibility(mode == 2) {
+                                Column {
+                                    DayButtons(days) { days = days xor it }
+                                    if (days == 0) Text(stringResource(R.string.choose_day), color = MaterialTheme.colorScheme.error)
                                 }
-                                if (days == 0) Text(stringResource(R.string.choose_day), color = MaterialTheme.colorScheme.error)
                             }
                         }
                         GroupLine()
                         SettingRow(stringResource(R.string.tone_label), toneName(tone, tones), onClick = { open(1) }) {
-                            Text("›", color = MaterialTheme.colorScheme.primary)
+                            Chevron()
                         }
-                        GroupLine()
-                        ToggleRow(R.string.gradual, gradual, { gradual = it }, R.string.gradual_hint)
-                        GroupLine()
-                        ToggleRow(R.string.vibration, vibrate, { vibrate = it })
                     }
                     Group {
-                        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Label(stringResource(R.string.challenge))
-                            Choices(ChallengeKind.entries.map(::challengeKey), ChallengeKind.valueOf(challenge).ordinal) {
-                                challenge = ChallengeKind.entries[it].name
-                            }
-                            if (settings.challenge in listOf(ChallengeKind.MATH, ChallengeKind.RANDOM)) {
-                                Label(stringResource(R.string.difficulty))
-                                Choices(listOf(R.string.easy, R.string.standard, R.string.hard), settings.difficulty.ordinal) {
-                                    difficulty = Difficulty.entries[it].name
+                            Segments(ChallengeKind.entries.map { stringResource(challengeKey(it)) },
+                                settings.challenge.ordinal) { challenge = ChallengeKind.entries[it].name }
+                            AnimatedVisibility(settings.challenge == ChallengeKind.MATH || settings.challenge == ChallengeKind.RANDOM) {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Label(stringResource(R.string.difficulty))
+                                    Segments(Difficulty.entries.map { stringResource(it.label()) },
+                                        settings.difficulty.ordinal) { difficulty = Difficulty.entries[it].name }
                                 }
                             }
-                            Action(stringResource(R.string.practice), { seed = Random.nextLong(); open(2) }, primary = false)
                         }
                         GroupLine()
-                        ToggleRow(R.string.snooze, snooze, { snooze = it }, R.string.snooze_hint)
-                        GroupLine()
-                        ToggleRow(R.string.recheck, recheck, { recheck = it }, R.string.recheck_hint)
+                        SettingRow(stringResource(R.string.practice), onClick = { seed = Random.nextLong(); open(2) }) {
+                            Chevron()
+                        }
                     }
+                    Group(Modifier.bringIntoViewRequester(options)) {
+                        val summary = listOfNotNull(
+                            if (gradual) stringResource(R.string.gradual) else null,
+                            if (vibrate) stringResource(R.string.vibration) else null,
+                            if (snooze) stringResource(R.string.snooze) else null,
+                            if (recheck) stringResource(R.string.recheck) else null,
+                        )
+                        SettingRow(stringResource(R.string.more_options),
+                            summary.joinToString(" · ").takeIf { it.isNotBlank() && !advanced },
+                            onClick = {
+                                advanced = !advanced
+                                revealOptions = advanced
+                            }) { Chevron(advanced) }
+                        AnimatedVisibility(advanced) {
+                            if (transition.currentState == EnterExitState.Visible && revealOptions) {
+                                LaunchedEffect(Unit) {
+                                    options.bringIntoView()
+                                    revealOptions = false
+                                }
+                            }
+                            Column {
+                                GroupLine()
+                                ToggleRow(R.string.gradual, gradual, { gradual = it }, R.string.gradual_hint)
+                                GroupLine()
+                                ToggleRow(R.string.vibration, vibrate, { vibrate = it })
+                                GroupLine()
+                                ToggleRow(R.string.snooze, snooze, { snooze = it }, R.string.snooze_hint)
+                                GroupLine()
+                                ToggleRow(R.string.recheck, recheck, { recheck = it }, R.string.recheck_hint)
+                            }
+                        }
+                    }
+                    if (alarm != null) TextButton(
+                        onClick = { removing = true },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    ) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
                 }
             }
         }
@@ -417,33 +436,51 @@ fun AlarmEditor(
 }
 
 @Composable
-private fun Choices(labels: List<Int>, picked: Int, select: (Int) -> Unit) {
-    val grid = labels.size == 4
-    FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(7.dp),
-        maxItemsInEachRow = if (grid) 2 else Int.MAX_VALUE,
-    ) {
-        labels.forEachIndexed { index, label ->
-            FilterChip(
-                selected = index == picked, onClick = { select(index) },
-                label = { Text(stringResource(label)) },
-                modifier = Modifier.heightIn(min = 49.dp).widthIn(min = 48.dp)
-                    .then(if (grid) Modifier.weight(1f) else Modifier),
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                ),
-            )
+private fun DayButtons(days: Int, toggle: (Int) -> Unit) {
+    val locale = LocalConfiguration.current.locales[0]
+    val colors = MaterialTheme.colorScheme
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        DayOfWeek.entries.forEach { day ->
+            val bit = AlarmCalendar.mask(day)
+            val checked = days and bit != 0
+            val fill by animateColorAsState(if (checked) colors.primaryContainer else colors.surfaceVariant,
+                label = "Weekday")
+            val full = day.getDisplayName(TextStyle.FULL, locale)
+            Box(
+                Modifier.clip(RoundedCornerShape(16.dp)).background(fill)
+                    .toggleable(checked, role = Role.Checkbox) { toggle(bit) }
+                    .semantics { contentDescription = full }
+                    .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).padding(4.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(day.getDisplayName(TextStyle.SHORT, locale), Modifier.clearAndSetSemantics {},
+                    color = if (checked) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium)
+            }
         }
     }
 }
 
+private fun Difficulty.label() = when (this) {
+    Difficulty.EASY -> R.string.easy
+    Difficulty.STANDARD -> R.string.standard
+    Difficulty.HARD -> R.string.hard
+}
+
 @Composable
 private fun ToggleRow(title: Int, checked: Boolean, update: (Boolean) -> Unit, detail: Int? = null) {
-    val name = stringResource(title)
-    SettingRow(name, detail?.let { stringResource(it) }) {
-        Switch(checked, update, modifier = Modifier.semantics { contentDescription = name })
+    Row(
+        Modifier.fillMaxWidth().toggleable(checked, role = Role.Switch, onValueChange = update)
+            .defaultMinSize(minHeight = 56.dp).padding(horizontal = 18.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Label(stringResource(title))
+            if (detail != null) Caption(stringResource(detail))
+        }
+        Switch(checked, onCheckedChange = null)
     }
 }
 
@@ -574,8 +611,10 @@ fun deviceTime(at: Long): String = DateFormat.getTimeFormat(LocalContext.current
 
 @Composable
 fun wallTime(hour: Int, minute: Int): String {
-    val at = LocalDateTime.now().withHour(hour).withMinute(minute).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-    return deviceTime(at)
+    // A wall-clock label must not shift through today's daylight-saving gap.
+    val format = DateFormat.getTimeFormat(LocalContext.current)
+    format.timeZone = TimeZone.getTimeZone("UTC")
+    return format.format(Date((hour * 60L + minute) * 60_000L))
 }
 
 @Composable
