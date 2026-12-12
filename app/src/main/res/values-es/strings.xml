@@ -149,4 +149,10 @@
     <string name="exact_required">Se necesita permiso para que suene a tiempo.</string>
     <string name="notification_reason">Abre el reto desde la notificación cuando suene la alarma.</string>
     <string name="recheck_hint">Tras 3 minutos tendrás un minuto para confirmar. Si no lo haces, sonará otra vez.</string>
+    <string name="sky_scrub">Desliza para ajustar la hora</string>
+    <string name="time_earlier">5 minutos antes</string>
+    <string name="time_later">5 minutos después</string>
+    <string name="replay_dawn">Volver a ver el amanecer</string>
+    <string name="wind_hint">Gira en círculo</string>
+    <string name="wind_release">Suelta para iniciar</string>
 </resources>

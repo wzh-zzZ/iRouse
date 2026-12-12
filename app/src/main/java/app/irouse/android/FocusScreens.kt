@@ -13,8 +13,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -53,18 +53,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -78,12 +76,15 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import java.text.NumberFormat
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.TextStyle
 import java.util.Date
 import java.util.Locale
+import kotlin.math.PI
+import kotlin.math.sin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -112,6 +113,10 @@ fun FocusHome(focus: FocusEngine, requestNotifications: () -> Unit) {
     var deletingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var endToken by rememberSaveable { mutableStateOf<String?>(null) }
     val motion = LocalMotionEnabled.current
+    val startFocus: () -> Unit = {
+        scope.launch { focus.start(selected?.id) }
+        requestNotifications()
+    }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -130,12 +135,13 @@ fun FocusHome(focus: FocusEngine, requestNotifications: () -> Unit) {
                         active?.kind == FocusKind.REST -> R.string.rest_running
                         else -> R.string.focus_running
                     }
+                    SessionClock(focus, active, breakOffer, preset.work * 60_000L,
+                        wind = if (ready) startFocus else null)
                     if (status != null) {
                         AnimatedContent(status, transitionSpec = { fadeTransition(motion) }, label = "Focus status") {
                             Text(stringResource(it), Modifier.visiblePage(it == status), style = MaterialTheme.typography.titleMedium)
                         }
                     }
-                    SessionClock(focus, active, breakOffer?.targetMs ?: preset.work * 60_000L)
                     val task = when {
                         ready && openTasks.isNotEmpty() -> selected?.title ?: stringResource(R.string.no_task)
                         active?.kind == FocusKind.WORK -> active.taskTitle
@@ -169,10 +175,7 @@ fun FocusHome(focus: FocusEngine, requestNotifications: () -> Unit) {
                             if (i == presets.size) custom = true
                             else scope.launch { focus.savePreset(presets[i].work, presets[i].rest) }
                         }
-                        Action(stringResource(R.string.focus_start), {
-                            scope.launch { focus.start(selected?.id) }
-                            requestNotifications()
-                        }, Modifier.fillMaxWidth())
+                        Action(stringResource(R.string.focus_start), startFocus, Modifier.fillMaxWidth())
                     }
                 }
                 Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -257,7 +260,10 @@ fun FocusHome(focus: FocusEngine, requestNotifications: () -> Unit) {
 }
 
 @Composable
-private fun SessionClock(focus: FocusEngine, active: FocusSession?, idleMillis: Long) {
+private fun SessionClock(
+    focus: FocusEngine, active: FocusSession?, breakOffer: FocusSession?, presetMs: Long, wind: (() -> Unit)?,
+) {
+    val idleMillis = breakOffer?.targetMs ?: presetMs
     val running = active?.phase == FocusPhase.RUNNING
     var remaining by remember(active, idleMillis) {
         mutableLongStateOf(active?.let(focus::remaining) ?: idleMillis)
@@ -274,11 +280,17 @@ private fun SessionClock(focus: FocusEngine, active: FocusSession?, idleMillis: 
             focus.finishIfDue(active.token, active.segmentWallAt)
         }
     }
-    TimerFace(remaining, active?.targetMs ?: idleMillis, running, active?.phase == FocusPhase.PAUSED)
+    val session = active ?: breakOffer
+    val count = session?.let { litSuns(it.rounds, it.kind == FocusKind.REST) }
+    TimerFace(remaining, active?.targetMs ?: idleMillis, running, active?.phase == FocusPhase.PAUSED,
+        wind, count, breakOffer != null)
 }
 
 @Composable
-private fun TimerFace(clock: Long, total: Long, running: Boolean, paused: Boolean) {
+private fun TimerFace(
+    clock: Long, total: Long, running: Boolean, paused: Boolean, wind: (() -> Unit)?,
+    suns: Int?, collecting: Boolean,
+) {
     val fraction = (clock.toFloat() / total.coerceAtLeast(1)).coerceIn(0f, 1f)
     val muted = MaterialTheme.colorScheme.outlineVariant
     val base = MaterialTheme.colorScheme.primary
@@ -290,17 +302,32 @@ private fun TimerFace(clock: Long, total: Long, running: Boolean, paused: Boolea
     val seconds = (clock + 999) / 1000
     val time = if (seconds >= 3600) String.format(Locale.getDefault(), "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
         else String.format(Locale.getDefault(), "%02d:%02d", seconds / 60, seconds % 60)
+    val rounds = suns?.let { stringResource(R.string.rounds) + " · " + stringResource(R.string.progress, it, 4) }
     if (LocalConfiguration.current.fontScale > 1.3f) {
         TimeText(time, compact = true)
+        if (rounds != null) Caption(rounds)
         LinearProgressIndicator(progress = { progress.value }, modifier = Modifier.fillMaxWidth())
         return
     }
     val dawn = LocalDawn.current
     val face = MaterialTheme.colorScheme.surface
     val halo = MaterialTheme.colorScheme.primaryContainer
+    val motion = LocalMotionEnabled.current
+    var turn by remember(wind != null) { mutableStateOf<Float?>(null) }
+    val winding = turn
+    val rewind = animateFloatAsState(winding ?: 0f, if (winding == null && motion)
+        tween(225, easing = EaseIntoPlace) else snap(), label = "Release crown")
+    val landing = animateFloatAsState(if (collecting) 1f else 0f,
+        if (collecting && motion) tween(990) else snap(), label = "Completed round")
+    val warmth = animateFloatAsState(if (winding != null) 1f else 0f,
+        if (motion) tween(165) else snap(), label = "Light on dial")
+    val launch = animateFloatAsState(if (running) 1f else 0f, if (motion && running) tween(730)
+        else snap(), label = "Focus sunrise")
+    val dial = if (wind != null) Modifier.windToStart({ turn = it }, wind) else Modifier
+    val counter = if (rounds == null) Modifier else Modifier.semantics { contentDescription = rounds }
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(284.dp)) {
-            val radius = size.minDimension * .432f
+        Canvas(Modifier.size(284.dp).then(dial).then(counter)) {
+            val radius = size.minDimension * DialRadius
             val stroke = weight.value.toPx()
             val inset = center - Offset(radius, radius)
             val arcs = Size(radius * 2f, radius * 2f)
@@ -313,21 +340,38 @@ private fun TimerFace(clock: Long, total: Long, running: Boolean, paused: Boolea
                 drawArc(brush, -90f, 360f * progress.value, false, inset, arcs, alpha = strength.value,
                     style = Stroke(stroke, cap = StrokeCap.Round))
             }
-            fun position(turn: Float, distance: Float): Offset {
-                val angle = 2 * PI * (turn - .25f)
-                return center + Offset(cos(angle).toFloat(), sin(angle).toFloat()) * (radius * distance)
-            }
+            val filled = winding ?: if (wind != null && warmth.value > 0f) rewind.value else progress.value
+            val pulse = sin(PI * launch.value).toFloat().coerceIn(0f, 1f)
             for (tick in 0 until 60) {
                 val major = tick % 5 == 0
-                drawLine(base.copy(alpha = if (major) .54f else .22f),
-                    position(tick / 60f, if (major) .79f else .835f), position(tick / 60f, .865f),
+                val lit = winding != null && tick / 60f < winding
+                val ink = if (lit) dawn.sun else base.copy(alpha = if (major) .54f else .22f)
+                val inner = (if (major) .79f else .835f) - if (lit) .055f else .037f * pulse
+                drawLine(ink, dialPoint(radius, tick / 60f, inner), dialPoint(radius, tick / 60f, .865f),
                     (if (major) 1.7f else 1f).dp.toPx(), StrokeCap.Round)
             }
-            val tip = position(progress.value, 1f)
-            drawCircle(face, stroke * .9f, tip)
-            drawCircle(if (paused) muted else dawn.sun, stroke * .64f, tip)
+            if (wind != null || pulse > 0f || warmth.value > 0f) {
+                windingLight(radius, filled, warmth.value, base, pulse, dawn.dark)
+            }
+            val tip = dialPoint(radius, filled)
+            val knob = if (wind == null) stroke else stroke * (1.43f + .34f * warmth.value)
+            if (!collecting || landing.value == 1f) {
+                drawCircle(face, knob * .92f, tip)
+                drawCircle(if (paused) muted else dawn.sun, knob * .71f, tip)
+            }
+            if (suns != null) sunCounter(radius, suns, if (collecting) landing.value else 1f, dawn.sun, base, face)
         }
         TimeText(time, Modifier.widthIn(max = 171.dp), compact = false)
+        if (wind != null) {
+            val formatter = remember(LocalConfiguration.current) { NumberFormat.getPercentInstance() }
+            val hint = when (winding) {
+                null -> stringResource(R.string.wind_hint)
+                1f -> stringResource(R.string.wind_release)
+                else -> formatter.format(winding.toDouble())
+            }
+            Text(hint, Modifier.padding(top = 103.dp).widthIn(max = 151.dp).clearAndSetSemantics {},
+                style = MaterialTheme.typography.labelMedium, color = base, textAlign = TextAlign.Center)
+        }
     }
 }
 

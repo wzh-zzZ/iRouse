@@ -11,6 +11,14 @@ An offline alarm clock for Android 11 and newer. Finish a short challenge before
 
 Tap an alarm to edit or delete it. **Skip next alarm** leaves a repeating schedule in place and can be undone until the skipped time. When multiple alarms coincide, iRouse plays one at a time. A snoozed alarm keeps its own return time.
 
+## Follow the light
+
+- Slide the sky horizontally on the first alarm screen or in the editor. Each notch moves the draft by five minutes, even across midnight. Tap the time for exact minutes. The sky uses illustrated day and night colors without location access.
+- Each correct step brings the sun higher in every challenge, including practice. Tap the scene on the completion card to watch the sunrise again. The alarm stops as soon as the last answer is accepted.
+- To wind the focus timer, drag the orange dot clockwise around the dial and release at the top. Lift early to cancel. The **Start focus** button starts the same timer. Each finished work round lights a sun, with four suns marking the long break.
+
+The time picker and focus button remain available with large text or a screen reader. With system animations disabled the scenes update directly and the replay control is hidden.
+
 ## Sounds and access
 
 **Ringtone → Import from files** opens the Android document picker. Preview a sound and select **Use ringtone** before saving. iRouse checks that a decoder can read the audio and keeps a private copy of up to 64 MB. Reimporting identical audio reuses the stored copy, even if the file was renamed.

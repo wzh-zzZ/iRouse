@@ -8,17 +8,22 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,13 +48,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -56,8 +67,8 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.util.Locale
 import kotlinx.coroutines.flow.map
@@ -82,6 +93,7 @@ class RingActivity : ComponentActivity() {
                 }.collectAsStateWithLifecycle(null)
                 val scope = rememberCoroutineScope()
                 var complete by rememberSaveable { mutableStateOf(false) }
+                var lastLight by rememberSaveable { mutableFloatStateOf(0f) }
                 // Keep the last question on screen until the transaction returns its outcome.
                 var pending by remember { mutableStateOf<WakeRun?>(null) }
                 val run = snapshot?.run ?: pending
@@ -107,12 +119,16 @@ class RingActivity : ComponentActivity() {
                                     else label.ifBlank { stringResource(R.string.alarm_default) },
                                 )
                                 key(run.id, run.seed) {
-                                    ChallengeBody(run.options, run.seed, run.progress, pending != null) { answer ->
+                                    ChallengeBody(run.options, run.seed, run.progress, pending != null) { answer, light ->
                                         if (pending == null) {
                                             pending = run
                                             scope.launch {
-                                                try { if (graph.wake.answer(run.id, run.progress, answer)) complete = true }
-                                                finally { pending = null }
+                                                try {
+                                                    if (graph.wake.answer(run.id, run.progress, answer)) {
+                                                        lastLight = light
+                                                        complete = true
+                                                    }
+                                                } finally { pending = null }
                                             }
                                         }
                                     }
@@ -134,12 +150,7 @@ class RingActivity : ComponentActivity() {
                             } else if (snapshot == null) {
                                 RingHeader(stringResource(R.string.alarm_starting))
                             } else if (complete) {
-                                Group {
-                                    Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
-                                        PageHeading(stringResource(R.string.completed_challenge))
-                                    }
-                                    MorningSky(Modifier.fillMaxWidth().height(180.dp), 168.dp, reveal = true, inset = true)
-                                }
+                                DawnFinish(stringResource(R.string.completed_challenge), lastLight)
                                 if (userUnlocked) {
                                     Action(stringResource(R.string.go_focus), {
                                         graph.focusShortcut.value = true
@@ -156,6 +167,35 @@ class RingActivity : ComponentActivity() {
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DawnFinish(title: String, lastLight: Float) {
+    var replay by remember { mutableIntStateOf(0) }
+    val motion = LocalMotionEnabled.current
+    val description = stringResource(R.string.replay_dawn)
+    Group {
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
+            PageHeading(title)
+        }
+        val trigger = if (!motion) Modifier else Modifier.clickable(role = Role.Button) { replay++ }
+            .semantics { contentDescription = description }
+        Box(Modifier.fillMaxWidth().then(trigger)) {
+            MorningSky(Modifier.fillMaxWidth().height(245.dp), 234.dp, reveal = true, inset = true,
+                progress = lastLight, replay = replay)
+            if (motion) {
+                val ink = MaterialTheme.colorScheme.primary
+                Canvas(Modifier.align(Alignment.TopEnd).size(52.dp).padding(16.dp)) {
+                    val w = size.width
+                    drawArc(ink, -135f, 287f, false, Offset(w * .12f, w * .12f), size * .76f,
+                        style = Stroke(w * .09f, cap = StrokeCap.Round))
+                    val corner = Offset(w * .18f, w * .28f)
+                    drawLine(ink, corner, corner - Offset(0f, w * .23f), w * .09f, StrokeCap.Round)
+                    drawLine(ink, corner, corner + Offset(w * .23f, 0f), w * .09f, StrokeCap.Round)
                 }
             }
         }
@@ -183,6 +223,7 @@ fun PracticeScreen(options: AlarmOptions, seed: Long, close: () -> Unit) {
     var offset by rememberSaveable(seed) { mutableIntStateOf(0) }
     var visible by rememberSaveable(seed) { mutableStateOf(true) }
     var mistakes by rememberSaveable(seed) { mutableIntStateOf(0) }
+    var lastLight by rememberSaveable(seed) { mutableFloatStateOf(0f) }
     val progress = ChallengeProgress(step, offset, visible, mistakes)
     val challenge = remember(options, seed) { Challenge(options, seed) }
     Column(
@@ -190,13 +231,14 @@ fun PracticeScreen(options: AlarmOptions, seed: Long, close: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         if (step >= challenge.size) {
-            PageHeading(stringResource(R.string.practice_done))
+            DawnFinish(stringResource(R.string.practice_done), lastLight)
             Action(stringResource(R.string.finish_practice), close, Modifier.fillMaxWidth())
         } else {
             PageHeading(stringResource(R.string.practice)) {
                 Action(stringResource(R.string.back), close, primary = false)
             }
-            ChallengeBody(options, seed, progress) { value ->
+            ChallengeBody(options, seed, progress) { value, light ->
+                lastLight = light
                 val next = if (value == null) challenge.hideSequence(progress) else challenge.respond(progress, value)
                 step = next.step
                 offset = next.offset
@@ -210,7 +252,7 @@ fun PracticeScreen(options: AlarmOptions, seed: Long, close: () -> Unit) {
 @Composable
 private fun ChallengeBody(
     options: AlarmOptions, seed: Long, progress: ChallengeProgress,
-    pending: Boolean = false, onInput: (Int?) -> Unit,
+    pending: Boolean = false, submitAnswer: (Int?, Float) -> Unit,
 ) {
     val challenge = remember(options, seed) { Challenge(options, seed) }
     var answer by rememberSaveable(seed, progress.step) { mutableStateOf("") }
@@ -221,7 +263,9 @@ private fun ChallengeBody(
     val partial = if (challenge.kind == ChallengeKind.MEMORY && !progress.showing) {
         progress.offset.toFloat() / challenge.sequence(progress.step).size
     } else 0f
-    val completion = animateFloatAsState((progress.step + partial) / challenge.size,
+    val fraction = (progress.step + partial) / challenge.size
+    fun onInput(value: Int?) = submitAnswer(value, fraction)
+    val completion = animateFloatAsState(fraction,
         tween(190, easing = EaseIntoPlace), label = "Challenge progress")
     var previous by remember(seed) { mutableStateOf(progress) }
     LaunchedEffect(progress) {
@@ -233,7 +277,10 @@ private fun ChallengeBody(
         }
         previous = progress
     }
+    val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     Group {
+        val height = if (typing) 60.dp else 106.dp
+        MorningSky(Modifier.fillMaxWidth().height(height), height, inset = true, progress = fraction)
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(
                 Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),

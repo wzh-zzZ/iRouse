@@ -149,4 +149,10 @@
     <string name="exact_required">제시간에 알람을 울리려면 권한이 필요합니다.</string>
     <string name="notification_reason">알람이 울릴 때 알림에서 도전을 열 수 있습니다.</string>
     <string name="recheck_hint">3분 후 기상 여부를 확인합니다. 1분 내에 응답하지 않으면 다시 울립니다.</string>
+    <string name="sky_scrub">좌우로 밀어 시간 조절</string>
+    <string name="time_earlier">5분 앞당기기</string>
+    <string name="time_later">5분 늦추기</string>
+    <string name="replay_dawn">일출 다시 보기</string>
+    <string name="wind_hint">시계 방향으로 한 바퀴</string>
+    <string name="wind_release">놓아서 시작</string>
 </resources>

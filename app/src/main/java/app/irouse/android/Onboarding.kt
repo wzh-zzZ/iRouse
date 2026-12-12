@@ -4,7 +4,6 @@ import android.app.TimePickerDialog
 import android.text.format.DateFormat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.clickable
@@ -59,8 +58,7 @@ internal fun FirstAlarm(add: (Int) -> Unit) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.fillMaxWidth()) {
-            MorningSky(Modifier.matchParentSize(), landscape, reveal = true)
+        SkyTime(minutes, landscape, change = { minutes = it }) {
             Column(
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = if (compact) 12.dp else 26.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -96,7 +94,6 @@ internal fun FirstAlarm(add: (Int) -> Unit) {
                             color = ink)
                     }
                 }
-                Spacer(Modifier.height(landscape))
             }
         }
         Column(

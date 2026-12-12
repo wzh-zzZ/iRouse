@@ -149,4 +149,10 @@
     <string name="exact_required">Allow precise alarms for this alarm to ring.</string>
     <string name="notification_reason">Open the challenge from a notification when the alarm rings.</string>
     <string name="recheck_hint">After 3 minutes, confirm within 1 minute or the alarm rings again.</string>
+    <string name="sky_scrub">Slide to set the time</string>
+    <string name="time_earlier">5 minutes earlier</string>
+    <string name="time_later">5 minutes later</string>
+    <string name="replay_dawn">Replay sunrise</string>
+    <string name="wind_hint">Trace clockwise</string>
+    <string name="wind_release">Lift to start</string>
 </resources>

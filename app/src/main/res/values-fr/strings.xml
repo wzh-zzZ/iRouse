@@ -149,4 +149,10 @@
     <string name="exact_required">Cette autorisation est nécessaire pour sonner à l’heure.</string>
     <string name="notification_reason">Accédez au défi depuis la notification de réveil.</string>
     <string name="recheck_hint">Après 3 minutes, confirmez sous une minute pour éviter une nouvelle sonnerie.</string>
+    <string name="sky_scrub">Glisser pour régler l’heure</string>
+    <string name="time_earlier">Avancer de 5 minutes</string>
+    <string name="time_later">Retarder de 5 minutes</string>
+    <string name="replay_dawn">Revoir le lever du soleil</string>
+    <string name="wind_hint">Faire un tour</string>
+    <string name="wind_release">Relâcher</string>
 </resources>

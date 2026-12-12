@@ -149,4 +149,10 @@
     <string name="exact_required">Für pünktliches Klingeln ist diese Berechtigung erforderlich.</string>
     <string name="notification_reason">Öffne die Aufgabe beim Klingeln über die Benachrichtigung.</string>
     <string name="recheck_hint">Nach 3 Minuten hast du eine Minute zum Bestätigen. Sonst klingelt der Wecker erneut.</string>
+    <string name="sky_scrub">Zum Einstellen wischen</string>
+    <string name="time_earlier">5 Minuten früher</string>
+    <string name="time_later">5 Minuten später</string>
+    <string name="replay_dawn">Sonnenaufgang wiederholen</string>
+    <string name="wind_hint">Im Uhrzeigersinn</string>
+    <string name="wind_release">Loslassen</string>
 </resources>

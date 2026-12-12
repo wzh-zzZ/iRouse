@@ -184,7 +184,8 @@ fun AlarmsHome(
             val landscape = if (alarms.size == 1) 158.dp else 114.dp
             Group {
                 Box(editable) {
-                    if (hero) MorningSky(Modifier.matchParentSize(), landscape, inset = true)
+                    if (hero) MorningSky(Modifier.matchParentSize(), landscape, reveal = true, inset = true,
+                        minutes = alarm.hour * 60 + alarm.minute)
                     Column(Modifier.fillMaxWidth()
                         .padding(horizontal = 20.dp, vertical = if (hero) 18.dp else 14.dp),
                         verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -329,31 +330,33 @@ fun AlarmEditor(
                         save(draft, text)
                     },
                 ) {
-                    DawnCard(Modifier.clickable(role = Role.Button) {
-                        focusManager.clearFocus()
-                        picking = true
-                    }) {
-                        Column(Modifier.padding(horizontal = 19.dp, vertical = 15.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Row(
-                                Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Column(Modifier.weight(1f)) {
-                                    TimeText(wallTime(hour, minute), compact = true)
-                                    Text(stringResource(R.string.intro_change_time), style = MaterialTheme.typography.titleMedium,
-                                        color = MaterialTheme.colorScheme.primary)
+                    Group {
+                        SkyTime(hour * 60 + minute, 124.dp, change = { hour = it / 60; minute = it % 60 }, inset = true) {
+                            Column(Modifier.fillMaxWidth().clickable(role = Role.Button) {
+                                focusManager.clearFocus()
+                                picking = true
+                            }.padding(start = 19.dp, top = 15.dp, end = 19.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Row(
+                                    Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Column(Modifier.weight(1f)) {
+                                        TimeText(wallTime(hour, minute), compact = true)
+                                        Text(stringResource(R.string.intro_change_time), style = MaterialTheme.typography.titleMedium,
+                                            color = MaterialTheme.colorScheme.primary)
+                                    }
+                                    if (LocalConfiguration.current.fontScale <= 1.3f) DawnDial(hour, minute, Modifier.size(72.dp))
                                 }
-                                if (LocalConfiguration.current.fontScale <= 1.3f) DawnDial(hour, minute, Modifier.size(72.dp))
-                            }
-                            if (!draft.enabled) Caption(stringResource(R.string.disabled_note))
-                            else if (mode != 2 || days != 0) {
-                                val now = minuteNow()
-                                val same = alarm != null && alarm.hour == hour && alarm.minute == minute && alarm.days == repeat
-                                val preview = if (same) draft else WakeAlarm(hour = hour, minute = minute, days = repeat)
-                                val due = AlarmCalendar.next(preview, now, ZoneId.systemDefault())
-                                if (due != null) Caption(scheduleDay(due.at, now) + " · " +
-                                    stringResource(R.string.until_alarm, shortDuration(due.at - now)))
+                                if (!draft.enabled) Caption(stringResource(R.string.disabled_note))
+                                else if (mode != 2 || days != 0) {
+                                    val now = minuteNow()
+                                    val same = alarm != null && alarm.hour == hour && alarm.minute == minute && alarm.days == repeat
+                                    val preview = if (same) draft else WakeAlarm(hour = hour, minute = minute, days = repeat)
+                                    val due = AlarmCalendar.next(preview, now, ZoneId.systemDefault())
+                                    if (due != null) Caption(scheduleDay(due.at, now) + " · " +
+                                        stringResource(R.string.until_alarm, shortDuration(due.at - now)))
+                                }
                             }
                         }
                     }

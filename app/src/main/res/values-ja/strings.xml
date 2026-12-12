@@ -149,4 +149,10 @@
     <string name="exact_required">時刻どおりに鳴らすには権限が必要です。</string>
     <string name="notification_reason">通知からチャレンジを開けます。</string>
     <string name="recheck_hint">3分後に起床を確認します。1分以内に応答しないと再び鳴ります。</string>
+    <string name="sky_scrub">左右にスライドして時刻を設定</string>
+    <string name="time_earlier">5 分早める</string>
+    <string name="time_later">5 分遅らせる</string>
+    <string name="replay_dawn">日の出をもう一度見る</string>
+    <string name="wind_hint">時計回りに一周</string>
+    <string name="wind_release">離して開始</string>
 </resources>
