@@ -6,6 +6,9 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,6 +60,8 @@ internal fun SkyTime(
     val earlier = stringResource(R.string.time_earlier)
     val later = stringResource(R.string.time_later)
     val hint = stringResource(R.string.sky_scrub)
+    var visitor by remember { mutableIntStateOf(0) }
+    val secret = stringResource(R.string.sky_secret)
     val time = wallTime(minutes / 60, minutes % 60)
     Box(Modifier.fillMaxWidth()) {
         MorningSky(Modifier.matchParentSize(), depth, reveal = !inset, inset = inset,
@@ -67,11 +72,13 @@ internal fun SkyTime(
                 Modifier.fillMaxWidth().height(depth).clearAndSetSemantics {
                     contentDescription = hint
                     stateDescription = time
+                    onClick(secret) { visitor++; true }
                     customActions = listOf(
                         CustomAccessibilityAction(earlier) { change(shiftedMinutes(minutes, -1)); true },
                         CustomAccessibilityAction(later) { change(shiftedMinutes(minutes, 1)); true },
                     )
-                }.pointerInput(feedback) {
+                }.pointerInput(Unit) { detectTapGestures { visitor++ } }
+                .pointerInput(feedback) {
                     val spacing = 13.dp.toPx()
                     var origin = 0
                     var distance = 0f
@@ -103,6 +110,7 @@ internal fun SkyTime(
                 },
                 contentAlignment = Alignment.BottomCenter,
             ) {
+                LakeVisitor(visitor, daylight(minutes) < .42f, Modifier.matchParentSize())
                 val ink = MaterialTheme.colorScheme.onSurface
                 Row(
                     Modifier.padding(bottom = if (inset) 6.dp else 9.dp)

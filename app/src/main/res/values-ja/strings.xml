@@ -155,4 +155,37 @@
     <string name="replay_dawn">日の出をもう一度見る</string>
     <string name="wind_hint">時計回りに一周</string>
     <string name="wind_release">離して開始</string>
+    <string name="hello_morning">おはようございます · %1$s</string>
+    <string name="postmark">消印を押す</string>
+    <string name="postmark_again">もう一度飛ばす</string>
+    <string name="postmark_done">押印済み</string>
+    <string name="morning_prints">朝日の絵はがき</string>
+    <string name="send_plane">紙飛行機を飛ばす</string>
+    <string name="sky_secret">湖を目覚めさせる</string>
+    <string-array name="morning_messages">
+        <item>今日は好きなことから。</item>
+        <item>伸びをして、ひと息つこう。</item>
+        <item>好奇心のために、少し余白を。</item>
+        <item>カーテンを開けて、部屋にも朝を。</item>
+        <item>今日は少し遠回りしてみよう。</item>
+        <item>もう一歩を踏み出せたね。</item>
+        <item>初めての道を歩いてみよう。</item>
+        <item>会いたい人に、おはようを。</item>
+        <item>ゆっくりでも前に進んでる。</item>
+        <item>自分だけの静かな10分を。</item>
+        <item>今日の一つ目、できたね。</item>
+        <item>水をひと口。今日はどんな日になるかな。</item>
+        <item>今日は思いきり笑えますように。</item>
+        <item>小さな楽しみを見つけよう。</item>
+    </string-array>
+    <string name="dnd_blocked">サイレント モードでアラーム音が無効です</string>
+    <string name="dnd_unknown">サイレント モードのアラーム設定を確認</string>
+    <string name="alarm_muted">アラームが消音されています</string>
+    <string name="alarm_quiet">アラームの音量が小さくなっています</string>
+    <string name="check_alarm_sound">タップしてシステム設定を開き、調整後に画面をロックしてお試しください。</string>
+    <string name="time_hours">時</string>
+    <string name="time_minutes">分</string>
+    <string name="time_keyboard">キーボードで入力</string>
+    <string name="time_wheel">ホイールで選択</string>
+    <string name="invalid_time">時は %1$s、分は 00–59</string>
 </resources>

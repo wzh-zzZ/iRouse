@@ -14,7 +14,11 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -30,14 +34,14 @@ internal val EaseIntoPlace = CubicBezierEasing(.2f, .75f, .25f, 1f)
 
 internal fun pageTransition(distance: Int, motion: Boolean): ContentTransform {
     if (!motion) return ContentTransform(EnterTransition.None, ExitTransition.None, sizeTransform = null)
-    val position = spring(stiffness = 640f, visibilityThreshold = IntOffset(1, 1))
-    val enter = fadeIn(tween(190, easing = EaseIntoPlace)) + slideInHorizontally(position) { distance }
-    val exit = fadeOut(tween(115)) + slideOutHorizontally(position) { -distance / 2 }
+    val position = spring(dampingRatio = .91f, stiffness = 530f, visibilityThreshold = IntOffset(1, 1))
+    val enter = fadeIn(tween(215, easing = EaseIntoPlace)) + slideInHorizontally(position) { distance }
+    val exit = fadeOut(tween(105)) + slideOutHorizontally(position) { -distance / 2 }
     return ContentTransform(enter, exit, targetContentZIndex = 1f, sizeTransform = null)
 }
 
 internal fun fadeTransition(motion: Boolean): ContentTransform =
-    if (motion) ContentTransform(fadeIn(tween(155, easing = EaseIntoPlace)), fadeOut(tween(90)),
+    if (motion) ContentTransform(fadeIn(tween(185, easing = EaseIntoPlace)), fadeOut(tween(90)),
         targetContentZIndex = 1f, sizeTransform = null)
     else ContentTransform(EnterTransition.None, ExitTransition.None, sizeTransform = null)
 
@@ -46,8 +50,8 @@ internal fun Modifier.pressFeedback(interactions: MutableInteractionSource): Mod
     if (!LocalMotionEnabled.current) return this
     val pressed by interactions.collectIsPressedAsState()
     val scale = animateFloatAsState(
-        if (pressed) .973f else 1f,
-        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessHigh,
+        if (pressed) .964f else 1f,
+        spring(dampingRatio = if (pressed) 1f else .73f, stiffness = if (pressed) 1150f else 540f,
             visibilityThreshold = .0005f),
         label = "Press",
     )
@@ -68,4 +72,38 @@ internal fun Modifier.visiblePage(current: Boolean): Modifier {
                 }
             }
         }
+}
+
+/** A brief lift on insertion. The final layout and its actions are live from the first frame. */
+@Composable
+internal fun Modifier.entrance(key: Any, rise: Int = 7): Modifier {
+    if (!LocalMotionEnabled.current) return this
+    val phase = androidx.compose.runtime.remember(key) { androidx.compose.animation.core.Animatable(0f) }
+    androidx.compose.runtime.LaunchedEffect(key) {
+        phase.animateTo(1f, tween(340, easing = EaseIntoPlace))
+    }
+    return graphicsLayer {
+        alpha = .25f + phase.value * .75f
+        translationY = (1f - phase.value) * rise * density
+        scaleX = .981f + .019f * phase.value
+        scaleY = scaleX
+    }
+}
+
+/** The window motion scale may arrive after the first frame, especially on Android 11. */
+@Composable
+internal fun animationsAllowed(): Boolean {
+    val resolver = LocalContext.current.contentResolver
+    val key = android.provider.Settings.Global.ANIMATOR_DURATION_SCALE
+    fun enabled() = android.provider.Settings.Global.getFloat(resolver, key, 1f) > 0f
+    val allowed = remember(resolver) { mutableStateOf(enabled()) }
+    LifecycleResumeEffect(resolver) {
+        val observer = object : android.database.ContentObserver(android.os.Handler(android.os.Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) { allowed.value = enabled() }
+        }
+        resolver.registerContentObserver(android.provider.Settings.Global.getUriFor(key), false, observer)
+        allowed.value = enabled()
+        onPauseOrDispose { resolver.unregisterContentObserver(observer) }
+    }
+    return allowed.value
 }

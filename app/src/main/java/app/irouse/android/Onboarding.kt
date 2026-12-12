@@ -1,7 +1,5 @@
 package app.irouse.android
 
-import android.app.TimePickerDialog
-import android.text.format.DateFormat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Spacer
@@ -22,7 +20,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -33,7 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
@@ -113,20 +109,5 @@ internal fun FirstAlarm(add: (Int) -> Unit) {
     }
     if (picking) WakeTimeDialog(minutes / 60, minutes % 60, { picking = false }) { h, m ->
         minutes = h * 60 + m
-    }
-}
-
-@Composable
-internal fun WakeTimeDialog(hour: Int, minute: Int, close: () -> Unit, change: (Int, Int) -> Unit) {
-    val context = LocalContext.current
-    DisposableEffect(context) {
-        val dialog = TimePickerDialog(context, { _, h, m -> change(h, m) }, hour, minute,
-            DateFormat.is24HourFormat(context))
-        dialog.setOnDismissListener { close() }
-        dialog.show()
-        onDispose {
-            dialog.setOnDismissListener(null)
-            dialog.dismiss()
-        }
     }
 }

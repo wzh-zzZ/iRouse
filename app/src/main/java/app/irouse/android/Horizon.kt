@@ -36,7 +36,7 @@ import kotlin.math.sin
 @Composable
 internal fun MorningSky(
     modifier: Modifier, landscape: Dp, reveal: Boolean = false, inset: Boolean = false,
-    minutes: Int? = null, drift: State<Float>? = null, progress: Float? = null, replay: Int? = null,
+    minutes: Int? = null, drift: State<Float>? = null, progress: Float? = null, replay: Int? = null, motif: Motif? = null,
 ) {
     val palette = LocalDawn.current
     val dark = palette.dark
@@ -86,13 +86,13 @@ internal fun MorningSky(
         }
         val light = Offset(x, water - r * y)
         val air = (water - depth * .52f).coerceAtLeast(0f)
-        val sky = lerp(if (dark) Color(0xFF253B7B) else Color(0xFFBCDFFF), Color(0xFF17285E), night)
-        val dawn = lerp(if (dark) Color(0xFF9A789F) else Color(0xFFFFD3C3), Color(0xFF495492), night)
+        val sky = lerp(if (dark) Color(0xFF253B7B) else Color(0xFFBCDFFF), Color(0xFF17285E), night).let { if (motif == null) it else lerp(it, motif.tint, .22f * level) }
+        val dawn = lerp(if (dark) Color(0xFF9A789F) else Color(0xFFFFD3C3), Color(0xFF495492), night).let { if (motif == null) it else lerp(it, motif.tint, .35f * level) }
         val horizon = lerp(if (dark) Color(0xFFFFAE78) else Color(0xFFFFE6B8), Color(0xFFEFAD97), night)
         val distant = lerp(if (dark) Color(0xFF716DA1) else Color(0xFFB1B5ED), Color(0xFF474E8B), night)
-        val ridge = lerp(if (dark) Color(0xFF3F5091) else Color(0xFF7898ED), Color(0xFF283775), night)
+        val ridge = lerp(if (dark) Color(0xFF3F5091) else Color(0xFF7898ED), Color(0xFF283775), night).let { if (motif == null) it else lerp(it, motif.tint, .23f * level) }
         val bank = lerp(if (dark) Color(0xFF14275C) else Color(0xFF3457BC), Color(0xFF0E1D50), night)
-        val lake = lerp(if (dark) Color(0xFF2E4282) else Color(0xFF7FB0FA), Color(0xFF1B3476), night)
+        val lake = lerp(if (dark) Color(0xFF2E4282) else Color(0xFF7FB0FA), Color(0xFF1B3476), night).let { if (motif == null) it else lerp(it, motif.tint, .29f * level) }
         val haze = lerp(if (dark) Color(0xFF1B2244) else Color(0xFFC5DDFF), Color(0xFF344D87), night)
         drawRect(Brush.verticalGradient(0f to top, .69f to if (dark) Color(0xFF162753) else Color(0xFFE1EEFF),
             1f to if (dark) Color(0xFF253B7B) else Color(0xFFBCDFFF), endY = (air + depth * .22f).coerceAtLeast(1f)))
@@ -188,6 +188,7 @@ internal fun MorningSky(
         headland(false, .385f, .16f, .071f, ridge, distant)
         headland(true, .31f, .12f, .124f, bank, ridge)
         headland(false, .29f, .084f, .157f, bank, ridge)
+        if (motif != null) drawPrint(motif, water, depth, t)
         if (!inset) drawRect(Brush.verticalGradient(0f to canvas.copy(alpha = 0f), .45f to canvas.copy(alpha = .44f),
             1f to canvas, startY = water + depth * .04f, endY = h))
     }

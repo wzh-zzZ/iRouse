@@ -155,4 +155,37 @@
     <string name="replay_dawn">再看一次日出</string>
     <string name="wind_hint">順時針轉一圈</string>
     <string name="wind_release">放開開始</string>
+    <string name="hello_morning">早安，%1$s</string>
+    <string name="postmark">蓋郵戳</string>
+    <string name="postmark_again">再飛一次</string>
+    <string name="postmark_done">已蓋章</string>
+    <string name="morning_prints">日出明信片</string>
+    <string name="send_plane">放飛紙飛機</string>
+    <string name="sky_secret">喚醒湖面</string>
+    <string-array name="morning_messages">
+        <item>今天，先做一件喜歡的事。</item>
+        <item>伸個懶腰，給自己一點時間。</item>
+        <item>今天也給好奇心留個位子。</item>
+        <item>拉開窗簾，讓房間也醒一醒。</item>
+        <item>願你今天有一段不趕時間的路。</item>
+        <item>第一步已經邁出去了。</item>
+        <item>試著走一條沒走過的路。</item>
+        <item>給想念的人說聲早安。</item>
+        <item>慢一點，也在往前走。</item>
+        <item>把最清醒的十分鐘留給自己。</item>
+        <item>今天的第一件事，你做到了。</item>
+        <item>喝口水，再去遇見今天的好事。</item>
+        <item>願你今天有個笑出聲的瞬間。</item>
+        <item>開開心心地做好一件小事。</item>
+    </string-array>
+    <string name="dnd_blocked">勿擾模式已阻擋鬧鐘聲音</string>
+    <string name="dnd_unknown">請確認勿擾模式允許鬧鐘響鈴</string>
+    <string name="alarm_muted">鬧鐘音量已靜音</string>
+    <string name="alarm_quiet">鬧鐘音量偏低</string>
+    <string name="check_alarm_sound">點一下調整設定，再鎖定螢幕試響。</string>
+    <string name="time_hours">小時</string>
+    <string name="time_minutes">分鐘</string>
+    <string name="time_keyboard">鍵盤輸入</string>
+    <string name="time_wheel">滾輪選擇</string>
+    <string name="invalid_time">小時 %1$s，分鐘 00–59</string>
 </resources>

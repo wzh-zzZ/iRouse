@@ -155,4 +155,37 @@
     <string name="replay_dawn">Volver a ver el amanecer</string>
     <string name="wind_hint">Gira en círculo</string>
     <string name="wind_release">Suelta para iniciar</string>
+    <string name="hello_morning">Buenos días · %1$s</string>
+    <string name="postmark">Sellar</string>
+    <string name="postmark_again">Otro vuelo</string>
+    <string name="postmark_done">Sellada</string>
+    <string name="morning_prints">Postales del amanecer</string>
+    <string name="send_plane">Lanzar un avión de papel</string>
+    <string name="sky_secret">Despertar el lago</string>
+    <string-array name="morning_messages">
+        <item>Empieza por algo que te guste.</item>
+        <item>Estírate. Regálate un momento.</item>
+        <item>Deja sitio para la curiosidad.</item>
+        <item>Abre las cortinas y despierta la habitación.</item>
+        <item>Hoy toma el camino más bonito.</item>
+        <item>Ya diste el primer paso.</item>
+        <item>Prueba una calle que no conozcas.</item>
+        <item>Da los buenos días a alguien que extrañes.</item>
+        <item>Paso a paso, sigues avanzando.</item>
+        <item>Reserva diez minutos de calma para ti.</item>
+        <item>Primera tarea del día cumplida.</item>
+        <item>Un sorbo de agua y a descubrir el día.</item>
+        <item>Ojalá hoy te rías a carcajadas.</item>
+        <item>Disfruta de algo pequeño.</item>
+    </string-array>
+    <string name="dnd_blocked">No molestar silencia las alarmas</string>
+    <string name="dnd_unknown">Revisa las alarmas en No molestar</string>
+    <string name="alarm_muted">Alarmas silenciadas</string>
+    <string name="alarm_quiet">Volumen de alarma bajo</string>
+    <string name="check_alarm_sound">Abre los ajustes del sistema y prueba la alarma con la pantalla bloqueada.</string>
+    <string name="time_hours">Hora</string>
+    <string name="time_minutes">Minuto</string>
+    <string name="time_keyboard">Usar teclado</string>
+    <string name="time_wheel">Usar ruedas</string>
+    <string name="invalid_time">Horas %1$s · Minutos 00–59</string>
 </resources>

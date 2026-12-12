@@ -39,10 +39,10 @@
     <string name="choose_day">请至少选择一天。</string>
     <string name="tone_label">铃声</string>
     <string name="gradual">渐响</string>
-    <string name="gradual_hint">在 20 秒内逐渐升到当前闹钟音量。</string>
+    <string name="gradual_hint">用 20 秒渐渐调到设定音量。</string>
     <string name="vibration">振动</string>
     <string name="snooze">贪睡</string>
-    <string name="snooze_hint">可推迟 5 分钟，仅一次。</string>
+    <string name="snooze_hint">每次响铃可多睡 5 分钟，仅限一次。</string>
     <string name="snooze_button">贪睡 5 分钟</string>
     <string name="recheck">起床复查</string>
     <string name="challenge">挑战</string>
@@ -87,14 +87,14 @@
     <string name="tone_error">无法读取或保存音频文件。</string>
     <string name="tone_invalid">此文件没有可播放的音频。</string>
     <string name="progress">%1$d / %2$d</string>
-    <string name="math_hint">答对三道题，结束闹钟。</string>
-    <string name="order_hint">按顺序点击 1 到 6。</string>
+    <string name="math_hint">答对三道题，让太阳升起。</string>
+    <string name="order_hint">从 1 开始，依次点到 6。</string>
     <string name="memory_hint">记住这组数字。</string>
     <string name="memory_enter">按顺序输入刚才的数字。</string>
     <string name="memory_reveal">记好了</string>
     <string name="answer">答案</string>
     <string name="check_answer">提交答案</string>
-    <string name="try_again">再试一次。</string>
+    <string name="try_again">差一点，再试一次。</string>
     <string name="completed_challenge">已经起床</string>
     <string name="finish_practice">完成</string>
     <string name="go_focus">开始专注</string>
@@ -127,32 +127,65 @@
     <string name="task_open">标为待办</string>
     <string name="history_title">记录</string>
     <string name="week">近七天</string>
-    <string name="focus_minutes">专注分钟</string>
+    <string name="focus_minutes">专注时长（分钟）</string>
     <string name="rounds">完成轮数</string>
     <string name="task_breakdown">任务用时</string>
     <string name="alarm_history">起床记录</string>
     <string name="no_focus_history">专注记录会显示在这里。</string>
-    <string name="no_wake_history">起床记录会显示在这里。</string>
+    <string name="no_wake_history">完成起床挑战后，在这里重温你的日出。</string>
     <string name="challenge_time">挑战用时</string>
     <string name="snoozes">贪睡次数</string>
-    <string name="alarm_idle">没有正在响铃的闹钟。</string>
+    <string name="alarm_idle">现在没有闹钟在响。</string>
     <string name="duration_decimal_min">%1$s 分钟</string>
     <string name="intro_time">想几点起床？</string>
     <string name="intro_change_time">更改时间</string>
-    <string name="alarm_enable_hint">开启一项闹钟，安排下次起床。</string>
+    <string name="alarm_enable_hint">打开一个闹钟，安排下次起床。</string>
     <string name="rest_paused">休息已暂停</string>
-    <string name="task_link_hint">轻点任务名关联专注，再点一次取消关联。</string>
+    <string name="task_link_hint">轻点任务名来选择，再点一次取消。</string>
     <string name="delete_task">删除这项待办？</string>
-    <string name="intro_welcome_hint">答对三道题或完成小游戏，才能关闭闹钟。</string>
+    <string name="intro_welcome_hint">答对三道题，或完成一个小游戏后停铃。</string>
     <string name="more_options">更多设置</string>
     <string name="disabled_note">这个闹钟已关闭。保存后可在闹钟页开启。</string>
     <string name="exact_required">需要此权限才能按时响铃。</string>
     <string name="notification_reason">响铃时，可从通知进入挑战。</string>
-    <string name="recheck_hint">3 分钟后提醒确认。1 分钟内未确认会再次响铃。</string>
+    <string name="recheck_hint">挑战成功 3 分钟后提醒你确认起床。若 1 分钟内没有确认，闹钟会再次响起。</string>
     <string name="sky_scrub">左右滑动调时间</string>
     <string name="time_earlier">提前 5 分钟</string>
     <string name="time_later">推迟 5 分钟</string>
     <string name="replay_dawn">再看一次日出</string>
-    <string name="wind_hint">顺时针转一圈</string>
+    <string name="wind_hint">沿表盘顺时针转一圈</string>
     <string name="wind_release">松手开始</string>
+    <string name="hello_morning">早安，%1$s</string>
+    <string name="postmark">盖邮戳</string>
+    <string name="postmark_again">再飞一次</string>
+    <string name="postmark_done">已盖章</string>
+    <string name="morning_prints">日出明信片</string>
+    <string name="send_plane">放飞纸飞机</string>
+    <string name="sky_secret">唤醒湖面</string>
+    <string-array name="morning_messages">
+        <item>今天，先做一件喜欢的事。</item>
+        <item>伸个懒腰，给自己一点时间。</item>
+        <item>今天也给好奇心留个座位。</item>
+        <item>拉开窗帘，让房间也醒一醒。</item>
+        <item>愿你今天有一段不赶时间的路。</item>
+        <item>第一步已经迈出去了。</item>
+        <item>试着走一条没走过的路。</item>
+        <item>给想念的人发一句早安。</item>
+        <item>慢一点，也在往前走。</item>
+        <item>把最清醒的十分钟留给自己。</item>
+        <item>今天的第一件事，你做到了。</item>
+        <item>喝口水，再去遇见今天的好事。</item>
+        <item>愿你今天有个笑出声的瞬间。</item>
+        <item>把一件小事，做得很开心。</item>
+    </string-array>
+    <string name="dnd_blocked">勿扰模式已阻止闹钟出声</string>
+    <string name="dnd_unknown">请确认勿扰模式允许闹钟响铃</string>
+    <string name="alarm_muted">闹钟音量已静音</string>
+    <string name="alarm_quiet">闹钟音量偏低</string>
+    <string name="check_alarm_sound">轻点调整设置，再锁屏试响一次。</string>
+    <string name="time_hours">小时</string>
+    <string name="time_minutes">分钟</string>
+    <string name="time_keyboard">键盘输入</string>
+    <string name="time_wheel">滚轮选择</string>
+    <string name="invalid_time">小时 %1$s，分钟 00–59</string>
 </resources>

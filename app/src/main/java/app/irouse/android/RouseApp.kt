@@ -16,6 +16,7 @@ class RouseGraph(context: Context) {
     private val app = context.applicationContext
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     val focusShortcut = MutableStateFlow(false)
+    internal val postmarks by lazy { Postmarks(app, scope) }
     private val wakeDatabase by lazy {
         Room.databaseBuilder(app.createDeviceProtectedStorageContext(), WakeDatabase::class.java, "wake.db").build()
     }

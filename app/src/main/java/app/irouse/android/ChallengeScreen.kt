@@ -40,6 +40,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -92,7 +93,8 @@ class RingActivity : ComponentActivity() {
                     graph.wake.dao.watchRinging().map(::RingSnapshot)
                 }.collectAsStateWithLifecycle(null)
                 val scope = rememberCoroutineScope()
-                var complete by rememberSaveable { mutableStateOf(false) }
+                var finishedAt by rememberSaveable { mutableLongStateOf(0L) }
+                var elapsed by rememberSaveable { mutableLongStateOf(0L) }
                 var lastLight by rememberSaveable { mutableFloatStateOf(0f) }
                 // Keep the last question on screen until the transaction returns its outcome.
                 var pending by remember { mutableStateOf<WakeRun?>(null) }
@@ -111,7 +113,7 @@ class RingActivity : ComponentActivity() {
                                 var snoozeError by remember(run.id) { mutableStateOf(false) }
                                 var label by remember(run.id) { mutableStateOf("") }
                                 LaunchedEffect(run.id, run.seed) {
-                                    complete = false
+                                    finishedAt = 0L
                                     if (!run.verification) label = graph.wake.label(run.alarmId)
                                 }
                                 RingHeader(
@@ -126,7 +128,9 @@ class RingActivity : ComponentActivity() {
                                                 try {
                                                     if (graph.wake.answer(run.id, run.progress, answer)) {
                                                         lastLight = light
-                                                        complete = true
+                                                        val result = graph.wake.dao.run(run.id)
+                                                        elapsed = result?.challengeMillis ?: 0L
+                                                        finishedAt = result?.completedAt ?: System.currentTimeMillis()
                                                     }
                                                 } finally { pending = null }
                                             }
@@ -149,8 +153,8 @@ class RingActivity : ComponentActivity() {
                                 }
                             } else if (snapshot == null) {
                                 RingHeader(stringResource(R.string.alarm_starting))
-                            } else if (complete) {
-                                DawnFinish(stringResource(R.string.completed_challenge), lastLight)
+                            } else if (finishedAt > 0L) {
+                                DawnFinish(lastLight, finishedAt, elapsed, graph.postmarks)
                                 if (userUnlocked) {
                                     Action(stringResource(R.string.go_focus), {
                                         graph.focusShortcut.value = true
@@ -167,35 +171,6 @@ class RingActivity : ComponentActivity() {
                             }
                         }
                     }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun DawnFinish(title: String, lastLight: Float) {
-    var replay by remember { mutableIntStateOf(0) }
-    val motion = LocalMotionEnabled.current
-    val description = stringResource(R.string.replay_dawn)
-    Group {
-        Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
-            PageHeading(title)
-        }
-        val trigger = if (!motion) Modifier else Modifier.clickable(role = Role.Button) { replay++ }
-            .semantics { contentDescription = description }
-        Box(Modifier.fillMaxWidth().then(trigger)) {
-            MorningSky(Modifier.fillMaxWidth().height(245.dp), 234.dp, reveal = true, inset = true,
-                progress = lastLight, replay = replay)
-            if (motion) {
-                val ink = MaterialTheme.colorScheme.primary
-                Canvas(Modifier.align(Alignment.TopEnd).size(52.dp).padding(16.dp)) {
-                    val w = size.width
-                    drawArc(ink, -135f, 287f, false, Offset(w * .12f, w * .12f), size * .76f,
-                        style = Stroke(w * .09f, cap = StrokeCap.Round))
-                    val corner = Offset(w * .18f, w * .28f)
-                    drawLine(ink, corner, corner - Offset(0f, w * .23f), w * .09f, StrokeCap.Round)
-                    drawLine(ink, corner, corner + Offset(w * .23f, 0f), w * .09f, StrokeCap.Round)
                 }
             }
         }
@@ -231,7 +206,7 @@ fun PracticeScreen(options: AlarmOptions, seed: Long, close: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         if (step >= challenge.size) {
-            DawnFinish(stringResource(R.string.practice_done), lastLight)
+            DawnFinish(lastLight)
             Action(stringResource(R.string.finish_practice), close, Modifier.fillMaxWidth())
         } else {
             PageHeading(stringResource(R.string.practice)) {
@@ -335,7 +310,7 @@ private fun ChallengeBody(
                     Text(
                         challenge.sequence(progress.step).joinToString("  ") { String.format(Locale.getDefault(), "%d", it) },
                         style = MaterialTheme.typography.headlineMedium,
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        modifier = Modifier.entrance(progress.step).semantics { liveRegion = LiveRegionMode.Polite },
                     )
                     Action(stringResource(R.string.memory_reveal), { onInput(null) },
                         Modifier.fillMaxWidth(), enabled = !pending)
@@ -365,8 +340,8 @@ private fun NumberPad(digits: List<Int>, completed: Int = 0, press: (Int) -> Uni
         digits.chunked(3).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { number ->
-                    Action(String.format(Locale.getDefault(), "%d", number), { press(number) },
-                        Modifier.weight(1f).heightIn(min = 64.dp), primary = false, enabled = number > completed)
+                    ChallengeKey(String.format(Locale.getDefault(), "%d", number), number <= completed,
+                        Modifier.weight(1f)) { press(number) }
                 }
             }
         }

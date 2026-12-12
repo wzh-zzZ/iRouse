@@ -50,6 +50,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalDensity
@@ -369,7 +370,15 @@ private fun TabDock(tab: Int, select: (Int) -> Unit) {
                         verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        TabSymbol(index, ink)
+                        val weight = selection.animateFloat({ if (motion) tween(295) else snap() },
+                            label = "Tab symbol") { if (it == index) 1f else 0f }
+                        Box(Modifier.graphicsLayer {
+                            val lift = if (picked) kotlin.math.sin(weight.value * kotlin.math.PI).toFloat() else 0f
+                            translationY = -2.dp.toPx() * lift
+                            scaleX = 1f + .115f * lift
+                            scaleY = scaleX
+                            rotationZ = if (index == 1) lift * 18f else 0f
+                        }) { TabSymbol(index, ink) }
                         Text(label, style = labelStyle, color = ink, textAlign = TextAlign.Center)
                     }
                 }

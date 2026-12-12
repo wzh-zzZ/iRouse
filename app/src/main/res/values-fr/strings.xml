@@ -155,4 +155,37 @@
     <string name="replay_dawn">Revoir le lever du soleil</string>
     <string name="wind_hint">Faire un tour</string>
     <string name="wind_release">Relâcher</string>
+    <string name="hello_morning">Bonjour · %1$s</string>
+    <string name="postmark">Oblitérer</string>
+    <string name="postmark_again">Un autre vol</string>
+    <string name="postmark_done">Oblitérée</string>
+    <string name="morning_prints">Cartes du matin</string>
+    <string name="send_plane">Faire voler un avion en papier</string>
+    <string name="sky_secret">Réveiller le lac</string>
+    <string-array name="morning_messages">
+        <item>Commencez par ce qui vous plaît.</item>
+        <item>Étirez-vous. Prenez un instant.</item>
+        <item>Gardez un peu de place pour la curiosité.</item>
+        <item>Ouvrez les rideaux pour réveiller la pièce.</item>
+        <item>Prenez le chemin des écoliers.</item>
+        <item>Le premier pas est fait.</item>
+        <item>Empruntez une rue inconnue.</item>
+        <item>Dites bonjour à quelqu’un qui vous manque.</item>
+        <item>Même à petits pas, on avance.</item>
+        <item>Gardez dix minutes au calme pour vous.</item>
+        <item>Première chose de la journée accomplie.</item>
+        <item>Une gorgée d’eau et c’est parti.</item>
+        <item>Que cette journée vous offre un fou rire.</item>
+        <item>Savourez un petit plaisir.</item>
+    </string-array>
+    <string name="dnd_blocked">Ne pas déranger bloque les alarmes</string>
+    <string name="dnd_unknown">Vérifiez les alarmes dans Ne pas déranger</string>
+    <string name="alarm_muted">Son des alarmes coupé</string>
+    <string name="alarm_quiet">Volume des alarmes faible</string>
+    <string name="check_alarm_sound">Ouvrez les réglages du système, puis testez une alarme avec l’écran verrouillé.</string>
+    <string name="time_hours">Heure</string>
+    <string name="time_minutes">Minute</string>
+    <string name="time_keyboard">Utiliser le clavier</string>
+    <string name="time_wheel">Utiliser les rouleaux</string>
+    <string name="invalid_time">Heures %1$s · Minutes 00–59</string>
 </resources>

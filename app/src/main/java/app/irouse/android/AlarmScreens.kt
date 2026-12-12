@@ -17,7 +17,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
@@ -31,7 +32,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -123,6 +123,7 @@ fun AlarmsHome(
     val featured = next.takeUnless { snoozeFirst }
     val sorted = if (featured == null) alarms else listOf(featured) + alarms.filterNot { it.id == featured.id }
     val mayRing = Access.EXACT !in missing
+    val soundRisk = alarmSoundRisk()
     val zone = ZoneId.systemDefault()
     val defaultLabel = stringResource(R.string.alarm_default)
     LazyColumn(
@@ -145,6 +146,9 @@ fun AlarmsHome(
                     }
                 }
             }
+        }
+        if (soundRisk != null && (alarms.any { it.enabled } || snooze != null)) {
+            item("sound") { SoundNotice(soundRisk) }
         }
         if (missing.isNotEmpty() && (alarms.any { it.enabled } || snooze != null)) item("access") {
             Group {
@@ -182,7 +186,7 @@ fun AlarmsHome(
             ) { edit(alarm) }
             val hero = isNext && mayRing
             val landscape = if (alarms.size == 1) 158.dp else 114.dp
-            Group {
+            Group(if (LocalMotionEnabled.current) Modifier.animateItem() else Modifier) {
                 Box(editable) {
                     if (hero) MorningSky(Modifier.matchParentSize(), landscape, reveal = true, inset = true,
                         minutes = alarm.hour * 60 + alarm.minute)
@@ -286,20 +290,13 @@ fun AlarmEditor(
         hour = h
         minute = m
     }
-    if (removing && alarm != null && active) AlertDialog(
-        onDismissRequest = { removing = false },
-        title = { Text(stringResource(R.string.delete_alarm)) },
-        text = { Text(listOf(name.ifBlank { stringResource(R.string.alarm_default) },
-            wallTime(alarm.hour, alarm.minute)).joinToString(" · ")) },
-        confirmButton = {
-            TextButton(onClick = { removing = false; delete(alarm) }) {
-                Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = { removing = false }) { Text(stringResource(R.string.cancel)) }
-        },
-    )
+    if (removing && alarm != null && active) {
+        RousePanel(stringResource(R.string.delete_alarm), { removing = false }, stringResource(R.string.delete),
+            destructive = true, submit = { removing = false; delete(alarm) }) {
+            Caption(listOf(name.ifBlank { stringResource(R.string.alarm_default) },
+                wallTime(alarm.hour, alarm.minute)).joinToString(" · "))
+        }
+    }
     fun open(page: Int) {
         focusManager.clearFocus()
         sheet = page
@@ -360,6 +357,7 @@ fun AlarmEditor(
                             }
                         }
                     }
+                    alarmSoundRisk()?.let { SoundNotice(it) }
                     OutlinedTextField(
                         text, { typed = true; text = it.take(100) }, Modifier.fillMaxWidth(),
                         label = { Text(stringResource(R.string.alarm_name)) }, singleLine = true,
@@ -454,24 +452,41 @@ fun AlarmEditor(
 private fun DayButtons(days: Int, toggle: (Int) -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
     val colors = MaterialTheme.colorScheme
-    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        DayOfWeek.entries.forEach { day ->
-            val bit = AlarmCalendar.mask(day)
-            val checked = days and bit != 0
-            val fill by animateColorAsState(if (checked) colors.primaryContainer else colors.surfaceVariant,
-                label = "Weekday")
-            val full = day.getDisplayName(TextStyle.FULL, locale)
-            Box(
-                Modifier.clip(RoundedCornerShape(16.dp)).background(fill)
-                    .toggleable(checked, role = Role.Checkbox) { toggle(bit) }
-                    .semantics { contentDescription = full }
-                    .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).padding(4.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(day.getDisplayName(TextStyle.SHORT, locale), Modifier.clearAndSetSemantics {},
-                    color = if (checked) colors.onPrimaryContainer else colors.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium)
+    val style = MaterialTheme.typography.bodyMedium
+    val measure = rememberTextMeasurer()
+    val labels = remember(locale) { DayOfWeek.entries.associateWith { it.getDisplayName(TextStyle.SHORT, locale) } }
+    val widest = labels.values.maxOf { measure.measure(it, style, maxLines = 1).size.width }
+    // Keep Sunday with the weekend when text scaling or a narrow window needs a second row.
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val gap = 2.dp
+        val minimum = with(LocalDensity.current) { maxOf(48.dp, widest.toDp() + 8.dp) }
+        val columns = when {
+            maxWidth >= minimum * 7 + gap * 6 -> 7
+            maxWidth >= 48.dp * 4 + gap * 3 -> 4
+            else -> 2
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            DayOfWeek.entries.chunked(columns).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                    row.forEach { day ->
+                        val bit = AlarmCalendar.mask(day)
+                        val checked = days and bit != 0
+                        val fill by animateColorAsState(if (checked) colors.primaryContainer else colors.surfaceVariant,
+                            label = "Weekday")
+                        val full = day.getDisplayName(TextStyle.FULL, locale)
+                        Box(
+                            Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(fill)
+                                .toggleable(checked, role = Role.Checkbox) { toggle(bit) }
+                                .semantics { contentDescription = full }
+                                .heightIn(min = 48.dp).padding(4.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(labels.getValue(day), Modifier.clearAndSetSemantics {},
+                                color = if (checked) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                                style = style)
+                        }
+                    }
+                }
             }
         }
     }
@@ -598,10 +613,10 @@ private fun AudioChoice(label: String, picked: Boolean, playing: Boolean, pick: 
             verticalAlignment = Alignment.CenterVertically,
         ) {
             RadioButton(selected = picked, onClick = null)
-            Text(label, Modifier.padding(end = 4.dp))
+            Text(label, Modifier.padding(end = 4.dp), style = MaterialTheme.typography.bodyLarge)
         }
         IconButton(toggle, Modifier.semantics { contentDescription = preview }) {
-            Text(if (playing) "■" else "▶", color = MaterialTheme.colorScheme.primary)
+            ListeningMark(playing)
         }
     }
 }

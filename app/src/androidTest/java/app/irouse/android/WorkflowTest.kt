@@ -7,6 +7,7 @@ import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
+import java.io.RandomAccessFile
 import java.nio.file.Files
 import java.time.ZonedDateTime
 import java.util.Locale
@@ -181,6 +182,94 @@ class WorkflowTest {
     }
 
     @Test
+    fun rejectOversizeAndUnwritableImportsWithoutOrphanFiles() = runBlocking {
+        val directory = Files.createTempDirectory(context.cacheDir.toPath(), "limit-test").toFile()
+        val isolated = object : ContextWrapper(context) {
+            override fun getFilesDir() = directory
+        }
+        val database = Room.inMemoryDatabaseBuilder(context, PersonalDatabase::class.java).build()
+        try {
+            val importer = ToneImporter(isolated, database.dao())
+            val sample = File(directory, "too-big.wav")
+            RandomAccessFile(sample, "rw").use { it.setLength(MAX_TONE_BYTES + 1L) }
+            val uri = Uri.fromFile(sample)
+            assertEquals(ToneResult.Failed(ImportFailure.TOO_LARGE), importer.import(uri))
+            val tones = File(directory, "tones")
+            assertTrue(tones.listFiles()!!.isEmpty())
+            assertTrue(tones.delete())
+            tones.writeText("not a directory")
+            assertEquals(ToneResult.Failed(ImportFailure.UNREADABLE), importer.import(uri))
+            assertTrue(database.dao().tones().first().isEmpty())
+        } finally {
+            database.close()
+            directory.deleteRecursively()
+        }
+        Unit
+    }
+
+    @Test
+    fun taskListMutationsPreserveOrderAndRejectStaleEdits() = runBlocking {
+        val database = Room.inMemoryDatabaseBuilder(context, PersonalDatabase::class.java).build()
+        val clock = DeviceAlarm(context)
+        val focus = FocusEngine(context, database, clock, Alerts(context, clock))
+        try {
+            focus.putTask(null, " ")
+            focus.putTask(null, "  早餐 ")
+            focus.putTask(null, "Read")
+            val (first, second) = focus.dao.openTasks()
+            assertEquals("早餐", first.title)
+            focus.moveTask(second, -1)
+            focus.putTask(second, "书单")
+            assertEquals(listOf("书单", "早餐"), focus.dao.openTasks().map { it.title })
+            focus.checkTask(second)
+            assertEquals(listOf(first.id), focus.dao.openTasks().map { it.id })
+            focus.checkTask(focus.dao.task(second.id)!!)
+            assertEquals(second.id, focus.dao.openTasks().first().id)
+            focus.deleteTask(first)
+            focus.putTask(first, "Revived")
+            assertNull(focus.dao.task(first.id))
+        } finally {
+            database.close()
+        }
+    }
+
+    @Test
+    fun confirmingOnceRejectsStaleTimeoutAndKeepsOnePrint() = runBlocking {
+        val clock = DeviceAlarm(context)
+        val alerts = Alerts(context, clock)
+        val wake = Room.inMemoryDatabaseBuilder(context, WakeDatabase::class.java).build()
+        val personal = Room.inMemoryDatabaseBuilder(context, PersonalDatabase::class.java).build()
+        val engine = WakeEngine(context, wake, personal::dao, clock, alerts)
+        val due = System.currentTimeMillis() - 1_000L
+        val alarmId = 100_000_003L
+        val id = "$alarmId:$due"
+        try {
+            engine.dao.insert(WakeAlarm(id = alarmId, hour = 7, minute = 0, nextAt = due,
+                options = AlarmOptions(challenge = ChallengeKind.ORDER, recheck = true)))
+            engine.fire(AlarmEvent(Event.ALARM, alarmId.toString(), due))
+            completeNumbers(engine, id)
+            val waiting = engine.dao.run(id)!!
+            engine.openCheck(id, waiting.actionAt)
+            val deadline = engine.dao.run(id)!!.actionAt
+            assertFalse(engine.confirm(id, deadline - 1))
+            assertTrue(engine.confirm(id, deadline))
+            assertFalse(engine.confirm(id, deadline))
+            engine.fire(AlarmEvent(Event.CHECK_END, id, deadline))
+            assertNull(engine.dao.ringing())
+            val done = engine.dao.run(id)!!
+            assertEquals(RingPhase.DONE, done.phase)
+            assertEquals(waiting.completedAt, done.completedAt)
+            assertEquals(1, morningArchive(listOf(waiting, done), ZonedDateTime.now().zone).size)
+        } finally {
+            clock.cancel(Event.ALARM, alarmId.toString())
+            listOf(Event.CHECK, Event.CHECK_END).forEach { clock.cancel(it, id) }
+            engine.dao.run(id)?.let(alerts::clearCheck)
+            wake.close()
+            personal.close()
+        }
+    }
+
+    @Test
     fun allLocalesContainFormattedStrings() {
         val cases = mapOf(
             "en" to "Alarms", "zh-CN" to "闹钟", "zh-TW" to "鬧鐘", "ja" to "アラーム",
@@ -190,6 +279,11 @@ class WorkflowTest {
             val config = Configuration(context.resources.configuration).apply { setLocale(Locale.forLanguageTag(tag)) }
             val localized = context.createConfigurationContext(config)
             assertEquals("iRouse", localized.getString(R.string.app_name))
+            val notes = localized.resources.getStringArray(R.array.morning_messages)
+            assertEquals(14, notes.toSet().size)
+            assertTrue(notes.all { it.isNotBlank() })
+            assertTrue(localized.getString(R.string.hello_morning, "weekday").contains("weekday"))
+            assertTrue(localized.getString(R.string.send_plane).isNotBlank())
             assertEquals(title, localized.getString(R.string.nav_alarms))
             assertTrue(localized.getString(R.string.progress, 2, 3).contains("2"))
             assertTrue(localized.getString(R.string.duration_decimal_min, "1.5").contains("1.5"))

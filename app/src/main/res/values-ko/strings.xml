@@ -155,4 +155,37 @@
     <string name="replay_dawn">일출 다시 보기</string>
     <string name="wind_hint">시계 방향으로 한 바퀴</string>
     <string name="wind_release">놓아서 시작</string>
+    <string name="hello_morning">좋은 아침이에요 · %1$s</string>
+    <string name="postmark">소인 찍기</string>
+    <string name="postmark_again">다시 날리기</string>
+    <string name="postmark_done">소인 완료</string>
+    <string name="morning_prints">해돋이 엽서</string>
+    <string name="send_plane">종이비행기 날리기</string>
+    <string name="sky_secret">호수 깨우기</string>
+    <string-array name="morning_messages">
+        <item>좋아하는 일로 시작해 보세요.</item>
+        <item>기지개를 켜고 잠시 쉬어 가요.</item>
+        <item>호기심을 위한 여유를 남겨 둬요.</item>
+        <item>커튼을 열고 방도 깨워 주세요.</item>
+        <item>오늘은 조금 돌아가도 좋아요.</item>
+        <item>첫걸음을 내디뎠어요.</item>
+        <item>낯선 길을 걸어 보세요.</item>
+        <item>보고 싶은 사람에게 아침 인사를 건네 보세요.</item>
+        <item>천천히 가도 앞으로 가는 거예요.</item>
+        <item>나만의 조용한 10분을 가져 보세요.</item>
+        <item>오늘의 첫 번째 일을 해냈어요.</item>
+        <item>물 한 모금 마시고 오늘을 만나 봐요.</item>
+        <item>오늘은 소리 내어 웃는 순간이 있기를.</item>
+        <item>작은 일에서 즐거움을 찾아보세요.</item>
+    </string-array>
+    <string name="dnd_blocked">방해 금지 모드로 알람 소리가 차단됨</string>
+    <string name="dnd_unknown">방해 금지 모드에서 알람 허용 확인</string>
+    <string name="alarm_muted">알람이 음소거됨</string>
+    <string name="alarm_quiet">알람 음량이 낮음</string>
+    <string name="check_alarm_sound">눌러서 시스템 설정을 열고 조정한 후 화면을 잠그고 테스트하세요.</string>
+    <string name="time_hours">시</string>
+    <string name="time_minutes">분</string>
+    <string name="time_keyboard">키보드 입력</string>
+    <string name="time_wheel">휠로 선택</string>
+    <string name="invalid_time">시 %1$s · 분 00–59</string>
 </resources>

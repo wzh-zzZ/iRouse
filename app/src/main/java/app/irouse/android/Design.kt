@@ -46,7 +46,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -142,22 +141,14 @@ internal val ContentWidth = 600.dp
 @Composable
 fun RouseTheme(content: @Composable () -> Unit) {
     val dark = isSystemInDarkTheme()
-    val motion = (rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f) > 0f
+    val motion = animationsAllowed() && (rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f) > 0f
     CompositionLocalProvider(
         LocalDawn provides if (dark) NightDawn else DayDawn,
         LocalMotionEnabled provides motion,
     ) {
         MaterialTheme(
             colorScheme = if (dark) Night else Day,
-            typography = Typography(
-                headlineLarge = TextStyle(fontSize = 36.sp, lineHeight = 41.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.8).sp),
-                headlineMedium = TextStyle(fontSize = 27.sp, lineHeight = 32.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp),
-                titleLarge = TextStyle(fontSize = 21.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold),
-                titleMedium = TextStyle(fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold),
-                bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 24.sp),
-                bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 21.sp),
-                labelMedium = TextStyle(fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.Medium),
-            ),
+            typography = rouseTypography(),
             content = content,
         )
     }
@@ -175,23 +166,23 @@ fun TimeText(
     val density = LocalDensity.current
     val windowWidth = with(density) { LocalWindowInfo.current.containerSize.width.toDp() }
     val size = when {
-        prominent && text.length <= 6 -> 88
-        prominent -> 69
-        compact && text.length > 6 -> 36
-        compact -> 44
+        prominent && text.length <= 6 -> 68
+        prominent -> 54
+        compact && text.length > 6 -> 32
+        compact -> 38
         density.fontScale > 1.5f || windowWidth < 355.dp -> 46
-        text.length > 6 -> 58
-        else -> 72
+        text.length > 6 -> 48
+        else -> 56
     }
     BasicText(
         text, modifier,
         maxLines = 1,
         autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = size.sp, stepSize = 1.sp),
         style = TextStyle(
-            fontSize = size.sp, fontWeight = if (prominent) FontWeight.SemiBold else FontWeight.Medium,
+            fontSize = size.sp, fontWeight = FontWeight.Medium,
             color = with(MaterialTheme.colorScheme) { if (muted) onSurfaceVariant else onSurface },
             textAlign = align ?: TextAlign.Start,
-            letterSpacing = (-size / 26f).sp, fontFeatureSettings = "tnum",
+            letterSpacing = (-size / 31f).sp, fontFeatureSettings = "tnum",
         ),
     )
 }
@@ -278,7 +269,7 @@ fun Action(
             contentColor = if (primary) colors.ink else scheme.onSecondaryContainer),
         interactionSource = interactions,
     ) {
-        Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+        Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold), textAlign = TextAlign.Center)
     }
 }
 
@@ -301,7 +292,9 @@ fun SettingRow(
     title: String, detail: String? = null, onClick: (() -> Unit)? = null, symbol: Int? = null,
     end: @Composable () -> Unit = {},
 ) {
-    val click = if (onClick == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onClick)
+    val interaction = remember { MutableInteractionSource() }
+    val click = if (onClick == null) Modifier else Modifier.pressFeedback(interaction)
+        .clickable(interaction, null, role = Role.Button, onClick = onClick)
     Row(
         Modifier.fillMaxWidth().then(click).defaultMinSize(minHeight = 54.dp)
             .padding(horizontal = 18.dp, vertical = 11.dp),
@@ -311,7 +304,7 @@ fun SettingRow(
             RowSymbol(symbol)
             Spacer(Modifier.width(9.dp))
         }
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Label(title)
             if (detail != null) Caption(detail)
         }
@@ -425,7 +418,7 @@ fun TabSymbol(index: Int, color: Color) {
 @Composable
 internal fun Segments(labels: List<String>, selected: Int, select: (Int) -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold)
+    val style = MaterialTheme.typography.titleSmall
     val dark = LocalDawn.current.dark
     val measure = rememberTextMeasurer()
     val density = LocalDensity.current
@@ -462,8 +455,10 @@ internal fun Segments(labels: List<String>, selected: Int, select: (Int) -> Unit
                                 .defaultMinSize(minHeight = 48.dp).padding(4.dp),
                             contentAlignment = Alignment.Center,
                         ) {
+                            val ink by animateColorAsState(if (chosen) colors.primary else colors.onSurfaceVariant,
+                                if (motion) tween(155) else snap(), label = "Segment ink")
                             Text(labels[index], Modifier.pressFeedback(interactions),
-                                color = if (chosen) colors.primary else colors.onSurfaceVariant,
+                                color = ink,
                                 style = style, textAlign = TextAlign.Center)
                         }
                     }

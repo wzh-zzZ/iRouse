@@ -268,6 +268,9 @@ class Alerts(private val context: Context, private val scheduler: DeviceAlarm) {
     fun clearFocusNotice() = manager.cancel(TIMER_END_NOTIFICATION)
 
     companion object {
+        // Keep the validated notification a new post. Android 11 can ignore
+        // a full-screen intent added by updating a notification already on screen.
+        const val PREPARING_NOTIFICATION = 1005
         const val RING_NOTIFICATION = 1001
         const val CHECK_NOTIFICATION = 1002
         const val TIMER_NOTIFICATION = 1003

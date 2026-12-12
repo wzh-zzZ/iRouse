@@ -29,16 +29,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -66,7 +60,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -231,31 +224,18 @@ fun FocusHome(focus: FocusEngine, requestNotifications: () -> Unit) {
         }
     }
     tasks.find { it.id == deletingId }?.let { task ->
-        AlertDialog(
-            onDismissRequest = { deletingId = null },
-            title = { Text(stringResource(R.string.delete_task)) },
-            text = { Text(task.title) },
-            confirmButton = {
-                TextButton(onClick = {
-                    deletingId = null
-                    scope.launch { focus.deleteTask(task) }
-                }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
-            },
-            dismissButton = { TextButton(onClick = { deletingId = null }) { Text(stringResource(R.string.cancel)) } },
-        )
+        RousePanel(stringResource(R.string.delete_task), { deletingId = null }, stringResource(R.string.delete),
+            destructive = true, submit = {
+                deletingId = null
+                scope.launch { focus.deleteTask(task) }
+            }) { Caption(task.title) }
     }
     if (active != null && endToken == active.token) {
-        AlertDialog(
-            onDismissRequest = { endToken = null },
-            title = { Text(stringResource(R.string.end_confirm)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    scope.launch { focus.endEarly(active.token) }
-                    endToken = null
-                }) { Text(stringResource(R.string.end_session)) }
-            },
-            dismissButton = { TextButton(onClick = { endToken = null }) { Text(stringResource(R.string.cancel)) } },
-        )
+        RousePanel(stringResource(R.string.end_confirm), { endToken = null }, stringResource(R.string.end_session),
+            destructive = true, submit = {
+                scope.launch { focus.endEarly(active.token) }
+                endToken = null
+            }) { active.taskTitle.takeIf { it.isNotBlank() }?.let { Caption(it) } }
     }
 }
 
@@ -392,8 +372,7 @@ private fun TaskRow(
         Modifier.fillMaxWidth().background(background).padding(horizontal = 5.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Checkbox(task.done, { scope.launch { focus.checkTask(task) } },
-            Modifier.semantics { contentDescription = "$toggle, ${task.title}" })
+        TaskSun(task.done, "$toggle, ${task.title}") { scope.launch { focus.checkTask(task) } }
         val click = if (select == null) Modifier else Modifier
             .clickable(role = Role.Button, onClickLabel = stringResource(if (picked) R.string.no_task else R.string.choose_task),
                 onClick = select)
@@ -412,21 +391,29 @@ private fun TaskRow(
             IconButton({ actions = true }, Modifier.semantics { contentDescription = "$options, ${task.title}" }) {
                 Text("⋯", style = MaterialTheme.typography.titleLarge)
             }
-            DropdownMenu(actions, { actions = false }) {
-                DropdownMenuItem(text = { Text(stringResource(R.string.edit_task)) }, onClick = {
-                    actions = false
-                    editing()
-                })
-                if (enableUp) DropdownMenuItem(text = { Text(stringResource(R.string.move_up)) }, onClick = {
-                    actions = false
-                    scope.launch { focus.moveTask(task, -1) }
-                })
-                if (enableDown) DropdownMenuItem(text = { Text(stringResource(R.string.move_down)) }, onClick = {
-                    actions = false
-                    scope.launch { focus.moveTask(task, 1) }
-                })
-                DropdownMenuItem(text = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
-                    onClick = { actions = false; deleting() })
+            if (actions) RousePanel(task.title, { actions = false }) { exit ->
+                Group {
+                    SettingRow(stringResource(R.string.edit_task), onClick = { exit { actions = false; editing() } })
+                    if (enableUp) {
+                        GroupLine()
+                        SettingRow(stringResource(R.string.move_up), onClick = { exit {
+                            actions = false
+                            scope.launch { focus.moveTask(task, -1) }
+                        } })
+                    }
+                    if (enableDown) {
+                        GroupLine()
+                        SettingRow(stringResource(R.string.move_down), onClick = { exit {
+                            actions = false
+                            scope.launch { focus.moveTask(task, 1) }
+                        } })
+                    }
+                    GroupLine()
+                    TextButton({ exit { actions = false; deleting() } }, Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.titleMedium)
+                    }
+                }
             }
         }
     }
@@ -439,41 +426,23 @@ private fun PresetDialog(preset: FocusPreset, close: () -> Unit, save: (Int, Int
     val workNumber = work.toIntOrNull()
     val restNumber = rest.toIntOrNull()
     val valid = workNumber != null && workNumber in 1..240 && restNumber != null && restNumber in 1..120
-    AlertDialog(
-        onDismissRequest = close,
-        title = { Text(stringResource(R.string.focus_custom)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(work, { work = it.filter(Char::isDigit).take(3) },
-                    label = { Text(stringResource(R.string.focus_work)) },
-                    suffix = { Text(stringResource(R.string.minutes_input)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true)
-                OutlinedTextField(rest, { rest = it.filter(Char::isDigit).take(3) },
-                    label = { Text(stringResource(R.string.focus_rest)) },
-                    suffix = { Text(stringResource(R.string.minutes_input)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true)
-                if (!valid) Caption(stringResource(R.string.duration_invalid))
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { if (valid) save(workNumber!!, restNumber!!) }, enabled = valid) {
-                Text(stringResource(R.string.save))
-            }
-        },
-        dismissButton = { TextButton(onClick = close) { Text(stringResource(R.string.cancel)) } },
-    )
+    RousePanel(stringResource(R.string.focus_custom), close, stringResource(R.string.save), valid,
+        submit = { if (valid) save(workNumber!!, restNumber!!) }) {
+        PanelField(work, { work = it.filter(Char::isDigit).take(3) }, stringResource(R.string.focus_work),
+            Modifier.fillMaxWidth(), numeric = true, suffix = stringResource(R.string.minutes_input))
+        PanelField(rest, { rest = it.filter(Char::isDigit).take(3) }, stringResource(R.string.focus_rest),
+            Modifier.fillMaxWidth(), numeric = true, suffix = stringResource(R.string.minutes_input))
+        if (!valid) Caption(stringResource(R.string.duration_invalid))
+    }
 }
 
 @Composable
 private fun NameDialog(task: FocusTask?, close: () -> Unit, save: (String) -> Unit) {
     var title by rememberSaveable { mutableStateOf(task?.title.orEmpty()) }
-    AlertDialog(
-        onDismissRequest = close,
-        title = { Text(stringResource(if (task == null) R.string.new_task else R.string.edit_task)) },
-        text = { OutlinedTextField(title, { title = it.take(100) }, label = { Text(stringResource(R.string.task_name)) }, singleLine = true) },
-        confirmButton = { TextButton({ save(title) }, enabled = title.isNotBlank()) { Text(stringResource(R.string.save)) } },
-        dismissButton = { TextButton(onClick = close) { Text(stringResource(R.string.cancel)) } },
-    )
+    RousePanel(stringResource(if (task == null) R.string.new_task else R.string.edit_task),
+        close, stringResource(R.string.save), title.isNotBlank(), submit = { save(title) }) {
+        PanelField(title, { title = it.take(100) }, stringResource(R.string.task_name), Modifier.fillMaxWidth())
+    }
 }
 
 @Composable
@@ -493,6 +462,7 @@ fun HistoryHome(graph: RouseGraph) {
     val names = remember(labels) { labels.associate { it.id to it.text } }
     val summary = remember(period, focus) { period.summarize(focus) }
     val wakeUps = remember(period, alarms) { alarms.filter { it.completedAt in period.start until period.end } }
+    val prints = remember(wakeUps, zone) { morningArchive(wakeUps, zone) }
     val motion = LocalMotionEnabled.current
     val dateFormat = android.text.format.DateFormat.getMediumDateFormat(LocalContext.current)
     LazyColumn(
@@ -519,6 +489,7 @@ fun HistoryHome(graph: RouseGraph) {
                 }
             }
         }
+        if (prints.isNotEmpty()) item("postcards") { MorningGallery(prints, graph.postmarks) }
         item { SectionTitle(stringResource(R.string.alarm_history), Modifier.padding(top = 8.dp)) }
         if (wakeUps.isEmpty()) {
             item {
@@ -557,6 +528,11 @@ fun HistoryHome(graph: RouseGraph) {
 @Composable
 private fun DailyChart(days: List<LocalDate>, amounts: List<Long>) {
     val max = amounts.max().coerceAtLeast(1L)
+    val motion = LocalMotionEnabled.current
+    val show = remember { androidx.compose.animation.core.Animatable(if (motion) 0f else 1f) }
+    LaunchedEffect(motion) {
+        if (motion) show.animateTo(1f, tween(450, easing = EaseIntoPlace)) else show.snapTo(1f)
+    }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         days.forEachIndexed { index, day ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -564,9 +540,12 @@ private fun DailyChart(days: List<LocalDate>, amounts: List<Long>) {
                 Caption(day.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()), Modifier.widthIn(min = 40.dp))
                 Box(Modifier.weight(1f).height(8.dp).clip(RoundedCornerShape(12.dp))
                     .background(MaterialTheme.colorScheme.outlineVariant)) {
-                    Box(Modifier.fillMaxWidth(amounts[index].toFloat() / max)
-                        .height(8.dp).clip(RoundedCornerShape(12.dp))
-                        .background(Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.primary, LocalDawn.current.aqua))))
+                    val gradient = Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.primary, LocalDawn.current.aqua))
+                    Canvas(Modifier.fillMaxSize()) {
+                        val width = size.width * amounts[index].toFloat() / max * show.value
+                        drawRoundRect(gradient, size = Size(width, size.height),
+                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height * .5f))
+                    }
                 }
                 Caption(stringResource(R.string.duration_decimal_min, formatMinutes(amounts[index])))
             }
@@ -612,4 +591,4 @@ private fun formatMinutes(ms: Long): String {
     else String.format(locale, "%.1f", ms / 60_000.0)
 }
 
-private fun formatPrecision(ms: Long): String = String.format(Locale.getDefault(), "%d:%02d", ms / 60_000, ms / 1_000 % 60)
+internal fun formatPrecision(ms: Long): String = String.format(Locale.getDefault(), "%d:%02d", ms / 60_000, ms / 1_000 % 60)

@@ -155,4 +155,37 @@
     <string name="replay_dawn">Replay sunrise</string>
     <string name="wind_hint">Trace clockwise</string>
     <string name="wind_release">Lift to start</string>
+    <string name="hello_morning">Good morning · %1$s</string>
+    <string name="postmark">Stamp</string>
+    <string name="postmark_again">Fly again</string>
+    <string name="postmark_done">Stamped</string>
+    <string name="morning_prints">Sunrise postcards</string>
+    <string name="send_plane">Launch a paper plane</string>
+    <string name="sky_secret">Wake the lake</string>
+    <string-array name="morning_messages">
+        <item>Start with something you love.</item>
+        <item>Stretch. Give yourself a moment.</item>
+        <item>Leave a little room for curiosity.</item>
+        <item>Open the curtains. Let the room wake up too.</item>
+        <item>Take the scenic route today.</item>
+        <item>You took the first step.</item>
+        <item>Try a street you’ve never walked down.</item>
+        <item>Say good morning to someone you miss.</item>
+        <item>Slow steps still take you forward.</item>
+        <item>Keep ten quiet minutes for yourself.</item>
+        <item>First thing on your list, done.</item>
+        <item>Have a sip of water. See what comes next.</item>
+        <item>May something make you laugh out loud today.</item>
+        <item>Find the fun in one small thing.</item>
+    </string-array>
+    <string name="dnd_blocked">Do Not Disturb blocks alarm sound</string>
+    <string name="dnd_unknown">Check alarms in Do Not Disturb</string>
+    <string name="alarm_muted">Alarm volume is muted</string>
+    <string name="alarm_quiet">Alarm volume is low</string>
+    <string name="check_alarm_sound">Open system settings and check the sound before relying on this alarm.</string>
+    <string name="time_hours">Hour</string>
+    <string name="time_minutes">Minute</string>
+    <string name="time_keyboard">Enter time</string>
+    <string name="time_wheel">Use wheels</string>
+    <string name="invalid_time">Hours %1$s · Minutes 00–59</string>
 </resources>

@@ -37,7 +37,7 @@ class RingService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (!started) {
-            startForeground(Alerts.RING_NOTIFICATION, graph.notifications.preparing(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+            startForeground(Alerts.PREPARING_NOTIFICATION, graph.notifications.preparing(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
             started = true
         }
         observer?.cancel()

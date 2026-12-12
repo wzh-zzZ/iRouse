@@ -155,4 +155,37 @@
     <string name="replay_dawn">Sonnenaufgang wiederholen</string>
     <string name="wind_hint">Im Uhrzeigersinn</string>
     <string name="wind_release">Loslassen</string>
+    <string name="hello_morning">Guten Morgen · %1$s</string>
+    <string name="postmark">Stempeln</string>
+    <string name="postmark_again">Nochmal fliegen</string>
+    <string name="postmark_done">Gestempelt</string>
+    <string name="morning_prints">Morgenpost</string>
+    <string name="send_plane">Papierflieger starten</string>
+    <string name="sky_secret">See wecken</string>
+    <string-array name="morning_messages">
+        <item>Starte mit etwas, das du liebst.</item>
+        <item>Streck dich. Nimm dir einen Moment.</item>
+        <item>Lass etwas Platz für Neugier.</item>
+        <item>Vorhang auf. Weck auch dein Zimmer.</item>
+        <item>Nimm heute den schöneren Weg.</item>
+        <item>Der erste Schritt ist geschafft.</item>
+        <item>Geh heute mal einen neuen Weg.</item>
+        <item>Sag jemandem guten Morgen, den du vermisst.</item>
+        <item>Auch kleine Schritte bringen dich voran.</item>
+        <item>Gönn dir zehn ruhige Minuten.</item>
+        <item>Die erste Aufgabe ist geschafft.</item>
+        <item>Ein Schluck Wasser und los geht’s.</item>
+        <item>Heute gibt es hoffentlich was zu lachen.</item>
+        <item>Freu dich über eine Kleinigkeit.</item>
+    </string-array>
+    <string name="dnd_blocked">„Bitte nicht stören“ blockiert den Weckton</string>
+    <string name="dnd_unknown">Wecker unter „Bitte nicht stören“ prüfen</string>
+    <string name="alarm_muted">Weckton stummgeschaltet</string>
+    <string name="alarm_quiet">Weckton sehr leise</string>
+    <string name="check_alarm_sound">Systemeinstellungen öffnen und den Wecker danach bei gesperrtem Bildschirm testen.</string>
+    <string name="time_hours">Stunde</string>
+    <string name="time_minutes">Minute</string>
+    <string name="time_keyboard">Zeit eingeben</string>
+    <string name="time_wheel">Drehräder</string>
+    <string name="invalid_time">Stunden %1$s · Minuten 00–59</string>
 </resources>
