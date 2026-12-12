@@ -13,6 +13,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -52,6 +53,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -110,36 +116,34 @@ fun FocusHome(focus: FocusEngine, requestNotifications: () -> Unit) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 PageHeading(stringResource(R.string.focus_title))
-                DawnCard {
-                    Column(
-                        Modifier.fillMaxWidth().animateContentSize(if (motion) spring(stiffness = 640f) else snap())
-                            .padding(horizontal = 18.dp, vertical = 18.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        val status = when {
-                            ready -> null
-                            breakOffer != null -> R.string.focus_rest
-                            active?.phase == FocusPhase.PAUSED ->
-                                if (active.kind == FocusKind.REST) R.string.rest_paused else R.string.focus_paused
-                            active?.kind == FocusKind.REST -> R.string.rest_running
-                            else -> R.string.focus_running
+                Column(
+                    Modifier.fillMaxWidth().animateContentSize(if (motion) spring(stiffness = 640f) else snap())
+                        .padding(horizontal = 4.dp, vertical = 2.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    val status = when {
+                        ready -> null
+                        breakOffer != null -> R.string.focus_rest
+                        active?.phase == FocusPhase.PAUSED ->
+                            if (active.kind == FocusKind.REST) R.string.rest_paused else R.string.focus_paused
+                        active?.kind == FocusKind.REST -> R.string.rest_running
+                        else -> R.string.focus_running
+                    }
+                    if (status != null) {
+                        AnimatedContent(status, transitionSpec = { fadeTransition(motion) }, label = "Focus status") {
+                            Text(stringResource(it), Modifier.visiblePage(it == status), style = MaterialTheme.typography.titleMedium)
                         }
-                        if (status != null) {
-                            AnimatedContent(status, transitionSpec = { fadeTransition(motion) }, label = "Focus status") {
-                                Text(stringResource(it), Modifier.visiblePage(it == status), style = MaterialTheme.typography.titleMedium)
-                            }
-                        }
-                        SessionClock(focus, active, breakOffer?.targetMs ?: preset.work * 60_000L)
-                        val task = when {
-                            ready && openTasks.isNotEmpty() -> selected?.title ?: stringResource(R.string.no_task)
-                            active?.kind == FocusKind.WORK -> active.taskTitle
-                            else -> null
-                        }
-                        if (!task.isNullOrBlank()) {
-                            Text(task, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
-                                maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        }
+                    }
+                    SessionClock(focus, active, breakOffer?.targetMs ?: preset.work * 60_000L)
+                    val task = when {
+                        ready && openTasks.isNotEmpty() -> selected?.title ?: stringResource(R.string.no_task)
+                        active?.kind == FocusKind.WORK -> active.taskTitle
+                        else -> null
+                    }
+                    if (!task.isNullOrBlank()) {
+                        Text(task, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
+                            maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 when {
@@ -171,9 +175,21 @@ fun FocusHome(focus: FocusEngine, requestNotifications: () -> Unit) {
                         }, Modifier.fillMaxWidth())
                     }
                 }
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     SectionTitle(stringResource(R.string.tasks), Modifier.weight(1f))
-                    TextButton(onClick = { editingId = 0L }) { Text(stringResource(R.string.add_task)) }
+                    if (tasks.isNotEmpty()) TextButton(onClick = { editingId = 0L }) {
+                        Text(stringResource(R.string.add_task))
+                    }
+                }
+                if (tasks.isEmpty()) Group {
+                    Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { editingId = 0L }
+                        .heightIn(min = 62.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        AddMark()
+                        Text(stringResource(R.string.add_task), color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.titleMedium)
+                    }
                 }
             }
             if (ready && openTasks.isNotEmpty() && selectedId == null) {
@@ -266,11 +282,11 @@ private fun TimerFace(clock: Long, total: Long, running: Boolean, paused: Boolea
     val fraction = (clock.toFloat() / total.coerceAtLeast(1)).coerceIn(0f, 1f)
     val muted = MaterialTheme.colorScheme.outlineVariant
     val base = MaterialTheme.colorScheme.primary
-    val accent = animateColorAsState(if (paused) base.copy(alpha = .48f) else base,
+    val strength = animateFloatAsState(if (paused) .45f else 1f,
         tween(180, easing = EaseIntoPlace), label = "Timer color")
     val progress = animateFloatAsState(fraction,
         if (LocalMotionEnabled.current) tween(220, easing = EaseIntoPlace) else snap(), label = "Time remaining")
-    val weight = animateDpAsState(if (running) 5.dp else 4.dp, spring(stiffness = 535f), label = "Timer ring")
+    val weight = animateDpAsState(if (running) 12.dp else 9.dp, spring(stiffness = 535f), label = "Timer ring")
     val seconds = (clock + 999) / 1000
     val time = if (seconds >= 3600) String.format(Locale.getDefault(), "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
         else String.format(Locale.getDefault(), "%02d:%02d", seconds / 60, seconds % 60)
@@ -279,18 +295,39 @@ private fun TimerFace(clock: Long, total: Long, running: Boolean, paused: Boolea
         LinearProgressIndicator(progress = { progress.value }, modifier = Modifier.fillMaxWidth())
         return
     }
+    val dawn = LocalDawn.current
+    val face = MaterialTheme.colorScheme.surface
+    val halo = MaterialTheme.colorScheme.primaryContainer
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(196.dp)) {
-            val edge = 6.dp.toPx()
+        Canvas(Modifier.size(284.dp)) {
+            val radius = size.minDimension * .432f
             val stroke = weight.value.toPx()
-            val inset = Offset(edge, edge)
-            val arcSize = Size(size.width - 2 * edge, size.height - 2 * edge)
-            drawArc(muted, -90f, 360f, false, inset, arcSize, style = Stroke(4.dp.toPx()))
-            drawArc(accent.value, -90f, 360f * progress.value, false, inset, arcSize,
-                style = Stroke(stroke, cap = StrokeCap.Round))
-            drawCircle(base.copy(alpha = .14f), radius = size.minDimension * .425f, style = Stroke(1.dp.toPx()))
+            val inset = center - Offset(radius, radius)
+            val arcs = Size(radius * 2f, radius * 2f)
+            val brush = Brush.sweepGradient(listOf(dawn.iris, base, dawn.aqua, base, dawn.iris))
+            drawCircle(Brush.radialGradient(0f to halo, .83f to halo.copy(alpha = .82f),
+                1f to halo.copy(alpha = 0f), radius = size.minDimension / 2))
+            drawCircle(face, radius)
+            drawCircle(muted, radius, style = Stroke(stroke))
+            if (progress.value > 0f) {
+                drawArc(brush, -90f, 360f * progress.value, false, inset, arcs, alpha = strength.value,
+                    style = Stroke(stroke, cap = StrokeCap.Round))
+            }
+            fun position(turn: Float, distance: Float): Offset {
+                val angle = 2 * PI * (turn - .25f)
+                return center + Offset(cos(angle).toFloat(), sin(angle).toFloat()) * (radius * distance)
+            }
+            for (tick in 0 until 60) {
+                val major = tick % 5 == 0
+                drawLine(base.copy(alpha = if (major) .54f else .22f),
+                    position(tick / 60f, if (major) .79f else .835f), position(tick / 60f, .865f),
+                    (if (major) 1.7f else 1f).dp.toPx(), StrokeCap.Round)
+            }
+            val tip = position(progress.value, 1f)
+            drawCircle(face, stroke * .9f, tip)
+            drawCircle(if (paused) muted else dawn.sun, stroke * .64f, tip)
         }
-        TimeText(time, Modifier.widthIn(max = 150.dp), compact = true)
+        TimeText(time, Modifier.widthIn(max = 171.dp), compact = false)
     }
 }
 
@@ -425,21 +462,27 @@ fun HistoryHome(graph: RouseGraph) {
             }
         }
         item {
-            DawnCard {
+            Group {
                 Column(Modifier.fillMaxWidth().animateContentSize(if (motion) spring(stiffness = 640f) else snap())
-                    .padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    .padding(20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
                     Metrics(
                         formatMinutes(summary.totalMs), stringResource(R.string.focus_minutes),
                         String.format(Locale.getDefault(), "%d", summary.rounds), stringResource(R.string.rounds),
+                        overview = true,
                     )
                     if (summary.totalMs == 0L && summary.rounds == 0) Caption(stringResource(R.string.no_focus_history))
                     else if (week && summary.totalMs > 0) DailyChart(period.days, summary.daily)
                 }
             }
         }
-        item { SectionTitle(stringResource(R.string.alarm_history)) }
+        item { SectionTitle(stringResource(R.string.alarm_history), Modifier.padding(top = 8.dp)) }
         if (wakeUps.isEmpty()) {
-            item { Group { Caption(stringResource(R.string.no_wake_history), Modifier.padding(16.dp)) } }
+            item {
+                Group {
+                    Caption(stringResource(R.string.no_wake_history), Modifier.padding(start = 20.dp, top = 18.dp, end = 20.dp))
+                    MorningSky(Modifier.fillMaxWidth().height(130.dp), 126.dp, inset = true)
+                }
+            }
         }
         items(wakeUps, key = { it.id }) { run ->
             Group {
@@ -479,7 +522,7 @@ private fun DailyChart(days: List<LocalDate>, amounts: List<Long>) {
                     .background(MaterialTheme.colorScheme.outlineVariant)) {
                     Box(Modifier.fillMaxWidth(amounts[index].toFloat() / max)
                         .height(8.dp).clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.primary))
+                        .background(Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.primary, LocalDawn.current.aqua))))
                 }
                 Caption(stringResource(R.string.duration_decimal_min, formatMinutes(amounts[index])))
             }
@@ -488,11 +531,30 @@ private fun DailyChart(days: List<LocalDate>, amounts: List<Long>) {
 }
 
 @Composable
-private fun Metrics(left: String, leftLabel: String, right: String, rightLabel: String) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        listOf(left to leftLabel, right to rightLabel).forEach { (number, caption) ->
-            Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
-                Text(number, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+private fun Metrics(left: String, leftLabel: String, right: String, rightLabel: String, overview: Boolean = false) {
+    val colors = MaterialTheme.colorScheme
+    val dawn = LocalDawn.current
+    val stack = LocalConfiguration.current.fontScale > 1.3f
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp), maxItemsInEachRow = if (stack) 1 else 2) {
+        listOf(left to leftLabel, right to rightLabel).forEachIndexed { index, (number, caption) ->
+            val ink = if (index == 0) colors.primary else if (dawn.dark) dawn.iris else Color(0xFF6742BD)
+            Column(Modifier.weight(1f).semantics(mergeDescendants = true) {},
+                verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (overview && !stack) {
+                    Box(Modifier.size(40.dp).clip(RoundedCornerShape(13.dp)).background(ink.copy(alpha = .11f)),
+                        contentAlignment = Alignment.Center) {
+                        if (index == 0) TabSymbol(1, ink) else Canvas(Modifier.size(23.dp)) {
+                            val w = size.width
+                            drawCircle(ink, w * .4f, style = Stroke(w * .076f))
+                            val mid = Offset(w * .46f, w * .63f)
+                            drawLine(ink, Offset(w * .3f, w * .48f), mid, w * .085f, StrokeCap.Round)
+                            drawLine(ink, mid, Offset(w * .7f, w * .37f), w * .085f, StrokeCap.Round)
+                        }
+                    }
+                }
+                Text(number, style = if (overview) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.titleLarge,
+                    color = colors.onSurface)
                 Caption(caption)
             }
         }

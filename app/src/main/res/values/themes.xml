@@ -1,8 +1,8 @@
 <resources>
     <style name="Theme.IRouse.Base" parent="android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:colorAccent">#87500B</item>
+        <item name="android:colorAccent">#3055D9</item>
         <item name="android:windowActionModeOverlay">true</item>
-        <item name="android:windowBackground">#F6F5F3</item>
+        <item name="android:windowBackground">#F4F6FC</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>
     <style name="Theme.IRouse" parent="Theme.IRouse.Base" />

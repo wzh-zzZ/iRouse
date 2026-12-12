@@ -134,11 +134,11 @@ class RingActivity : ComponentActivity() {
                             } else if (snapshot == null) {
                                 RingHeader(stringResource(R.string.alarm_starting))
                             } else if (complete) {
-                                DawnCard {
-                                    Column(Modifier.padding(20.dp)) {
-                                        DawnHorizon(Modifier.fillMaxWidth().height(140.dp), reveal = true)
+                                Group {
+                                    Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
                                         PageHeading(stringResource(R.string.completed_challenge))
                                     }
+                                    MorningSky(Modifier.fillMaxWidth().height(180.dp), 168.dp, reveal = true, inset = true)
                                 }
                                 if (userUnlocked) {
                                     Action(stringResource(R.string.go_focus), {

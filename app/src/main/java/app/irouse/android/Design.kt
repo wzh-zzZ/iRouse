@@ -20,7 +20,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -65,10 +64,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
@@ -85,49 +86,56 @@ import kotlin.math.round
 import kotlin.math.sin
 
 private val Day = lightColorScheme(
-    primary = Color(0xFF87500B), onPrimary = Color.White,
-    primaryContainer = Color(0xFFFFE9C7), onPrimaryContainer = Color(0xFF482900),
-    secondary = Color(0xFF5F594E), onSecondary = Color.White,
-    secondaryContainer = Color(0xFFF1EFEB), onSecondaryContainer = Color(0xFF282521),
-    background = Color(0xFFF6F5F3), onBackground = Color(0xFF201D19),
-    surface = Color.White, onSurface = Color(0xFF201D19),
-    surfaceVariant = Color(0xFFF1EFEB), onSurfaceVariant = Color(0xFF625E58),
-    surfaceContainer = Color(0xFFF7F5F1), surfaceContainerHigh = Color(0xFFF0EEE9),
-    outline = Color(0xFF827C72), outlineVariant = Color(0xFFE8E4DD),
-    error = Color(0xFF9B3425), onError = Color.White,
+    primary = Color(0xFF3055D9), onPrimary = Color.White,
+    primaryContainer = Color(0xFFE4ECFF), onPrimaryContainer = Color(0xFF2049CC),
+    secondary = Color(0xFF505E7A), onSecondary = Color.White,
+    secondaryContainer = Color(0xFFE7ECF7), onSecondaryContainer = Color(0xFF23355A),
+    background = Color(0xFFF4F6FC), onBackground = Color(0xFF101B37),
+    surface = Color.White, onSurface = Color(0xFF101B37),
+    surfaceVariant = Color(0xFFEDF0F8), onSurfaceVariant = Color(0xFF52617D),
+    surfaceContainerLow = Color(0xFFF9FAFF), surfaceContainer = Color(0xFFF0F3FB),
+    surfaceContainerHigh = Color(0xFFEBEFFA), surfaceContainerHighest = Color(0xFFE1E7F4),
+    surfaceTint = Color(0xFF3A62ED), outline = Color(0xFF7886A5), outlineVariant = Color(0xFFDEE4F2),
+    error = Color(0xFFBA2543), onError = Color.White,
 )
 
 private val Night = darkColorScheme(
-    primary = Color(0xFFFFCB84), onPrimary = Color(0xFF382000),
-    primaryContainer = Color(0xFF493019), onPrimaryContainer = Color(0xFFFFE1B6),
-    secondary = Color(0xFFCFC5B5), onSecondary = Color(0xFF312C24),
-    secondaryContainer = Color(0xFF302D28), onSecondaryContainer = Color(0xFFF4EEE5),
-    background = Color(0xFF131210), onBackground = Color(0xFFF8F3EB),
-    surface = Color(0xFF201E1B), onSurface = Color(0xFFF8F3EB),
-    surfaceVariant = Color(0xFF302D28), onSurfaceVariant = Color(0xFFCDC4B7),
-    surfaceContainer = Color(0xFF25221E), surfaceContainerHigh = Color(0xFF2E2A25),
-    outline = Color(0xFF9C9183), outlineVariant = Color(0xFF39342C),
-    error = Color(0xFFFFB4A5), onError = Color(0xFF59170B),
+    primary = Color(0xFFA7BFFF), onPrimary = Color(0xFF0C215E),
+    primaryContainer = Color(0xFF24396B), onPrimaryContainer = Color(0xFFC2D5FF),
+    secondary = Color(0xFFB3C3E3), onSecondary = Color(0xFF0B1B41),
+    secondaryContainer = Color(0xFF222F4B), onSecondaryContainer = Color(0xFFDFE8FF),
+    background = Color(0xFF090E1A), onBackground = Color(0xFFF2F6FF),
+    surface = Color(0xFF151E30), onSurface = Color(0xFFF2F6FF),
+    surfaceVariant = Color(0xFF222E46), onSurfaceVariant = Color(0xFFB4C1DC),
+    surfaceContainerLow = Color(0xFF101827), surfaceContainer = Color(0xFF192338),
+    surfaceContainerHigh = Color(0xFF1E2941), surfaceContainerHighest = Color(0xFF2A3853),
+    surfaceTint = Color(0xFFA7BFFF), outline = Color(0xFF8F9BB6), outlineVariant = Color(0xFF2B3954),
+    error = Color(0xFFFFADB8), onError = Color(0xFF61041C),
 )
 
-private data class DawnColors(
+internal data class DawnColors(
+    val dark: Boolean,
     val panel: Color,
     val halo: Color,
     val edge: Color,
     val action: Color,
     val ink: Color,
     val sun: Color,
+    val aqua: Color,
+    val iris: Color,
 )
 
 private val DayDawn = DawnColors(
-    panel = Color(0xFFFFF9EF), halo = Color(0xFFFFE4B7), edge = Color(0xFFF0DBBC),
-    action = Color(0xFFFFC875), ink = Color(0xFF362100), sun = Color(0xFFD78C32),
+    dark = false, panel = Color(0xFFFFFFFF), halo = Color(0xFFDEE9FF), edge = Color(0xFFCCD9F3),
+    action = Color(0xFF3057DE), ink = Color.White, sun = Color(0xFFFF963D),
+    aqua = Color(0xFF40ABFF), iris = Color(0xFF7653EE),
 )
 private val NightDawn = DawnColors(
-    panel = Color(0xFF252019), halo = Color(0xFF49301C), edge = Color(0xFF57412C),
-    action = Color(0xFFFFC875), ink = Color(0xFF362100), sun = Color(0xFFF1AA56),
+    dark = true, panel = Color(0xFF1D2945), halo = Color(0xFF203569), edge = Color(0xFF394C78),
+    action = Color(0xFF4264EE), ink = Color.White, sun = Color(0xFFFFBA69),
+    aqua = Color(0xFF65D9FF), iris = Color(0xFFAA97FF),
 )
-private val LocalDawn = staticCompositionLocalOf { DayDawn }
+internal val LocalDawn = staticCompositionLocalOf { DayDawn }
 
 internal val ContentWidth = 600.dp
 
@@ -162,12 +170,15 @@ fun TimeText(
     compact: Boolean = false,
     align: TextAlign? = null,
     muted: Boolean = false,
+    prominent: Boolean = false,
 ) {
     val density = LocalDensity.current
     val windowWidth = with(density) { LocalWindowInfo.current.containerSize.width.toDp() }
     val size = when {
+        prominent && text.length <= 6 -> 88
+        prominent -> 69
         compact && text.length > 6 -> 36
-        compact -> 41
+        compact -> 44
         density.fontScale > 1.5f || windowWidth < 355.dp -> 46
         text.length > 6 -> 58
         else -> 72
@@ -177,10 +188,10 @@ fun TimeText(
         maxLines = 1,
         autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = size.sp, stepSize = 1.sp),
         style = TextStyle(
-            fontSize = size.sp, fontWeight = FontWeight.Medium,
+            fontSize = size.sp, fontWeight = if (prominent) FontWeight.SemiBold else FontWeight.Medium,
             color = with(MaterialTheme.colorScheme) { if (muted) onSurfaceVariant else onSurface },
             textAlign = align ?: TextAlign.Start,
-            letterSpacing = (-size / 30f).sp, fontFeatureSettings = "tnum",
+            letterSpacing = (-size / 26f).sp, fontFeatureSettings = "tnum",
         ),
     )
 }
@@ -206,7 +217,7 @@ fun SectionTitle(title: String, modifier: Modifier = Modifier) {
 fun Group(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Surface(
         modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(22.dp),
     ) {
         Column(Modifier.fillMaxWidth(), content = content)
     }
@@ -218,8 +229,7 @@ fun DawnCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
     val shape = RoundedCornerShape(28.dp)
     Column(
         modifier.fillMaxWidth().clip(shape)
-            .background(Brush.linearGradient(listOf(colors.panel, colors.halo)))
-            .border(1.dp, colors.edge, shape),
+            .background(Brush.linearGradient(listOf(colors.panel, colors.halo))),
         content = content,
     )
 }
@@ -251,7 +261,7 @@ fun Action(
     enabled: Boolean = true,
 ) {
     val colors = LocalDawn.current
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(50)
     val interactions = remember { MutableInteractionSource() }
     val scheme = MaterialTheme.colorScheme
     val container by animateColorAsState(
@@ -261,7 +271,7 @@ fun Action(
     )
     Button(
         onClick = onClick,
-        modifier = modifier.defaultMinSize(minHeight = 52.dp).pressFeedback(interactions),
+        modifier = modifier.defaultMinSize(minHeight = 54.dp).pressFeedback(interactions),
         enabled = enabled,
         shape = shape,
         colors = ButtonDefaults.buttonColors(containerColor = container,
@@ -273,13 +283,34 @@ fun Action(
 }
 
 @Composable
-fun SettingRow(title: String, detail: String? = null, onClick: (() -> Unit)? = null, end: @Composable () -> Unit = {}) {
+internal fun RowSymbol(symbol: Int) {
+    Icon(ImageVector.vectorResource(symbol), contentDescription = null,
+        modifier = Modifier.size(21.dp), tint = MaterialTheme.colorScheme.primary)
+}
+
+@Composable
+internal fun SettingLabel(label: String, symbol: Int) {
+    Row(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
+        RowSymbol(symbol)
+        Label(label)
+    }
+}
+
+@Composable
+fun SettingRow(
+    title: String, detail: String? = null, onClick: (() -> Unit)? = null, symbol: Int? = null,
+    end: @Composable () -> Unit = {},
+) {
     val click = if (onClick == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onClick)
     Row(
         Modifier.fillMaxWidth().then(click).defaultMinSize(minHeight = 54.dp)
             .padding(horizontal = 18.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (symbol != null) {
+            RowSymbol(symbol)
+            Spacer(Modifier.width(9.dp))
+        }
         Column(Modifier.weight(1f)) {
             Label(title)
             if (detail != null) Caption(detail)
@@ -324,14 +355,8 @@ internal fun EditorPage(
 
 @Composable
 fun Sunrise(modifier: Modifier = Modifier, tint: Color = MaterialTheme.colorScheme.primary) {
-    Canvas(modifier.size(30.dp)) {
-        val w = size.width
-        drawArc(tint, 180f, 180f, false, Offset(w * .22f, w * .34f),
-            Size(w * .56f, w * .56f), style = Stroke(width = w * .068f, cap = StrokeCap.Round))
-        drawLine(tint, Offset(w * .12f, w * .67f), Offset(w * .88f, w * .67f), w * .066f, StrokeCap.Round)
-        drawLine(tint, Offset(w * .28f, w * .83f), Offset(w * .72f, w * .83f), w * .066f, StrokeCap.Round)
-        drawLine(tint, Offset(w * .50f, w * .08f), Offset(w * .50f, w * .20f), w * .058f, StrokeCap.Round)
-    }
+    Icon(ImageVector.vectorResource(R.drawable.ic_notice), contentDescription = null,
+        modifier = modifier.size(30.dp), tint = tint)
 }
 
 @Composable
@@ -350,10 +375,10 @@ internal fun DawnDial(hour: Int, minute: Int, modifier: Modifier = Modifier) {
         }
         for (tick in 0 until 12) {
             val main = tick % 3 == 0
-            drawLine(if (main) accent else colors.sun, point(tick / 12f, if (main) .73f else .79f),
+            drawLine(if (main) accent else colors.edge, point(tick / 12f, if (main) .73f else .79f),
                 point(tick / 12f, .87f), (if (main) 1.4 else .9).dp.toPx(), StrokeCap.Round)
         }
-        drawLine(accent, center, point(hourHand.value, .47f), 2.8.dp.toPx(), StrokeCap.Round)
+        drawLine(accent, center, point(hourHand.value, .48f), 3.dp.toPx(), StrokeCap.Round)
         drawLine(accent, center, point(minuteHand.value, .67f), 2.dp.toPx(), StrokeCap.Round)
         drawCircle(colors.sun, 3.dp.toPx())
     }
@@ -375,56 +400,22 @@ private fun clockHand(turn: Float): State<Float> {
 }
 
 @Composable
-internal fun DawnHorizon(modifier: Modifier = Modifier, reveal: Boolean = false) {
-    val colors = LocalDawn.current
-    val motion = LocalMotionEnabled.current
-    val rise = remember { Animatable(if (reveal && motion) 0f else 1f) }
-    if (reveal) LaunchedEffect(motion) {
-        if (motion) rise.animateTo(1f, tween(410, easing = EaseIntoPlace))
-        else rise.snapTo(1f)
-    }
-    Canvas(modifier) {
-        val horizon = size.height * .68f
-        val radius = size.minDimension * .205f
-        val sun = Offset(center.x, horizon)
-        val riseOffset = if (motion) (1f - rise.value) * radius * .48f else 0f
-        drawCircle(Brush.radialGradient(listOf(colors.sun.copy(alpha = .22f), Color.Transparent),
-            center = sun, radius = radius * 2.5f), radius = radius * 2.5f, center = sun)
-        for (ring in 3 downTo 1) {
-            val r = radius * (1f + .36f * ring)
-            drawArc(colors.sun.copy(alpha = .31f - ring * .052f), 180f, 180f, false,
-                topLeft = sun - Offset(r, r), size = Size(2 * r, 2 * r), style = Stroke(1.dp.toPx()))
-        }
-        clipRect(bottom = horizon) {
-            drawArc(Brush.verticalGradient(listOf(colors.action, colors.sun), horizon - radius, horizon),
-                180f, 180f, true, topLeft = sun - Offset(radius, radius - riseOffset),
-                size = Size(2 * radius, 2 * radius))
-        }
-        drawLine(colors.sun.copy(alpha = .58f), Offset(size.width * .12f, horizon),
-            Offset(size.width * .88f, horizon), 1.dp.toPx(), StrokeCap.Round)
-        for (line in 1..3) {
-            val half = size.width * (.28f - .046f * line)
-            val y = horizon + size.height * .055f * line
-            drawLine(colors.sun.copy(alpha = .40f - .065f * line), Offset(center.x - half, y),
-                Offset(center.x + half, y), 1.dp.toPx(), StrokeCap.Round)
-        }
-    }
-}
-
-@Composable
 fun TabSymbol(index: Int, color: Color) {
     if (index == 0) {
-        Sunrise(Modifier.size(24.dp), color)
-    } else Canvas(Modifier.size(24.dp)) {
+        Sunrise(Modifier.size(25.dp), color)
+        return
+    }
+    Canvas(Modifier.size(24.dp)) {
         val w = size.width
         if (index == 1) {
-            drawCircle(color, w * .37f, style = Stroke(w * .069f))
-            drawLine(color, Offset(w * .50f, w * .31f), Offset(w * .50f, w * .51f), w * .069f, StrokeCap.Round)
-            drawLine(color, Offset(w * .50f, w * .51f), Offset(w * .65f, w * .59f), w * .069f, StrokeCap.Round)
+            val stroke = Stroke(w * .077f, cap = StrokeCap.Round)
+            drawArc(color, -55f, 295f, false, Offset(w * .1f, w * .1f), Size(w * .8f, w * .8f), style = stroke)
+            drawArc(color, -26f, 255f, false, Offset(w * .28f, w * .28f), Size(w * .44f, w * .44f), style = stroke)
+            drawCircle(color, w * .06f, Offset(w * .5f, w * .1f))
         } else {
-            listOf(.52f, .30f, .17f).forEachIndexed { i, top ->
-                val x = w * (.25f + .25f * i)
-                drawLine(color, Offset(x, w * top), Offset(x, w * .79f), w * .082f, StrokeCap.Round)
+            listOf(.51f, .14f, .32f).forEachIndexed { i, top ->
+                val x = w * (.22f + .28f * i)
+                drawLine(color, Offset(x, w * top), Offset(x, w * .81f), w * .15f, StrokeCap.Round)
             }
         }
     }
@@ -434,7 +425,8 @@ fun TabSymbol(index: Int, color: Color) {
 @Composable
 internal fun Segments(labels: List<String>, selected: Int, select: (Int) -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
+    val style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold)
+    val dark = LocalDawn.current.dark
     val measure = rememberTextMeasurer()
     val density = LocalDensity.current
     val widest = labels.maxOf { measure.measure(it, style = style, maxLines = 1).size.width }
@@ -456,7 +448,7 @@ internal fun Segments(labels: List<String>, selected: Int, select: (Int) -> Unit
         Column(Modifier.drawBehind {
             val cell = Size(size.width / columns, size.height / rows)
             val left = if (layoutDirection == LayoutDirection.Ltr) x.value else columns - 1 - x.value
-            drawRoundRect(colors.surface, Offset(left * cell.width, y.value * cell.height), cell,
+            drawRoundRect(if (dark) colors.primaryContainer else colors.surface, Offset(left * cell.width, y.value * cell.height), cell,
                 CornerRadius(13.dp.toPx()))
         }) {
             labels.indices.chunked(columns).forEach { indices ->
@@ -492,5 +484,16 @@ internal fun Chevron(expanded: Boolean = false) {
             val end = Offset(center.x - direction * size.width * .14f, center.y + side * size.height * .28f)
             drawLine(ink, tip, end, 1.8.dp.toPx(), StrokeCap.Round)
         }
+    }
+}
+
+@Composable
+internal fun AddMark() {
+    val colors = MaterialTheme.colorScheme
+    Canvas(Modifier.size(28.dp)) {
+        val d = size.width * .21f
+        drawCircle(colors.primaryContainer)
+        drawLine(colors.primary, center - Offset(d, 0f), center + Offset(d, 0f), 2.dp.toPx(), StrokeCap.Round)
+        drawLine(colors.primary, center - Offset(0f, d), center + Offset(0f, d), 2.dp.toPx(), StrokeCap.Round)
     }
 }

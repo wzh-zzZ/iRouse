@@ -2,7 +2,6 @@ package app.irouse.android
 
 import android.text.format.DateFormat
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -135,9 +134,9 @@ fun AlarmsHome(
             PageHeading(stringResource(R.string.nav_alarms)) {
                 val addLabel = stringResource(R.string.add_alarm)
                 IconButton({ add(DefaultWakeMinutes) }, Modifier.semantics { contentDescription = addLabel }) {
-                    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                    Surface(shape = RoundedCornerShape(20.dp), color = LocalDawn.current.action) {
                         Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-                            val ink = MaterialTheme.colorScheme.onPrimaryContainer
+                            val ink = LocalDawn.current.ink
                             Canvas(Modifier.size(17.dp)) {
                                 drawLine(ink, Offset(0f, center.y), Offset(size.width, center.y), 2.dp.toPx(), StrokeCap.Round)
                                 drawLine(ink, Offset(center.x, 0f), Offset(center.x, size.height), 2.dp.toPx(), StrokeCap.Round)
@@ -180,37 +179,47 @@ fun AlarmsHome(
             val toggle = stringResource(if (alarm.enabled) R.string.disable_alarm else R.string.enable_alarm)
             val editable = Modifier.fillMaxWidth().clickable(
                 role = Role.Button, onClickLabel = stringResource(R.string.edit_alarm),
-            ) { edit(alarm) }.padding(horizontal = 20.dp, vertical = if (isNext) 20.dp else 14.dp)
-            val contents: @Composable ColumnScope.() -> Unit = {
-                Column(editable, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    if (isNext && mayRing) Label(stringResource(R.string.next_alarm))
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        TimeText(time, Modifier.weight(1f), compact = !isNext, muted = !alarm.enabled)
-                        Switch(alarm.enabled, { enable(alarm, it) },
-                            modifier = Modifier.semantics { contentDescription = "$toggle, $title, $time" })
+            ) { edit(alarm) }
+            val hero = isNext && mayRing
+            val landscape = if (alarms.size == 1) 158.dp else 114.dp
+            Group {
+                Box(editable) {
+                    if (hero) MorningSky(Modifier.matchParentSize(), landscape, inset = true)
+                    Column(Modifier.fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = if (hero) 18.dp else 14.dp),
+                        verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        if (hero) Row(verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Sunrise(Modifier.size(21.dp))
+                            Label(stringResource(R.string.next_alarm))
+                        }
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            TimeText(time, Modifier.weight(1f), compact = !isNext, muted = !alarm.enabled)
+                            Switch(alarm.enabled, { enable(alarm, it) },
+                                modifier = Modifier.semantics { contentDescription = "$toggle, $title, $time" })
+                        }
+                        if (hero) {
+                            Caption(scheduleDay(alarm.nextAt, now))
+                            Text(stringResource(R.string.until_alarm, shortDuration(alarm.nextAt - now)),
+                                style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                        }
+                        if (!labels[alarm.id].isNullOrBlank()) Label(title)
+                        Caption(listOf(repeatText(alarm.days), stringResource(challengeKey(alarm.options.challenge)))
+                            .joinToString(" · "))
+                        if (hero) Spacer(Modifier.height(landscape - 22.dp))
                     }
-                    if (isNext && mayRing) {
-                        Caption(scheduleDay(alarm.nextAt, now))
-                        Text(stringResource(R.string.until_alarm, shortDuration(alarm.nextAt - now)),
-                            style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-                        Spacer(Modifier.height(8.dp))
-                    }
-                    if (!labels[alarm.id].isNullOrBlank()) Label(title)
-                    Caption(listOf(repeatText(alarm.days), stringResource(challengeKey(alarm.options.challenge)))
-                        .joinToString(" · "))
                 }
                 if (alarm.enabled && alarm.days != 0 && alarm.nextAt > now) {
-                    GroupLine()
+                    if (!hero) GroupLine()
                     TextButton(
                         onClick = { if (skipped) unskip(alarm) else skip(alarm) },
-                        modifier = Modifier.padding(horizontal = 8.dp).heightIn(min = 48.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
                     ) {
                         Text(stringResource(if (skipped) R.string.undo_skip else R.string.skip_next))
                     }
                 }
             }
-            if (isNext) DawnCard(content = contents) else Group(content = contents)
         }
     }
 }
@@ -332,9 +341,10 @@ fun AlarmEditor(
                             ) {
                                 Column(Modifier.weight(1f)) {
                                     TimeText(wallTime(hour, minute), compact = true)
-                                    Label(stringResource(R.string.intro_change_time))
+                                    Text(stringResource(R.string.intro_change_time), style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.primary)
                                 }
-                                if (LocalConfiguration.current.fontScale <= 1.3f) DawnDial(hour, minute, Modifier.size(66.dp))
+                                if (LocalConfiguration.current.fontScale <= 1.3f) DawnDial(hour, minute, Modifier.size(72.dp))
                             }
                             if (!draft.enabled) Caption(stringResource(R.string.disabled_note))
                             else if (mode != 2 || days != 0) {
@@ -350,17 +360,18 @@ fun AlarmEditor(
                     OutlinedTextField(
                         text, { typed = true; text = it.take(100) }, Modifier.fillMaxWidth(),
                         label = { Text(stringResource(R.string.alarm_name)) }, singleLine = true,
+                        leadingIcon = { RowSymbol(R.drawable.ic_label) },
                         shape = RoundedCornerShape(16.dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedContainerColor = MaterialTheme.colorScheme.surface,
                             unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.surface,
                         ),
                     )
                     Group {
                         Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Label(stringResource(R.string.repeat_label))
+                            SettingLabel(stringResource(R.string.repeat_label), R.drawable.ic_repeat)
                             Segments(listOf(R.string.once, R.string.daily, R.string.custom_days).map { stringResource(it) }, mode) { mode = it }
                             AnimatedVisibility(mode == 2) {
                                 Column {
@@ -370,14 +381,15 @@ fun AlarmEditor(
                             }
                         }
                         GroupLine()
-                        SettingRow(stringResource(R.string.tone_label), toneName(tone, tones), onClick = { open(1) }) {
+                        SettingRow(stringResource(R.string.tone_label), toneName(tone, tones), onClick = { open(1) },
+                            symbol = R.drawable.ic_tone) {
                             Chevron()
                         }
                     }
                     Group {
                         Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Label(stringResource(R.string.challenge))
+                            SettingLabel(stringResource(R.string.challenge), R.drawable.ic_challenge)
                             Segments(ChallengeKind.entries.map { stringResource(challengeKey(it)) },
                                 settings.challenge.ordinal) { challenge = ChallengeKind.entries[it].name }
                             AnimatedVisibility(settings.challenge == ChallengeKind.MATH || settings.challenge == ChallengeKind.RANDOM) {
@@ -402,7 +414,7 @@ fun AlarmEditor(
                         )
                         SettingRow(stringResource(R.string.more_options),
                             summary.joinToString(" · ").takeIf { it.isNotBlank() && !advanced },
-                            onClick = {
+                            symbol = R.drawable.ic_sliders, onClick = {
                                 advanced = !advanced
                                 revealOptions = advanced
                             }) { Chevron(advanced) }

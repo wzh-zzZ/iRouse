@@ -17,7 +17,6 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.updateTransition
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,6 +53,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -63,6 +63,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import androidx.core.content.edit
 import androidx.lifecycle.Lifecycle
@@ -295,14 +296,27 @@ private fun Home(
 @Composable
 private fun TabDock(tab: Int, select: (Int) -> Unit) {
     val titles = listOf(stringResource(R.string.nav_alarms), stringResource(R.string.nav_focus), stringResource(R.string.nav_records))
-    val labelStyle = MaterialTheme.typography.labelMedium
     val density = LocalDensity.current
-    val largeType = density.fontScale > 1.3f
+    val window = with(density) { LocalWindowInfo.current.containerSize.width.toDp() }
+    val roomy = density.fontScale > 1.3f || window < 375.dp
+    val margin = if (roomy) 8.dp else 23.dp
+    val limit = if (roomy) ContentWidth else 450.dp
+    val gap = 4.dp
     val measurer = rememberTextMeasurer()
-    val labelPadding = with(density) { 8.dp.roundToPx() }
-    val weights = titles.map { label ->
-        if (largeType) (measurer.measure(label, style = labelStyle, maxLines = 1).size.width + labelPadding).toFloat()
-        else 1f
+    val standard = MaterialTheme.typography.labelMedium
+    val available = with(density) { (minOf(limit, window - margin * 2) - gap * 2 - 10.dp).roundToPx() }
+    val labelPadding = with(density) { 16.dp.roundToPx() }
+    // Use a common size and share space by label width when translations need it.
+    val (labelStyle, weights) = remember(titles, available, standard, measurer, density) {
+        var style = standard
+        fun measure() = titles.map { measurer.measure(it, style = style, maxLines = 1).size.width + labelPadding }
+        var widths = measure()
+        while (widths.sum() > available && style.fontSize.value > 10f) {
+            style = style.copy(fontSize = (style.fontSize.value - .5f).sp)
+            widths = measure()
+        }
+        val equal = widths.max() * titles.size <= available
+        style to widths.map { if (equal) 1f else it.toFloat() }
     }
     val starts = weights.runningFold(0f, Float::plus)
     val total = starts.last()
@@ -318,17 +332,16 @@ private fun TabDock(tab: Int, select: (Int) -> Unit) {
     val slot = selection.animateFloat({ if (motion) spring(stiffness = 535f) else snap() }, label = "Pill gap") {
         it.toFloat()
     }
-    val gap = 4.dp
     Box(
         Modifier.fillMaxWidth()
-            .padding(horizontal = if (largeType) 8.dp else 20.dp, vertical = 7.dp),
+            .padding(horizontal = margin, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         Surface(
-            Modifier.widthIn(max = if (largeType) ContentWidth else 450.dp).fillMaxWidth(),
-            shape = RoundedCornerShape(27.dp),
+            Modifier.widthIn(max = limit).fillMaxWidth(),
+            shape = if (roomy) RoundedCornerShape(25.dp) else RoundedCornerShape(50),
             color = colors.surface,
-            border = BorderStroke(1.dp, colors.outlineVariant),
+            shadowElevation = 2.dp,
         ) {
             Row(
                 Modifier.selectableGroup().padding(5.dp).drawBehind {
@@ -338,21 +351,21 @@ private fun TabDock(tab: Int, select: (Int) -> Unit) {
                     val leading = start.value * contentWidth + slot.value * gapPx
                     val left = if (layoutDirection == LayoutDirection.Ltr) leading else size.width - leading - plateWidth
                     drawRoundRect(colors.primaryContainer, Offset(left, 0f), Size(plateWidth, size.height),
-                        CornerRadius(22.dp.toPx()))
+                        CornerRadius(if (roomy) 20.dp.toPx() else size.height / 2))
                 },
                 horizontalArrangement = Arrangement.spacedBy(gap),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 titles.forEachIndexed { index, label ->
                     val picked = index == tab
-                    val shape = RoundedCornerShape(22.dp)
+                    val shape = if (roomy) RoundedCornerShape(20.dp) else RoundedCornerShape(50)
                     val ink by animateColorAsState(if (picked) colors.onPrimaryContainer else colors.onSurfaceVariant,
                         tween(135, easing = EaseIntoPlace), label = "Tab label")
                     Column(
                         Modifier.weight(weights[index]).clip(shape)
                             .selectable(picked, role = Role.Tab, onClick = { select(index) })
                             .defaultMinSize(minHeight = 54.dp)
-                            .padding(horizontal = if (largeType) 2.dp else 4.dp, vertical = 5.dp),
+                            .padding(horizontal = if (roomy) 3.dp else 5.dp, vertical = 5.dp),
                         verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
