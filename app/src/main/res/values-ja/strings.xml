@@ -8,23 +8,23 @@
     <string name="channel_check">起床確認</string>
     <string name="channel_timer">集中タイマー</string>
     <string name="channel_focus_end">タイマー終了</string>
-    <string name="alarm_starting">アラームを開始しています…</string>
-    <string name="ring_notification">開いてチャレンジをクリア</string>
-    <string name="recheck_alarm">起きる時間です</string>
-    <string name="check_notification">1分以内に起床を確認してください</string>
+    <string name="alarm_starting">まもなくアラームが鳴ります</string>
+    <string name="ring_notification">チャレンジをクリアしてアラームを止めます。</string>
+    <string name="recheck_alarm">もう一度アラームが鳴っています</string>
+    <string name="check_notification">1分以内に確認しないと、もう一度鳴ります。</string>
     <string name="i_am_up">起きました</string>
-    <string name="focus_paused">一時停止中</string>
+    <string name="focus_paused">集中を一時停止中</string>
     <string name="focus_running">集中タイム</string>
     <string name="rest_running">休憩中</string>
     <string name="pause">一時停止</string>
     <string name="resume">再開</string>
-    <string name="focus_finished">集中タイム終了。休憩しましょう。</string>
+    <string name="focus_finished">ひと休みしましょう。</string>
     <string name="rest_finished">休憩終了</string>
     <string name="exact_access">正確なアラームを許可</string>
     <string name="notification_access">通知を許可</string>
-    <string name="fullscreen_access">ロック画面の全画面通知を許可</string>
-    <string name="channel_access">起床アラームの通知を有効にする</string>
-    <string name="readiness_note">全画面通知がオフの場合は、通知からアラームを開けます。</string>
+    <string name="fullscreen_access">アラームを全画面で表示</string>
+    <string name="channel_access">起床アラームの通知をオンにする</string>
+    <string name="readiness_note">全画面で表示されないときは通知をタップしてください。</string>
     <string name="next_alarm">次のアラーム</string>
     <string name="add_alarm">アラームを追加</string>
     <string name="edit_alarm">アラームを編集</string>
@@ -34,36 +34,36 @@
     <string name="repeat_label">繰り返し</string>
     <string name="once">1回だけ</string>
     <string name="daily">毎日</string>
-    <string name="custom_days">曜日を選ぶ</string>
-    <string name="weekdays">平日</string>
+    <string name="custom_days">曜日指定</string>
+    <string name="weekdays">月〜金</string>
     <string name="choose_day">曜日を1つ以上選んでください。</string>
     <string name="tone_label">アラーム音</string>
-    <string name="gradual">音量を徐々に上げる</string>
-    <string name="gradual_hint">20秒かけて設定中のアラーム音量まで上げます。</string>
+    <string name="gradual">徐々に大きくする</string>
+    <string name="gradual_hint">20秒かけて設定した音量になります。</string>
     <string name="vibration">バイブレーション</string>
     <string name="snooze">スヌーズ</string>
-    <string name="snooze_hint">1回だけ5分後に鳴らします。</string>
-    <string name="snooze_button">5分スヌーズ</string>
+    <string name="snooze_hint">1回だけ、5分後に鳴らせます。</string>
+    <string name="snooze_button">あと5分</string>
     <string name="recheck">起床確認</string>
     <string name="challenge">チャレンジ</string>
     <string name="challenge_math">計算</string>
-    <string name="challenge_order">数字順</string>
-    <string name="challenge_memory">記憶</string>
+    <string name="challenge_order">順番にタップ</string>
+    <string name="challenge_memory">数字を記憶</string>
     <string name="challenge_random">ランダム</string>
     <string name="difficulty">難易度</string>
     <string name="easy">かんたん</string>
     <string name="standard">ふつう</string>
     <string name="hard">むずかしい</string>
-    <string name="practice">チャレンジを試す</string>
-    <string name="practice_done">練習クリア</string>
+    <string name="practice">試してみる</string>
+    <string name="practice_done">練習完了</string>
     <string name="save">保存</string>
     <string name="cancel">キャンセル</string>
     <string name="close">閉じる</string>
     <string name="back">戻る</string>
     <string name="delete">削除</string>
     <string name="delete_alarm">このアラームを削除しますか？</string>
-    <string name="skip_next">次のアラームをスキップ</string>
-    <string name="undo_skip">次のアラームを復元</string>
+    <string name="skip_next">次回だけスキップ</string>
+    <string name="undo_skip">スキップを取り消す</string>
     <string name="enable_alarm">アラームをオンにする</string>
     <string name="disable_alarm">アラームをオフにする</string>
     <string name="until_alarm">あと%1$s</string>
@@ -74,33 +74,33 @@
     <string name="alarm_open">チャレンジを開く</string>
     <string name="tone_dawn">夜明け</string>
     <string name="tone_orbit">軌道</string>
-    <string name="tone_system">システムのアラーム音</string>
+    <string name="tone_system">標準のアラーム音</string>
     <string name="tone_builtins">内蔵のアラーム音</string>
-    <string name="tone_files">読み込んだ音声</string>
+    <string name="tone_files">マイサウンド</string>
     <string name="tone_import">ファイルから読み込む</string>
-    <string name="tone_importing">音声を確認中…</string>
+    <string name="tone_importing">サウンドを確認中…</string>
     <string name="tone_preview">%1$sを試聴</string>
     <string name="tone_stop">試聴を停止</string>
-    <string name="tone_use">この音を使用</string>
+    <string name="tone_use">この音を使う</string>
     <string name="imported_tone">読み込んだアラーム音</string>
-    <string name="tone_limit">このファイルは64 MBを超えています。</string>
-    <string name="tone_error">音声ファイルを読み込み、または保存できませんでした。</string>
-    <string name="tone_invalid">このファイルには再生できる音声がありません。</string>
+    <string name="tone_limit">64 MB以下のファイルを選んでください。</string>
+    <string name="tone_error">読み込めません。ファイルと空き容量を確認してください。</string>
+    <string name="tone_invalid">再生できません。別の音を選んでください。</string>
     <string name="progress">%1$d / %2$d</string>
-    <string name="math_hint">3問正解するとアラームが止まります。</string>
-    <string name="order_hint">1から6まで順番にタップします。</string>
-    <string name="memory_hint">この数字の並びを覚えましょう。</string>
-    <string name="memory_enter">数字を順番に入力します。</string>
-    <string name="memory_reveal">覚えました</string>
+    <string name="math_hint">3問正解しましょう。</string>
+    <string name="order_hint">1から6まで順にタップ。</string>
+    <string name="memory_hint">数字の順番を覚えてください。</string>
+    <string name="memory_enter">覚えた順に数字をタップ。</string>
+    <string name="memory_reveal">覚えた</string>
     <string name="answer">答え</string>
     <string name="check_answer">答え合わせ</string>
-    <string name="try_again">もう一度試してください。</string>
-    <string name="completed_challenge">起床チャレンジ完了</string>
+    <string name="try_again">もう一度。</string>
+    <string name="completed_challenge">チャレンジ完了</string>
     <string name="finish_practice">完了</string>
     <string name="go_focus">集中を始める</string>
-    <string name="check_title">起きていますか？</string>
-    <string name="check_hint">再びアラームが鳴る前に、起床を確認してください。</string>
-    <string name="snooze_error">スヌーズには正確なアラームの権限が必要です。</string>
+    <string name="check_title">起きましたか？</string>
+    <string name="check_hint">確認すると、このアラームは再度鳴りません。</string>
+    <string name="snooze_error">スヌーズには正確なアラームの許可が必要です。</string>
     <string name="focus_title">集中</string>
     <string name="focus_work">集中時間</string>
     <string name="focus_rest">休憩時間</string>
@@ -110,11 +110,11 @@
     <string name="rest_start">休憩を開始</string>
     <string name="rest_skip">休憩をスキップ</string>
     <string name="end_session">セッションを終了</string>
-    <string name="end_confirm">このセッションを終了しますか？</string>
+    <string name="end_confirm">タイマーを終了しますか？</string>
     <string name="minutes_input">分</string>
-    <string name="duration_invalid">集中は1〜240分、休憩は1〜120分に設定できます。</string>
-    <string name="choose_task">タスクを選ぶ</string>
-    <string name="no_task">タスクなし</string>
+    <string name="duration_invalid">集中は1〜240分、休憩は1〜120分で設定してください。</string>
+    <string name="choose_task">タスクを選択</string>
+    <string name="no_task">タスク未選択</string>
     <string name="tasks">やること</string>
     <string name="add_task">タスクを追加</string>
     <string name="new_task">新規タスク</string>
@@ -124,32 +124,32 @@
     <string name="move_up">上に移動</string>
     <string name="move_down">下に移動</string>
     <string name="task_done">完了にする</string>
-    <string name="task_open">未完了に戻す</string>
+    <string name="task_open">未完了にする</string>
     <string name="history_title">履歴</string>
     <string name="week">過去7日間</string>
     <string name="focus_minutes">集中した分数</string>
     <string name="rounds">完了した回数</string>
     <string name="task_breakdown">タスク別の時間</string>
     <string name="alarm_history">起床記録</string>
-    <string name="no_focus_history">集中の記録がここに表示されます。</string>
-    <string name="no_wake_history">起床記録がここに表示されます。</string>
+    <string name="no_focus_history">最初のセッション後に集中時間が表示されます。</string>
+    <string name="no_wake_history">起床チャレンジを終えると、ここで日の出を見返せます。</string>
     <string name="challenge_time">チャレンジ時間</string>
     <string name="snoozes">スヌーズ回数</string>
     <string name="alarm_idle">鳴っているアラームはありません。</string>
     <string name="duration_decimal_min">%1$s分</string>
     <string name="intro_time">何時に起きますか？</string>
-    <string name="intro_change_time">時刻を変更</string>
-    <string name="alarm_enable_hint">アラームをオンにして、次の起床時刻を設定しましょう。</string>
+    <string name="intro_change_time">時刻を設定</string>
+    <string name="alarm_enable_hint">アラームをオンにすると次の時刻が表示されます。</string>
     <string name="rest_paused">休憩を一時停止中</string>
-    <string name="task_link_hint">タスク名をタップして選択、もう一度タップして解除します。</string>
+    <string name="task_link_hint">タップでタスクを選択し、もう一度タップで解除します。</string>
     <string name="delete_task">このタスクを削除しますか？</string>
-    <string name="intro_welcome_hint">計算問題を3問解くか、ミニゲームをクリアするとアラームが止まります。</string>
+    <string name="intro_welcome_hint">計算に3問正解するか、ゲームをクリアするとアラームが止まります。</string>
     <string name="more_options">その他の設定</string>
-    <string name="disabled_note">このアラームはオフです。保存後に一覧でオンにできます。</string>
-    <string name="exact_required">時刻どおりに鳴らすには権限が必要です。</string>
-    <string name="notification_reason">通知からチャレンジを開けます。</string>
-    <string name="recheck_hint">3分後に起床を確認します。1分以内に応答しないと再び鳴ります。</string>
-    <string name="sky_scrub">左右にスライドして時刻を設定</string>
+    <string name="disabled_note">保存してもアラームはオフのままです。</string>
+    <string name="exact_required">時刻どおりに鳴らすには許可が必要です。</string>
+    <string name="notification_reason">アラームが鳴ったら、通知からチャレンジを開けます。</string>
+    <string name="recheck_hint">アラームを止めて3分後に起床を確認します。1分以内に応答がないと、もう一度鳴ります。</string>
+    <string name="sky_scrub">左右にスワイプして時刻を調整</string>
     <string name="time_earlier">5 分早める</string>
     <string name="time_later">5 分遅らせる</string>
     <string name="replay_dawn">日の出をもう一度見る</string>
@@ -158,55 +158,60 @@
     <string name="hello_morning">おはようございます · %1$s</string>
     <string name="postmark">消印を押す</string>
     <string name="postmark_again">もう一度飛ばす</string>
-    <string name="postmark_done">押印済み</string>
+    <string name="postmark_done">消印済み</string>
     <string name="morning_prints">朝日の絵はがき</string>
     <string name="send_plane">紙飛行機を飛ばす</string>
-    <string name="sky_secret">湖を目覚めさせる</string>
+    <string name="sky_secret">湖面をタップ</string>
     <string-array name="morning_messages">
-        <item>今日は好きなことから。</item>
-        <item>伸びをして、ひと息つこう。</item>
-        <item>好奇心のために、少し余白を。</item>
-        <item>カーテンを開けて、部屋にも朝を。</item>
-        <item>今日は少し遠回りしてみよう。</item>
-        <item>もう一歩を踏み出せたね。</item>
-        <item>初めての道を歩いてみよう。</item>
+        <item>朝ごはんは何にしよう。</item>
+        <item>カーテンの向こうは、何色の空？</item>
+        <item>さっきの夢、覚えてる？</item>
+        <item>ぐーっと、もう少し伸びてみよう。</item>
+        <item>今日の一曲目は？</item>
+        <item>窓を開けてみよう。早起きは誰かな。</item>
         <item>会いたい人に、おはようを。</item>
-        <item>ゆっくりでも前に進んでる。</item>
-        <item>自分だけの静かな10分を。</item>
-        <item>今日の一つ目、できたね。</item>
-        <item>水をひと口。今日はどんな日になるかな。</item>
-        <item>今日は思いきり笑えますように。</item>
-        <item>小さな楽しみを見つけよう。</item>
+        <item>今日は違う道を歩いてみる？</item>
+        <item>まずは、お水をひと口。</item>
+        <item>この朝日、誰に届けたい？</item>
+        <item>片足だけ、布団の外へ。</item>
+        <item>今日の楽しみは何？</item>
+        <item>鳥の声、聞こえる？</item>
+        <item>もう一度、朝日を眺めよう。</item>
     </string-array>
-    <string name="dnd_blocked">サイレント モードでアラーム音が無効です</string>
-    <string name="dnd_unknown">サイレント モードのアラーム設定を確認</string>
-    <string name="alarm_muted">アラームが消音されています</string>
+    <string name="dnd_blocked">おやすみモードでアラームが消音中です</string>
+    <string name="dnd_unknown">おやすみモードでアラームが許可されているか確認してください</string>
+    <string name="alarm_muted">アラームは消音中です</string>
     <string name="alarm_quiet">アラームの音量が小さくなっています</string>
-    <string name="check_alarm_sound">タップしてシステム設定を開き、調整後に画面をロックしてお試しください。</string>
+    <string name="check_alarm_sound">音量を上げ、画面をロックしてお試しください。</string>
     <string name="time_hours">時</string>
     <string name="time_minutes">分</string>
     <string name="time_keyboard">キーボードで入力</string>
     <string name="time_wheel">ホイールで選択</string>
-    <string name="invalid_time">時は %1$s、分は 00–59</string>
+    <string name="invalid_time">時は%1$s、分は00〜59で入力してください。</string>
     <string name="bedtime_check">就寝前の確認</string>
     <string name="bedtime_modes">おやすみモードと睡眠モード</string>
-    <string name="bedtime_modes_hint">夜間に使うすべてのモードでアラームを許可してください。すべての割り込みを禁止するとアラームも鳴りません。</string>
+    <string name="bedtime_modes_hint">夜間に使う各モードでアラームを許可してください。「サイレント」ではアラームも鳴りません。</string>
     <string name="bedtime_volume">アラームの音量</string>
-    <string name="bedtime_volume_hint">着信音は消したまま、アラームの音量を上げてください。</string>
+    <string name="bedtime_volume_hint">着信音とアラームの音量は別々に設定できます。</string>
     <string name="bedtime_try">テスト設定</string>
-    <string name="bedtime_trial_hint">次の画面では約2分後の時刻を提案します。時刻を確認し、保存して画面をロックしてください。チャレンジをクリアすると音が止まります。</string>
+    <string name="bedtime_trial_hint">試す時刻は約2分後です。時刻を確認し、保存して画面をロックします。チャレンジをクリアすると止まります。</string>
     <string name="privacy_policy">プライバシー</string>
     <string name="update_check">アップデートを確認</string>
-    <string name="update_detail">iRouse %1$s · 新しいバージョンを GitHub から自動でダウンロードしてインストールします</string>
-    <string name="update_checking">GitHub で最新版を確認中…</string>
-    <string name="update_progress">ダウンロードと検証中 · %1$d%%</string>
-    <string name="update_installing">検証済みの更新をインストール中です。アプリが閉じることがあります。</string>
-    <string name="update_current">最新バージョンです。</string>
-    <string name="update_network">GitHub に接続できません。通信環境を確認してください。</string>
-    <string name="update_invalid">検証に失敗したため、インストールを中止しました。</string>
-    <string name="update_other_signer">署名が異なるため更新できません。データ保護のため今のアプリを残してください。</string>
-    <string name="update_storage">空き容量を増やしてから再試行してください。</string>
-    <string name="update_permission">設定で iRouse からのインストールを許可してから、もう一度確認してください。</string>
-    <string name="update_install_failed">更新できませんでした。システムの案内を確認してください。</string>
-    <string name="update_wait">アラームや起床確認が近いか進行中です。終了後に更新してください。</string>
+    <string name="update_detail">バージョン%1$s・タップでGitHubから更新をダウンロードしてインストール</string>
+    <string name="update_checking">アップデートを確認中…</string>
+    <string name="update_progress">ダウンロード中・%1$d%%</string>
+    <string name="update_installing">インストール中です。iRouseが閉じる場合があります。</string>
+    <string name="update_current">iRouseは最新です。</string>
+    <string name="update_network">GitHubに接続できません。通信環境を確認してやり直してください。</string>
+    <string name="update_invalid">更新を確認できなかったため、インストールしませんでした。</string>
+    <string name="update_other_signer">署名が異なるため更新できません。削除するとアラームと履歴も消えます。</string>
+    <string name="update_storage">空き容量を増やしてからやり直してください。</string>
+    <string name="update_permission">設定でiRouseからのインストールを許可してください。</string>
+    <string name="update_install_failed">インストールが完了しませんでした。システムの案内を確認してやり直してください。</string>
+    <string name="update_wait">アラームや起床確認が終わってから更新してください。</string>
+    <string name="workdays_option">平日</string>
+    <string name="workdays_label">中国の勤務日</string>
+    <string name="workdays_hint">中国本土の%1$d〜%2$d年の祝日を除き、振替出勤日も鳴ります。その他の年は月〜金です。</string>
+    <string name="workdays_fallback">日程なし・月〜金に鳴ります</string>
+    <string name="saved_schedule">保存済みの予定</string>
 </resources>

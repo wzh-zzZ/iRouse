@@ -5,26 +5,26 @@
     <string name="nav_focus">Fokus</string>
     <string name="nav_records">Verlauf</string>
     <string name="channel_alarm">Weckalarme</string>
-    <string name="channel_check">Aufstehkontrolle</string>
+    <string name="channel_check">Aufstehen bestätigen</string>
     <string name="channel_timer">Fokustimer</string>
     <string name="channel_focus_end">Sitzung beendet</string>
-    <string name="alarm_starting">Wecker wird gestartet…</string>
-    <string name="ring_notification">Öffnen, um die Aufgabe zu lösen</string>
-    <string name="recheck_alarm">Zeit zum Aufstehen</string>
-    <string name="check_notification">Bestätige innerhalb einer Minute, dass du auf bist</string>
-    <string name="i_am_up">Ich bin auf</string>
+    <string name="alarm_starting">Der Wecker klingelt gleich</string>
+    <string name="ring_notification">Löse die Aufgabe, um den Wecker auszuschalten.</string>
+    <string name="recheck_alarm">Dein Wecker klingelt erneut</string>
+    <string name="check_notification">Bestätige innerhalb einer Minute, sonst klingelt der Wecker erneut.</string>
+    <string name="i_am_up">Ich bin wach</string>
     <string name="focus_paused">Fokus pausiert</string>
     <string name="focus_running">Fokus läuft</string>
     <string name="rest_running">Pause läuft</string>
     <string name="pause">Pausieren</string>
     <string name="resume">Fortsetzen</string>
-    <string name="focus_finished">Fokus beendet. Mach eine Pause.</string>
+    <string name="focus_finished">Zeit für eine Pause.</string>
     <string name="rest_finished">Pause beendet</string>
-    <string name="exact_access">Pünktliche Weckalarme erlauben</string>
+    <string name="exact_access">Exakte Wecker zulassen</string>
     <string name="notification_access">Mitteilungen erlauben</string>
-    <string name="fullscreen_access">Vollbildalarme auf dem Sperrbildschirm erlauben</string>
-    <string name="channel_access">Weckbenachrichtigungen aktivieren</string>
-    <string name="readiness_note">Bei deaktiviertem Vollbildalarm lässt sich der Wecker über die Mitteilung öffnen.</string>
+    <string name="fullscreen_access">Wecker im Vollbild anzeigen</string>
+    <string name="channel_access">Weckerbenachrichtigungen aktivieren</string>
+    <string name="readiness_note">Tippe auf die Mitteilung, falls der Wecker nicht im Vollbild erscheint.</string>
     <string name="next_alarm">Nächster Wecker</string>
     <string name="add_alarm">Wecker hinzufügen</string>
     <string name="edit_alarm">Wecker bearbeiten</string>
@@ -34,28 +34,28 @@
     <string name="repeat_label">Wiederholen</string>
     <string name="once">Einmal</string>
     <string name="daily">Täglich</string>
-    <string name="custom_days">Tage auswählen</string>
-    <string name="weekdays">Werktage</string>
+    <string name="custom_days">Eigene Tage</string>
+    <string name="weekdays">Mo.–Fr.</string>
     <string name="choose_day">Wähle mindestens einen Tag aus.</string>
     <string name="tone_label">Weckton</string>
-    <string name="gradual">Ansteigende Lautstärke</string>
-    <string name="gradual_hint">Erreicht die eingestellte Wecklautstärke nach 20 Sekunden.</string>
+    <string name="gradual">Langsam lauter</string>
+    <string name="gradual_hint">Erreicht nach 20 Sekunden die eingestellte Lautstärke.</string>
     <string name="vibration">Vibration</string>
     <string name="snooze">Schlummern</string>
-    <string name="snooze_hint">Einmalig um 5 Minuten verschieben.</string>
-    <string name="snooze_button">5 Min. schlummern</string>
-    <string name="recheck">Aufstehkontrolle</string>
+    <string name="snooze_hint">Einmal 5 Minuten länger schlafen.</string>
+    <string name="snooze_button">Noch 5 Minuten</string>
+    <string name="recheck">Aufstehen bestätigen</string>
     <string name="challenge">Aufgabe</string>
     <string name="challenge_math">Rechnen</string>
-    <string name="challenge_order">Zahlenfolge</string>
-    <string name="challenge_memory">Gedächtnis</string>
+    <string name="challenge_order">Reihenfolge</string>
+    <string name="challenge_memory">Merken</string>
     <string name="challenge_random">Zufällig</string>
     <string name="difficulty">Schwierigkeit</string>
     <string name="easy">Leicht</string>
     <string name="standard">Normal</string>
     <string name="hard">Schwer</string>
-    <string name="practice">Aufgabe testen</string>
-    <string name="practice_done">Übung geschafft</string>
+    <string name="practice">Ausprobieren</string>
+    <string name="practice_done">Übung beendet</string>
     <string name="save">Speichern</string>
     <string name="cancel">Abbrechen</string>
     <string name="close">Schließen</string>
@@ -63,7 +63,7 @@
     <string name="delete">Löschen</string>
     <string name="delete_alarm">Diesen Wecker löschen?</string>
     <string name="skip_next">Nächsten Wecker überspringen</string>
-    <string name="undo_skip">Übersprungenen Wecker wiederherstellen</string>
+    <string name="undo_skip">Überspringen rückgängig machen</string>
     <string name="enable_alarm">Wecker einschalten</string>
     <string name="disable_alarm">Wecker ausschalten</string>
     <string name="until_alarm">In %1$s</string>
@@ -74,33 +74,33 @@
     <string name="alarm_open">Aufgabe öffnen</string>
     <string name="tone_dawn">Morgenlicht</string>
     <string name="tone_orbit">Umlaufbahn</string>
-    <string name="tone_system">Systemweckton</string>
+    <string name="tone_system">Standardweckton</string>
     <string name="tone_builtins">Mitgelieferte Töne</string>
-    <string name="tone_files">Importierte Töne</string>
+    <string name="tone_files">Meine Töne</string>
     <string name="tone_import">Aus Dateien importieren</string>
-    <string name="tone_importing">Audiodatei wird geprüft…</string>
+    <string name="tone_importing">Ton wird geprüft…</string>
     <string name="tone_preview">%1$s anhören</string>
     <string name="tone_stop">Vorschau stoppen</string>
-    <string name="tone_use">Weckton verwenden</string>
+    <string name="tone_use">Ton verwenden</string>
     <string name="imported_tone">Importierter Weckton</string>
-    <string name="tone_limit">Diese Datei ist größer als 64 MB.</string>
-    <string name="tone_error">Die Audiodatei konnte nicht gelesen oder gespeichert werden.</string>
-    <string name="tone_invalid">Diese Datei enthält keinen abspielbaren Ton.</string>
+    <string name="tone_limit">Wähle eine Datei mit höchstens 64 MB.</string>
+    <string name="tone_error">Import fehlgeschlagen. Prüfe die Datei und den freien Speicher.</string>
+    <string name="tone_invalid">Wiedergabe nicht möglich. Wähle einen anderen Ton.</string>
     <string name="progress">%1$d von %2$d</string>
-    <string name="math_hint">Löse drei Rechenaufgaben, um den Wecker zu stoppen.</string>
-    <string name="order_hint">Tippe die Zahlen von 1 bis 6 der Reihe nach an.</string>
-    <string name="memory_hint">Merke dir diese Reihenfolge.</string>
-    <string name="memory_enter">Gib die Zahlen in der richtigen Reihenfolge ein.</string>
-    <string name="memory_reveal">Bereit zum Wiederholen</string>
+    <string name="math_hint">Löse 3 Aufgaben.</string>
+    <string name="order_hint">Tippe der Reihe nach auf 1 bis 6.</string>
+    <string name="memory_hint">Merke dir die Reihenfolge.</string>
+    <string name="memory_enter">Tippe die Zahlen in derselben Reihenfolge an.</string>
+    <string name="memory_reveal">Bereit</string>
     <string name="answer">Antwort</string>
-    <string name="check_answer">Antwort prüfen</string>
+    <string name="check_answer">Prüfen</string>
     <string name="try_again">Versuch es noch einmal.</string>
-    <string name="completed_challenge">Du bist auf</string>
+    <string name="completed_challenge">Aufgabe gelöst</string>
     <string name="finish_practice">Fertig</string>
     <string name="go_focus">Fokus starten</string>
-    <string name="check_title">Noch wach?</string>
-    <string name="check_hint">Bestätige, dass du auf bist, bevor der Wecker erneut klingelt.</string>
-    <string name="snooze_error">Für Schlummern müssen pünktliche Alarme erlaubt sein.</string>
+    <string name="check_title">Schon aufgestanden?</string>
+    <string name="check_hint">Bestätige, damit der Wecker nicht noch einmal klingelt.</string>
+    <string name="snooze_error">Erlaube exakte Wecker, um zu schlummern.</string>
     <string name="focus_title">Fokus</string>
     <string name="focus_work">Fokusdauer</string>
     <string name="focus_rest">Pausendauer</string>
@@ -110,11 +110,11 @@
     <string name="rest_start">Pause starten</string>
     <string name="rest_skip">Pause überspringen</string>
     <string name="end_session">Sitzung beenden</string>
-    <string name="end_confirm">Diese Sitzung beenden?</string>
+    <string name="end_confirm">Timer beenden?</string>
     <string name="minutes_input">Min.</string>
-    <string name="duration_invalid">Wähle 1–240 Minuten für Fokus und 1–120 Minuten für Pausen.</string>
-    <string name="choose_task">Aufgabe auswählen</string>
-    <string name="no_task">Keine Aufgabe</string>
+    <string name="duration_invalid">Wähle 1–240 Min. für den Fokus und 1–120 Min. für die Pause.</string>
+    <string name="choose_task">Aufgabe wählen</string>
+    <string name="no_task">Ohne Aufgabe</string>
     <string name="tasks">Aufgaben</string>
     <string name="add_task">Aufgabe hinzufügen</string>
     <string name="new_task">Neue Aufgabe</string>
@@ -129,84 +129,89 @@
     <string name="week">Letzte 7 Tage</string>
     <string name="focus_minutes">Fokusminuten</string>
     <string name="rounds">Abgeschlossene Runden</string>
-    <string name="task_breakdown">Zeit nach Aufgabe</string>
+    <string name="task_breakdown">Zeit je Aufgabe</string>
     <string name="alarm_history">Aufstehzeiten</string>
-    <string name="no_focus_history">Hier erscheinen deine Fokussitzungen.</string>
-    <string name="no_wake_history">Hier erscheinen deine Aufstehzeiten.</string>
+    <string name="no_focus_history">Nach deiner ersten Sitzung siehst du hier deine Fokuszeit.</string>
+    <string name="no_wake_history">Nach deiner Weckaufgabe siehst du hier den Sonnenaufgang.</string>
     <string name="challenge_time">Aufgabendauer</string>
     <string name="snoozes">Schlummerpausen</string>
-    <string name="alarm_idle">Es klingelt gerade kein Wecker.</string>
+    <string name="alarm_idle">Gerade klingelt kein Wecker.</string>
     <string name="duration_decimal_min">%1$s Min.</string>
     <string name="intro_time">Wann möchtest du aufstehen?</string>
-    <string name="intro_change_time">Uhrzeit ändern</string>
-    <string name="alarm_enable_hint">Aktiviere einen Wecker für deine nächste Weckzeit.</string>
+    <string name="intro_change_time">Zeit einstellen</string>
+    <string name="alarm_enable_hint">Schalte einen Wecker ein, um die nächste Weckzeit zu sehen.</string>
     <string name="rest_paused">Pause angehalten</string>
-    <string name="task_link_hint">Tippe zum Auswählen auf eine Aufgabe. Erneutes Tippen hebt die Auswahl auf.</string>
+    <string name="task_link_hint">Tippe auf eine Aufgabe, um sie auszuwählen. Tippe erneut, um sie abzuwählen.</string>
     <string name="delete_task">Diese Aufgabe löschen?</string>
-    <string name="intro_welcome_hint">Löse drei Rechenaufgaben oder beende ein Spiel, um den Wecker auszuschalten.</string>
+    <string name="intro_welcome_hint">Löse 3 Rechenaufgaben oder beende ein Spiel, um den Wecker auszuschalten.</string>
     <string name="more_options">Weitere Optionen</string>
-    <string name="disabled_note">Wecker aus. Nach dem Speichern in der Liste einschalten.</string>
-    <string name="exact_required">Für pünktliches Klingeln ist diese Berechtigung erforderlich.</string>
-    <string name="notification_reason">Öffne die Aufgabe beim Klingeln über die Benachrichtigung.</string>
-    <string name="recheck_hint">Nach 3 Minuten hast du eine Minute zum Bestätigen. Sonst klingelt der Wecker erneut.</string>
+    <string name="disabled_note">Der Wecker bleibt nach dem Sichern aus.</string>
+    <string name="exact_required">Diese Berechtigung ist nötig, damit der Wecker pünktlich klingelt.</string>
+    <string name="notification_reason">Tippe beim Klingeln auf die Mitteilung, um die Aufgabe zu öffnen.</string>
+    <string name="recheck_hint">Nach 3 Minuten wirst du gefragt, ob du aufgestanden bist. Ohne Antwort innerhalb einer Minute klingelt es erneut.</string>
     <string name="sky_scrub">Zum Einstellen wischen</string>
     <string name="time_earlier">5 Minuten früher</string>
     <string name="time_later">5 Minuten später</string>
     <string name="replay_dawn">Sonnenaufgang wiederholen</string>
-    <string name="wind_hint">Im Uhrzeigersinn</string>
-    <string name="wind_release">Loslassen</string>
+    <string name="wind_hint">Im Uhrzeigersinn drehen</string>
+    <string name="wind_release">Loslassen zum Starten</string>
     <string name="hello_morning">Guten Morgen · %1$s</string>
-    <string name="postmark">Stempeln</string>
+    <string name="postmark">Stempel setzen</string>
     <string name="postmark_again">Nochmal fliegen</string>
     <string name="postmark_done">Gestempelt</string>
     <string name="morning_prints">Morgenpost</string>
     <string name="send_plane">Papierflieger starten</string>
-    <string name="sky_secret">See wecken</string>
+    <string name="sky_secret">See antippen</string>
     <string-array name="morning_messages">
-        <item>Starte mit etwas, das du liebst.</item>
-        <item>Streck dich. Nimm dir einen Moment.</item>
-        <item>Lass etwas Platz für Neugier.</item>
-        <item>Vorhang auf. Weck auch dein Zimmer.</item>
-        <item>Nimm heute den schöneren Weg.</item>
-        <item>Der erste Schritt ist geschafft.</item>
-        <item>Geh heute mal einen neuen Weg.</item>
-        <item>Sag jemandem guten Morgen, den du vermisst.</item>
-        <item>Auch kleine Schritte bringen dich voran.</item>
-        <item>Gönn dir zehn ruhige Minuten.</item>
-        <item>Die erste Aufgabe ist geschafft.</item>
-        <item>Ein Schluck Wasser und los geht’s.</item>
-        <item>Heute gibt es hoffentlich was zu lachen.</item>
-        <item>Freu dich über eine Kleinigkeit.</item>
+        <item>Was gibt’s zum Frühstück?</item>
+        <item>Welche Farbe hat der Himmel heute?</item>
+        <item>Weißt du noch, was du geträumt hast?</item>
+        <item>Streck dich. Noch ein bisschen.</item>
+        <item>Welches Lied hörst du heute zuerst?</item>
+        <item>Mach das Fenster auf. Wer ist schon wach?</item>
+        <item>Wem möchtest du guten Morgen sagen?</item>
+        <item>Heute mal einen anderen Weg nehmen?</item>
+        <item>Erst mal einen Schluck Wasser.</item>
+        <item>Wem würdest du diesen Sonnenaufgang schicken?</item>
+        <item>Erst mal einen Fuß aus dem Bett.</item>
+        <item>Worauf freust du dich heute?</item>
+        <item>Hörst du die Vögel?</item>
+        <item>Noch einmal den Sonnenaufgang ansehen?</item>
     </string-array>
-    <string name="dnd_blocked">„Bitte nicht stören“ blockiert den Weckton</string>
-    <string name="dnd_unknown">Wecker unter „Bitte nicht stören“ prüfen</string>
-    <string name="alarm_muted">Weckton stummgeschaltet</string>
-    <string name="alarm_quiet">Weckton sehr leise</string>
-    <string name="check_alarm_sound">Systemeinstellungen öffnen und den Wecker danach bei gesperrtem Bildschirm testen.</string>
+    <string name="dnd_blocked">„Nicht stören“ schaltet Wecker stumm</string>
+    <string name="dnd_unknown">Prüfe, ob „Nicht stören“ Wecker zulässt</string>
+    <string name="alarm_muted">Wecker sind stumm</string>
+    <string name="alarm_quiet">Wecker ist leise</string>
+    <string name="check_alarm_sound">Stelle den Wecker lauter und teste ihn bei gesperrtem Bildschirm.</string>
     <string name="time_hours">Stunde</string>
     <string name="time_minutes">Minute</string>
     <string name="time_keyboard">Zeit eingeben</string>
     <string name="time_wheel">Drehräder</string>
-    <string name="invalid_time">Stunden %1$s · Minuten 00–59</string>
+    <string name="invalid_time">Gib %1$s für Stunden und 00–59 für Minuten ein.</string>
     <string name="bedtime_check">Vor dem Schlafen</string>
     <string name="bedtime_modes">Nicht stören und Schlafenszeit</string>
     <string name="bedtime_modes_hint">Erlaube Wecker in jedem Nachtmodus. Bei völliger Stille bleiben auch Wecker stumm.</string>
     <string name="bedtime_volume">Weckerlautstärke</string>
-    <string name="bedtime_volume_hint">Stelle den Wecker lauter. Anrufe können stumm bleiben.</string>
+    <string name="bedtime_volume_hint">Wecker und Anrufe haben getrennte Lautstärken.</string>
     <string name="bedtime_try">Test einstellen</string>
-    <string name="bedtime_trial_hint">Im nächsten Schritt wird eine Zeit in etwa zwei Minuten vorgeschlagen. Prüfe die Uhrzeit, speichere und sperre den Bildschirm. Löse die Aufgabe, um den Wecker zu stoppen.</string>
+    <string name="bedtime_trial_hint">Der Test ist für etwa 2 Minuten später geplant. Prüfe die Zeit, sichere und sperre den Bildschirm. Löse die Aufgabe zum Ausschalten.</string>
     <string name="privacy_policy">Datenschutz</string>
     <string name="update_check">Nach Updates suchen</string>
-    <string name="update_detail">iRouse %1$s · Neue Versionen von GitHub automatisch laden und installieren</string>
-    <string name="update_checking">Suche auf GitHub…</string>
-    <string name="update_progress">Laden und Prüfen · %1$d %%</string>
-    <string name="update_installing">Geprüftes Update wird installiert. Die App kann sich schließen.</string>
-    <string name="update_current">Die Version ist aktuell.</string>
-    <string name="update_network">GitHub ist nicht erreichbar. Prüfe deine Verbindung.</string>
-    <string name="update_invalid">Prüfung fehlgeschlagen. Die Installation wurde gestoppt.</string>
-    <string name="update_other_signer">Die Signaturen unterscheiden sich. Behalte die App, um deine Daten zu schützen.</string>
-    <string name="update_storage">Gib Speicherplatz frei und versuche es erneut.</string>
-    <string name="update_permission">Erlaube in den Einstellungen Installationen von iRouse und prüfe erneut.</string>
-    <string name="update_install_failed">Nicht installiert. Beachte die Systemhinweise und versuche es erneut.</string>
-    <string name="update_wait">Ein Wecker oder eine Aufstehkontrolle läuft oder steht bevor. Bitte danach aktualisieren.</string>
+    <string name="update_detail">Version %1$s · Tippen, um Updates von GitHub zu laden und zu installieren</string>
+    <string name="update_checking">Updates werden gesucht…</string>
+    <string name="update_progress">Download · %1$d %%</string>
+    <string name="update_installing">Installation läuft. iRouse wird eventuell geschlossen.</string>
+    <string name="update_current">iRouse ist auf dem neuesten Stand.</string>
+    <string name="update_network">GitHub ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="update_invalid">Das Update konnte nicht geprüft werden und wurde nicht installiert.</string>
+    <string name="update_other_signer">Die Signaturen stimmen nicht überein. Eine Deinstallation löscht Wecker und Verlauf.</string>
+    <string name="update_storage">Schaffe Speicherplatz und versuche es erneut.</string>
+    <string name="update_permission">Erlaube iRouse in den Einstellungen, Apps zu installieren.</string>
+    <string name="update_install_failed">Installation nicht abgeschlossen. Prüfe den Systemhinweis und versuche es erneut.</string>
+    <string name="update_wait">Warte mit dem Update, bis der Wecker oder die Aufstehbestätigung erledigt ist.</string>
+    <string name="workdays_option">Arbeitstage</string>
+    <string name="workdays_label">Arbeitstage in China</string>
+    <string name="workdays_hint">Festlandchina, %1$d–%2$d. Ohne Feiertage, mit Nachholarbeitstagen. Sonst Mo.–Fr.</string>
+    <string name="workdays_fallback">Kein Kalender · Mo.–Fr.</string>
+    <string name="saved_schedule">Gespeicherter Plan</string>
 </resources>

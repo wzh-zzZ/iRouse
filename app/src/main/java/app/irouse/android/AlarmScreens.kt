@@ -1,13 +1,22 @@
 package app.irouse.android
 
+import android.app.LocaleManager
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.icu.text.MeasureFormat
+import android.icu.util.Measure
+import android.icu.util.MeasureUnit
+import android.os.Build
 import android.text.format.DateFormat
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.flow.flow
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -88,15 +97,24 @@ import kotlinx.coroutines.launch
 
 @Composable
 internal fun minuteNow(): Long {
-    val now by remember {
-        flow {
-            while (true) {
-                val at = System.currentTimeMillis()
-                emit(at)
-                delay(60_000L - at % 60_000L)
+    val context = LocalContext.current
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LifecycleStartEffect(context) {
+        val clock = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                now = System.currentTimeMillis()
             }
         }
-    }.collectAsStateWithLifecycle(System.currentTimeMillis())
+        val events = IntentFilter().apply {
+            addAction(Intent.ACTION_TIME_TICK)
+            addAction(Intent.ACTION_TIME_CHANGED)
+            addAction(Intent.ACTION_DATE_CHANGED)
+            addAction(Intent.ACTION_TIMEZONE_CHANGED)
+        }
+        ContextCompat.registerReceiver(context, clock, events, ContextCompat.RECEIVER_NOT_EXPORTED)
+        now = System.currentTimeMillis()
+        onStopOrDispose { context.unregisterReceiver(clock) }
+    }
     return now
 }
 
@@ -207,7 +225,7 @@ fun AlarmsHome(
                                 style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                         }
                         if (!labels[alarm.id].isNullOrBlank()) Label(title)
-                        Caption(listOf(repeatText(alarm.days), stringResource(challengeKey(alarm.options.challenge)))
+                        Caption(listOf(repeatText(alarm), stringResource(challengeKey(alarm.options.challenge)))
                             .joinToString(" · "))
                         if (hero) Spacer(Modifier.height(landscape - 22.dp))
                     }
@@ -255,6 +273,7 @@ fun AlarmEditor(
         mutableIntStateOf(when (alarm?.days ?: 0) {
             0 -> 0
             AlarmCalendar.EVERY_DAY -> 1
+            AlarmCalendar.CHINA_WORKDAYS -> 3
             else -> 2
         })
     }
@@ -275,6 +294,7 @@ fun AlarmEditor(
     val repeat = when (mode) {
         0 -> 0
         1 -> AlarmCalendar.EVERY_DAY
+        3 -> AlarmCalendar.CHINA_WORKDAYS
         else -> days
     }
     val draft = (alarm ?: WakeAlarm(hour = hour, minute = minute)).copy(
@@ -373,7 +393,21 @@ fun AlarmEditor(
                         Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             SettingLabel(stringResource(R.string.repeat_label), R.drawable.ic_repeat)
-                            Segments(listOf(R.string.once, R.string.daily, R.string.custom_days).map { stringResource(it) }, mode) { mode = it }
+                            val showWorkdays = showChinaWorkdays()
+                            val choices = buildList {
+                                add(R.string.once)
+                                add(R.string.daily)
+                                add(R.string.custom_days)
+                                if (showWorkdays) add(R.string.workdays_option)
+                                else if (alarm?.days == AlarmCalendar.CHINA_WORKDAYS || mode == 3) {
+                                    // Keep the existing selection when editing after a language change.
+                                    add(R.string.saved_schedule)
+                                }
+                            }
+                            Segments(choices.map { stringResource(it) }, mode) { mode = it }
+                            AnimatedVisibility(mode == 3 && showWorkdays) {
+                                Caption(stringResource(R.string.workdays_hint, ChinaWorkdays.FIRST_YEAR, ChinaWorkdays.LAST_YEAR))
+                            }
                             AnimatedVisibility(mode == 2) {
                                 Column {
                                     DayButtons(days) { days = days xor it }
@@ -663,14 +697,40 @@ private fun scheduleDay(at: Long, now: Long): String {
 @Composable
 private fun shortDuration(ms: Long): String {
     val minutes = ((ms + 59_999) / 60_000).coerceAtLeast(1)
+    if (minutes >= 1440) {
+        val locale = LocalConfiguration.current.locales[0]
+        val format = remember(locale) { MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.SHORT) }
+        val units = buildList {
+            add(Measure(minutes / 1440, MeasureUnit.DAY))
+            if (minutes / 60 % 24 != 0L) add(Measure(minutes / 60 % 24, MeasureUnit.HOUR))
+            if (minutes % 60 != 0L) add(Measure(minutes % 60, MeasureUnit.MINUTE))
+        }
+        return format.formatMeasures(*units.toTypedArray())
+    }
     return if (minutes < 60) stringResource(R.string.duration_min, minutes)
     else stringResource(R.string.duration_hour_min, minutes / 60, minutes % 60)
 }
 
 @Composable
-private fun repeatText(days: Int): String = when (days) {
+private fun showChinaWorkdays(): Boolean {
+    val locale = LocalConfiguration.current.locales[0]
+    if (Build.VERSION.SDK_INT >= 33) {
+        val manager = LocalContext.current.getSystemService(LocaleManager::class.java)
+        if (manager != null) return ChinaWorkdays.visible(manager.systemLocales[0], manager.applicationLocales[0])
+    }
+    return ChinaWorkdays.visible(locale, null)
+}
+
+@Composable
+private fun repeatText(alarm: WakeAlarm): String = when (val days = alarm.days) {
     0 -> stringResource(R.string.once)
     AlarmCalendar.EVERY_DAY -> stringResource(R.string.daily)
+    AlarmCalendar.CHINA_WORKDAYS -> when {
+        alarm.enabled && alarm.nextDay != Long.MIN_VALUE &&
+            !ChinaWorkdays.covered(java.time.LocalDate.ofEpochDay(alarm.nextDay)) -> stringResource(R.string.workdays_fallback)
+        showChinaWorkdays() -> stringResource(R.string.workdays_label)
+        else -> stringResource(R.string.saved_schedule)
+    }
     31 -> stringResource(R.string.weekdays)
     else -> DayOfWeek.entries.filter { days and AlarmCalendar.mask(it) != 0 }.joinToString(" · ") {
         it.getDisplayName(TextStyle.SHORT, Locale.getDefault())

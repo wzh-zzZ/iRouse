@@ -57,6 +57,41 @@ class WorkflowTest {
     }
 
     @Test
+    fun storedWorkdayAlarmKeepsItsScheduleThroughRestoreAndEdits() = runBlocking {
+        val clock = DeviceAlarm(context)
+        val wake = Room.inMemoryDatabaseBuilder(context, WakeDatabase::class.java).build()
+        val personal = Room.inMemoryDatabaseBuilder(context, PersonalDatabase::class.java).build()
+        val engine = WakeEngine(context, wake, personal::dao, clock, Alerts(context, clock))
+        val id = 100_000_007L
+        try {
+            val time = ZonedDateTime.now().plusHours(3)
+            val alarm = WakeAlarm(id = id, hour = time.hour, minute = time.minute, days = AlarmCalendar.CHINA_WORKDAYS)
+            engine.dao.insert(alarm)
+            engine.save(alarm, "Work")
+            val saved = engine.dao.alarm(id)!!
+            assertTrue(saved.enabled && saved.nextAt > System.currentTimeMillis())
+            assertTrue(ChinaWorkdays.includes(java.time.LocalDate.ofEpochDay(saved.nextDay)))
+            engine.skip(saved)
+            val skipped = engine.dao.alarm(id)!!
+            assertTrue(skipped.nextAt > saved.nextAt)
+            engine.restore(false, zoneChanged = true)
+            assertEquals(skipped, engine.dao.alarm(id))
+            engine.save(skipped, "Office")
+            engine.undoSkip(skipped)
+            assertEquals(saved, engine.dao.alarm(id))
+            engine.enable(saved, false)
+            engine.enable(saved, true)
+            assertEquals(saved, engine.dao.alarm(id))
+            engine.delete(saved)
+            assertNull(engine.dao.alarm(id))
+        } finally {
+            clock.cancel(Event.ALARM, id.toString())
+            personal.close()
+            wake.close()
+        }
+    }
+
+    @Test
     fun skipAndUndoRejectStaleCommandsAndPreserveNewerEdits() = runBlocking {
         val clock = DeviceAlarm(context)
         val wake = Room.inMemoryDatabaseBuilder(context, WakeDatabase::class.java).build()

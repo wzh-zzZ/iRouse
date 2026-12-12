@@ -138,6 +138,8 @@ data class Occurrence(val at: Long, val day: Long)
 
 object AlarmCalendar {
     const val EVERY_DAY = 127
+    // Values 1..127 are weekday masks. This separate mode never changes a saved mask.
+    const val CHINA_WORKDAYS = 1 shl 7
     fun mask(day: DayOfWeek): Int = 1 shl (day.value - 1)
     private fun time(alarm: WakeAlarm) = LocalTime.of(alarm.hour, alarm.minute)
     private fun occurrence(alarm: WakeAlarm, date: LocalDate, zone: ZoneId) =
@@ -162,7 +164,10 @@ object AlarmCalendar {
         // A clock rollback can put both the last and skipped dates ahead of us.
         // Even a weekly alarm must always reach a third candidate.
         return (0L..21L).asSequence().map { today.plusDays(it) }
-            .filter { alarm.days and mask(it.dayOfWeek) != 0 }
+            .filter { day ->
+                if (alarm.days == CHINA_WORKDAYS) ChinaWorkdays.includes(day)
+                else alarm.days and mask(day.dayOfWeek) != 0
+            }
             .filter { it.toEpochDay() != alarm.skippedDay && it.toEpochDay() != alarm.lastDay }
             .map { occurrence(alarm, it, zone) }
             .firstOrNull { it.at > now }

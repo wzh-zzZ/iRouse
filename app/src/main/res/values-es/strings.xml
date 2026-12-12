@@ -5,26 +5,26 @@
     <string name="nav_focus">Enfoque</string>
     <string name="nav_records">Historial</string>
     <string name="channel_alarm">Alarmas de despertar</string>
-    <string name="channel_check">Comprobación de despertar</string>
+    <string name="channel_check">Confirmar al despertar</string>
     <string name="channel_timer">Temporizador de enfoque</string>
     <string name="channel_focus_end">Sesión terminada</string>
-    <string name="alarm_starting">Iniciando alarma…</string>
-    <string name="ring_notification">Abre la app para completar el reto</string>
-    <string name="recheck_alarm">Es hora de levantarse</string>
-    <string name="check_notification">Confirma en un minuto que te has levantado</string>
+    <string name="alarm_starting">La alarma está a punto de sonar</string>
+    <string name="ring_notification">Completa el reto para apagar la alarma.</string>
+    <string name="recheck_alarm">La alarma vuelve a sonar</string>
+    <string name="check_notification">Confirma en un minuto o la alarma volverá a sonar.</string>
     <string name="i_am_up">Ya me levanté</string>
-    <string name="focus_paused">Enfoque en pausa</string>
+    <string name="focus_paused">Sesión en pausa</string>
     <string name="focus_running">Enfoque en curso</string>
     <string name="rest_running">En descanso</string>
     <string name="pause">Pausar</string>
     <string name="resume">Reanudar</string>
-    <string name="focus_finished">Terminó la sesión. Tómate un descanso.</string>
+    <string name="focus_finished">Es hora de descansar.</string>
     <string name="rest_finished">Descanso terminado</string>
     <string name="exact_access">Permitir alarmas exactas</string>
     <string name="notification_access">Permitir notificaciones</string>
-    <string name="fullscreen_access">Permitir alertas de pantalla bloqueada</string>
-    <string name="channel_access">Activar notificaciones de despertar</string>
-    <string name="readiness_note">Si las alertas de pantalla completa están desactivadas, abre la alarma desde su notificación.</string>
+    <string name="fullscreen_access">Mostrar alarmas a pantalla completa</string>
+    <string name="channel_access">Activar los avisos del despertador</string>
+    <string name="readiness_note">Si la alarma no ocupa toda la pantalla, toca la notificación.</string>
     <string name="next_alarm">Próxima alarma</string>
     <string name="add_alarm">Añadir alarma</string>
     <string name="edit_alarm">Editar alarma</string>
@@ -35,35 +35,35 @@
     <string name="once">Una vez</string>
     <string name="daily">Todos los días</string>
     <string name="custom_days">Elegir días</string>
-    <string name="weekdays">Entre semana</string>
+    <string name="weekdays">De lunes a viernes</string>
     <string name="choose_day">Elige al menos un día.</string>
     <string name="tone_label">Tono</string>
     <string name="gradual">Volumen gradual</string>
-    <string name="gradual_hint">Alcanza el volumen configurado en 20 segundos.</string>
+    <string name="gradual_hint">Alcanza el volumen elegido en 20 segundos.</string>
     <string name="vibration">Vibración</string>
     <string name="snooze">Posponer</string>
-    <string name="snooze_hint">Un solo aplazamiento de 5 minutos.</string>
-    <string name="snooze_button">Posponer 5 min</string>
-    <string name="recheck">Comprobación de despertar</string>
+    <string name="snooze_hint">Pospón la alarma 5 minutos una sola vez.</string>
+    <string name="snooze_button">5 minutos más</string>
+    <string name="recheck">Confirmar al despertar</string>
     <string name="challenge">Reto</string>
     <string name="challenge_math">Cálculo</string>
-    <string name="challenge_order">Orden numérico</string>
+    <string name="challenge_order">En orden</string>
     <string name="challenge_memory">Memoria</string>
     <string name="challenge_random">Al azar</string>
     <string name="difficulty">Dificultad</string>
     <string name="easy">Fácil</string>
     <string name="standard">Normal</string>
     <string name="hard">Difícil</string>
-    <string name="practice">Probar reto</string>
-    <string name="practice_done">Práctica completada</string>
+    <string name="practice">Probar</string>
+    <string name="practice_done">Práctica terminada</string>
     <string name="save">Guardar</string>
     <string name="cancel">Cancelar</string>
     <string name="close">Cerrar</string>
     <string name="back">Atrás</string>
     <string name="delete">Eliminar</string>
     <string name="delete_alarm">¿Eliminar esta alarma?</string>
-    <string name="skip_next">Omitir próxima alarma</string>
-    <string name="undo_skip">Restaurar alarma omitida</string>
+    <string name="skip_next">Omitir la próxima alarma</string>
+    <string name="undo_skip">Deshacer omisión</string>
     <string name="enable_alarm">Activar alarma</string>
     <string name="disable_alarm">Desactivar alarma</string>
     <string name="until_alarm">En %1$s</string>
@@ -74,33 +74,33 @@
     <string name="alarm_open">Abrir reto</string>
     <string name="tone_dawn">Amanecer</string>
     <string name="tone_orbit">Órbita</string>
-    <string name="tone_system">Tono de alarma del sistema</string>
+    <string name="tone_system">Tono de alarma predeterminado</string>
     <string name="tone_builtins">Tonos incluidos</string>
-    <string name="tone_files">Audio importado</string>
+    <string name="tone_files">Mis sonidos</string>
     <string name="tone_import">Importar desde archivos</string>
-    <string name="tone_importing">Comprobando el audio…</string>
+    <string name="tone_importing">Comprobando el sonido…</string>
     <string name="tone_preview">Escuchar %1$s</string>
     <string name="tone_stop">Detener muestra</string>
-    <string name="tone_use">Usar tono</string>
+    <string name="tone_use">Usar sonido</string>
     <string name="imported_tone">Tono importado</string>
-    <string name="tone_limit">El archivo supera los 64 MB.</string>
-    <string name="tone_error">No se pudo leer ni guardar el archivo de audio.</string>
-    <string name="tone_invalid">El archivo no contiene audio reproducible.</string>
+    <string name="tone_limit">Elige un archivo de hasta 64 MB.</string>
+    <string name="tone_error">No se pudo importar. Revisa el archivo y el espacio disponible.</string>
+    <string name="tone_invalid">No se puede reproducir. Elige otro sonido.</string>
     <string name="progress">%1$d de %2$d</string>
-    <string name="math_hint">Resuelve tres cálculos para detener la alarma.</string>
-    <string name="order_hint">Toca los números del 1 al 6 en orden.</string>
-    <string name="memory_hint">Memoriza esta secuencia.</string>
-    <string name="memory_enter">Repite la secuencia en orden.</string>
-    <string name="memory_reveal">Listo para repetir</string>
+    <string name="math_hint">Resuelve 3 operaciones.</string>
+    <string name="order_hint">Toca del 1 al 6 en orden.</string>
+    <string name="memory_hint">Recuerda el orden.</string>
+    <string name="memory_enter">Toca los números en el mismo orden.</string>
+    <string name="memory_reveal">Listo</string>
     <string name="answer">Respuesta</string>
-    <string name="check_answer">Comprobar respuesta</string>
-    <string name="try_again">Vuelve a intentarlo.</string>
-    <string name="completed_challenge">Ya estás en pie</string>
+    <string name="check_answer">Comprobar</string>
+    <string name="try_again">Inténtalo de nuevo.</string>
+    <string name="completed_challenge">Reto completado</string>
     <string name="finish_practice">Listo</string>
     <string name="go_focus">Empezar a enfocarme</string>
-    <string name="check_title">¿Sigues despierto?</string>
-    <string name="check_hint">Confirma que te has levantado antes de que vuelva a sonar la alarma.</string>
-    <string name="snooze_error">Para posponer, permite las alarmas exactas.</string>
+    <string name="check_title">¿Te has levantado?</string>
+    <string name="check_hint">Confirma para que la alarma no vuelva a sonar.</string>
+    <string name="snooze_error">Permite alarmas exactas para posponer la alarma.</string>
     <string name="focus_title">Enfoque</string>
     <string name="focus_work">Tiempo de enfoque</string>
     <string name="focus_rest">Tiempo de descanso</string>
@@ -110,9 +110,9 @@
     <string name="rest_start">Iniciar descanso</string>
     <string name="rest_skip">Omitir descanso</string>
     <string name="end_session">Finalizar sesión</string>
-    <string name="end_confirm">¿Finalizar esta sesión?</string>
+    <string name="end_confirm">¿Finalizar el temporizador?</string>
     <string name="minutes_input">min</string>
-    <string name="duration_invalid">Elige entre 1 y 240 minutos de enfoque, y entre 1 y 120 minutos de descanso.</string>
+    <string name="duration_invalid">Elige entre 1 y 240 min de concentración y entre 1 y 120 min de descanso.</string>
     <string name="choose_task">Elegir tarea</string>
     <string name="no_task">Sin tarea</string>
     <string name="tasks">Pendientes</string>
@@ -131,82 +131,87 @@
     <string name="rounds">Rondas completadas</string>
     <string name="task_breakdown">Tiempo por tarea</string>
     <string name="alarm_history">Despertares</string>
-    <string name="no_focus_history">Aquí aparecerán tus sesiones de enfoque.</string>
-    <string name="no_wake_history">Aquí aparecerán tus despertares.</string>
+    <string name="no_focus_history">Aquí verás tu tiempo de concentración tras la primera sesión.</string>
+    <string name="no_wake_history">Tras el reto del despertador, podrás volver a ver el amanecer aquí.</string>
     <string name="challenge_time">Tiempo del reto</string>
     <string name="snoozes">Aplazamientos</string>
-    <string name="alarm_idle">No está sonando ninguna alarma.</string>
+    <string name="alarm_idle">No hay ninguna alarma sonando.</string>
     <string name="duration_decimal_min">%1$s min</string>
-    <string name="intro_time">¿A qué hora quieres levantarte?</string>
-    <string name="intro_change_time">Cambiar hora</string>
-    <string name="alarm_enable_hint">Activa una alarma para programar tu próximo despertar.</string>
+    <string name="intro_time">¿A qué hora te levantas?</string>
+    <string name="intro_change_time">Ajustar hora</string>
+    <string name="alarm_enable_hint">Activa una alarma para ver cuándo sonará.</string>
     <string name="rest_paused">Descanso en pausa</string>
-    <string name="task_link_hint">Toca el nombre de una tarea para seleccionarla y vuelve a tocarlo para quitar la selección.</string>
+    <string name="task_link_hint">Toca una tarea para seleccionarla. Vuelve a tocarla para desmarcarla.</string>
     <string name="delete_task">¿Eliminar esta tarea?</string>
-    <string name="intro_welcome_hint">Resuelve tres operaciones o completa un juego para apagar la alarma.</string>
+    <string name="intro_welcome_hint">Resuelve 3 operaciones o termina un juego para apagar la alarma.</string>
     <string name="more_options">Más opciones</string>
-    <string name="disabled_note">Alarma desactivada. Actívala en la lista después de guardar.</string>
-    <string name="exact_required">Se necesita permiso para que suene a tiempo.</string>
-    <string name="notification_reason">Abre el reto desde la notificación cuando suene la alarma.</string>
-    <string name="recheck_hint">Tras 3 minutos tendrás un minuto para confirmar. Si no lo haces, sonará otra vez.</string>
+    <string name="disabled_note">La alarma seguirá desactivada al guardar.</string>
+    <string name="exact_required">Permite que la alarma suene a tiempo.</string>
+    <string name="notification_reason">Cuando suene la alarma, toca la notificación para abrir el reto.</string>
+    <string name="recheck_hint">A los 3 minutos se te preguntará si te has levantado. Si no respondes en un minuto, la alarma volverá a sonar.</string>
     <string name="sky_scrub">Desliza para ajustar la hora</string>
     <string name="time_earlier">5 minutos antes</string>
     <string name="time_later">5 minutos después</string>
     <string name="replay_dawn">Volver a ver el amanecer</string>
-    <string name="wind_hint">Gira en círculo</string>
-    <string name="wind_release">Suelta para iniciar</string>
+    <string name="wind_hint">Gira a la derecha</string>
+    <string name="wind_release">Suelta para empezar</string>
     <string name="hello_morning">Buenos días · %1$s</string>
-    <string name="postmark">Sellar</string>
+    <string name="postmark">Poner sello</string>
     <string name="postmark_again">Otro vuelo</string>
-    <string name="postmark_done">Sellada</string>
+    <string name="postmark_done">Sello puesto</string>
     <string name="morning_prints">Postales del amanecer</string>
     <string name="send_plane">Lanzar un avión de papel</string>
-    <string name="sky_secret">Despertar el lago</string>
+    <string name="sky_secret">Tocar el lago</string>
     <string-array name="morning_messages">
-        <item>Empieza por algo que te guste.</item>
-        <item>Estírate. Regálate un momento.</item>
-        <item>Deja sitio para la curiosidad.</item>
-        <item>Abre las cortinas y despierta la habitación.</item>
-        <item>Hoy toma el camino más bonito.</item>
-        <item>Ya diste el primer paso.</item>
-        <item>Prueba una calle que no conozcas.</item>
-        <item>Da los buenos días a alguien que extrañes.</item>
-        <item>Paso a paso, sigues avanzando.</item>
-        <item>Reserva diez minutos de calma para ti.</item>
-        <item>Primera tarea del día cumplida.</item>
-        <item>Un sorbo de agua y a descubrir el día.</item>
-        <item>Ojalá hoy te rías a carcajadas.</item>
-        <item>Disfruta de algo pequeño.</item>
+        <item>¿Qué hay de desayuno?</item>
+        <item>¿De qué color está el cielo?</item>
+        <item>¿Recuerdas lo que soñaste?</item>
+        <item>Estírate. Un poco más.</item>
+        <item>¿Con qué canción empieza el día?</item>
+        <item>Abre la ventana. ¿Quién se ha levantado ya?</item>
+        <item>Dale los buenos días a alguien a quien echas de menos.</item>
+        <item>¿Y si hoy vas por otro camino?</item>
+        <item>Primero, un sorbo de agua.</item>
+        <item>¿A quién le mandarías este amanecer?</item>
+        <item>Para empezar, un pie fuera de la cama.</item>
+        <item>¿Qué te hace ilusión hoy?</item>
+        <item>¿Oyes los pájaros?</item>
+        <item>¿Vemos el amanecer otra vez?</item>
     </string-array>
-    <string name="dnd_blocked">No molestar silencia las alarmas</string>
-    <string name="dnd_unknown">Revisa las alarmas en No molestar</string>
+    <string name="dnd_blocked">No molestar ha silenciado las alarmas</string>
+    <string name="dnd_unknown">Comprueba si No molestar permite alarmas</string>
     <string name="alarm_muted">Alarmas silenciadas</string>
     <string name="alarm_quiet">Volumen de alarma bajo</string>
-    <string name="check_alarm_sound">Abre los ajustes del sistema y prueba la alarma con la pantalla bloqueada.</string>
+    <string name="check_alarm_sound">Sube el volumen de la alarma y pruébala con la pantalla bloqueada.</string>
     <string name="time_hours">Hora</string>
     <string name="time_minutes">Minuto</string>
     <string name="time_keyboard">Usar teclado</string>
     <string name="time_wheel">Usar ruedas</string>
-    <string name="invalid_time">Horas %1$s · Minutos 00–59</string>
+    <string name="invalid_time">Introduce %1$s para la hora y 00–59 para los minutos.</string>
     <string name="bedtime_check">Antes de dormir</string>
     <string name="bedtime_modes">No molestar y Descanso</string>
-    <string name="bedtime_modes_hint">Permite las alarmas en cada modo nocturno. El silencio total también silencia las alarmas.</string>
+    <string name="bedtime_modes_hint">Permite alarmas en cada modo nocturno. El silencio total también las silencia.</string>
     <string name="bedtime_volume">Volumen de alarmas</string>
-    <string name="bedtime_volume_hint">Sube el volumen de las alarmas. Las llamadas pueden seguir en silencio.</string>
+    <string name="bedtime_volume_hint">Puedes ajustar por separado el volumen de las alarmas y el de las llamadas.</string>
     <string name="bedtime_try">Configurar prueba</string>
-    <string name="bedtime_trial_hint">La siguiente pantalla propone una alarma para dentro de unos dos minutos. Comprueba la hora, guarda y bloquea la pantalla. Supera el reto para detener la alarma.</string>
+    <string name="bedtime_trial_hint">La prueba está prevista para dentro de unos 2 minutos. Revisa la hora, guarda y bloquea la pantalla. Completa el reto para apagarla.</string>
     <string name="privacy_policy">Privacidad</string>
     <string name="update_check">Buscar actualizaciones</string>
-    <string name="update_detail">iRouse %1$s · Descarga e instalación automáticas desde GitHub</string>
-    <string name="update_checking">Buscando en GitHub…</string>
-    <string name="update_progress">Descarga y verificación · %1$d %%</string>
-    <string name="update_installing">Instalando la versión verificada. La aplicación puede cerrarse.</string>
-    <string name="update_current">Ya tienes la última versión.</string>
-    <string name="update_network">No se pudo conectar con GitHub. Comprueba tu conexión.</string>
-    <string name="update_invalid">Error de verificación. Instalación cancelada.</string>
-    <string name="update_other_signer">La firma no coincide. Conserva la aplicación para mantener tus datos.</string>
+    <string name="update_detail">Versión %1$s · Toca para descargar e instalar actualizaciones de GitHub</string>
+    <string name="update_checking">Buscando actualizaciones…</string>
+    <string name="update_progress">Descargando · %1$d %%</string>
+    <string name="update_installing">Instalando. Es posible que iRouse se cierre.</string>
+    <string name="update_current">iRouse está al día.</string>
+    <string name="update_network">No se pudo conectar con GitHub. Revisa la conexión e inténtalo de nuevo.</string>
+    <string name="update_invalid">No se pudo verificar la actualización. No se ha instalado.</string>
+    <string name="update_other_signer">Las firmas no coinciden. Si desinstalas la app, se borrarán las alarmas y el historial.</string>
     <string name="update_storage">Libera espacio y vuelve a intentarlo.</string>
-    <string name="update_permission">Permite las instalaciones desde iRouse en los ajustes y vuelve a buscar.</string>
-    <string name="update_install_failed">No se completó la instalación. Revisa los avisos del sistema.</string>
-    <string name="update_wait">Hay una alarma o una confirmación de despertar activa o inminente. Actualiza después.</string>
+    <string name="update_permission">Permite que iRouse instale aplicaciones en Ajustes.</string>
+    <string name="update_install_failed">No se completó la instalación. Revisa el aviso del sistema y vuelve a intentarlo.</string>
+    <string name="update_wait">Espera a que termine la alarma o la confirmación antes de actualizar.</string>
+    <string name="workdays_option">Laborables</string>
+    <string name="workdays_label">Laborables en China</string>
+    <string name="workdays_hint">China continental, %1$d–%2$d. Omite festivos e incluye los días de recuperación. Los demás años, de lunes a viernes.</string>
+    <string name="workdays_fallback">Sin calendario · lun. a vie.</string>
+    <string name="saved_schedule">Horario guardado</string>
 </resources>

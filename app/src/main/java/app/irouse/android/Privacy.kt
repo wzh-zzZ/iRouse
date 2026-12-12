@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 
-/** Read the mainland store notice without a network connection or a WebView. */
+/** Keep the bundled policy readable offline. */
 @Composable
 internal fun PrivacyButton() {
     var open by rememberSaveable { mutableStateOf(false) }

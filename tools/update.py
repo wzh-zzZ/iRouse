@@ -28,7 +28,7 @@ class Redirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, request, fp, code, msg, headers, newurl):
         url = urllib.parse.urlsplit(newurl)
         require(url.scheme == "https" and url.hostname in HOSTS and not url.username
-                and url.port in (None, 443), "下载重定向地址异常。")
+                and url.port in (None, 443), "下载跳转到了未认可的地址。")
         return super().redirect_request(request, fp, code, msg, headers, newurl)
 
 
@@ -38,7 +38,7 @@ def fetch(url):
 
 
 def version(value):
-    require(re.fullmatch(r"(?:0|[1-9]\d{0,8})(?:\.(?:0|[1-9]\d{0,8})){2}", value, re.ASCII), "版本号不符合要求。")
+    require(re.fullmatch(r"(?:0|[1-9]\d{0,8})(?:\.(?:0|[1-9]\d{0,8})){2}", value, re.ASCII), "无法识别这个版本号。")
     return tuple(map(int, value.split(".")))
 
 
@@ -46,14 +46,14 @@ def release():
     with fetch(f"https://api.github.com/repos/{REPO}/releases/latest") as response:
         data = json.loads(response.read(512 * 1024 + 1))
     tag = data["tag_name"]
-    require(not data["draft"] and not data["prerelease"] and tag.startswith("v"), "仅接收正式版。")
+    require(not data["draft"] and not data["prerelease"] and tag.startswith("v"), "这里只能更新到正式版。")
     name = tag[1:]
     version(name)
     items = [a for a in data["assets"] if a["name"] == f"iRouse-{name}.apk" and a["state"] == "uploaded"]
-    require(len(items) == 1, "没有唯一匹配的发行包。")
+    require(len(items) == 1, "找不到对应的 APK，或有多个同名文件。")
     asset = items[0]
     require(0 < asset["size"] <= 128 * 1024 * 1024 and
-            re.fullmatch(r"sha256:[a-f0-9]{64}", asset.get("digest") or ""), "缺少有效的发行校验信息。")
+            re.fullmatch(r"sha256:[a-f0-9]{64}", asset.get("digest") or ""), "GitHub 没有提供有效的文件大小或 SHA-256。")
     return name, asset
 
 
@@ -64,15 +64,15 @@ def download(path, name, asset):
     with fetch(url) as response, path.open("xb") as output:
         for chunk in iter(lambda: response.read(128 * 1024), b""):
             total += len(chunk)
-            require(total <= asset["size"], "下载文件过大。")
+            require(total <= asset["size"], "文件比 GitHub 标出的大小更大。")
             output.write(chunk)
             digest.update(chunk)
-    require(total == asset["size"] and "sha256:" + digest.hexdigest() == asset["digest"], "文件不完整或摘要不匹配。")
+    require(total == asset["size"] and "sha256:" + digest.hexdigest() == asset["digest"], "文件没下完整，或 SHA-256 和原文件对不上。")
 
 
 def run(*args):
     result = subprocess.run(args, capture_output=True, text=True, timeout=150)
-    require(result.returncode == 0, f"{Path(args[0]).name} 操作失败。{result.stderr[-250:].strip()}")
+    require(result.returncode == 0, f"{Path(args[0]).name} 运行失败。{result.stderr[-250:].strip()}")
     return result.stdout.strip()
 
 
@@ -83,7 +83,7 @@ def setup():
         os.environ.setdefault("JAVA_HOME", str(jbr))
     builds = [p for p in (sdk / "build-tools").glob("*") if re.fullmatch(r"\d+\.\d+\.\d+", p.name)
               and all((p / tool).is_file() for tool in ("apksigner", "aapt2"))]
-    require(builds, "未找到 Android SDK Build-Tools，请检查 ANDROID_HOME。")
+    require(builds, "找不到 Android SDK Build-Tools。请检查 ANDROID_HOME 指向的目录。")
     build = max(builds, key=lambda p: version(p.name))
     return str(sdk / "platform-tools/adb"), str(build / "apksigner"), str(build / "aapt2")
 
@@ -94,36 +94,36 @@ def verify(path, signer, aapt):
     # Newer build-tools may prefix the signer line with the signing scheme.
     if not prints:
         prints = re.findall(r"^V[\d.]+ Signer: certificate SHA-256 digest: ([a-f0-9]+)$", info, re.M)
-    require(prints == [SIGNER], "签名不匹配。为保留闹钟和数据，已停止，未卸载应用。")
+    require(prints == [SIGNER], "签名不同，无法覆盖安装。请保留原应用，卸载会清空闹钟和记录。")
     line = run(aapt, "dump", "badging", path).splitlines()[0]
     fields = dict(re.findall(r"(\w+)='([^']*)'", line))
-    require(fields["name"] == PACKAGE, "安装包名称不符。")
+    require(fields["name"] == PACKAGE, "这个 APK 的包名和 iRouse 不一致。")
     return fields["versionName"], int(fields["versionCode"])
 
 
 def guard(adb):
-    require("RingService" not in adb("shell", "dumpsys", "activity", "services", PACKAGE), "正在响铃，请稍后更新。")
+    require("RingService" not in adb("shell", "dumpsys", "activity", "services", PACKAGE), "闹钟还在响。请等它停了再更新。")
     now = int(adb("shell", "date", "+%s"))
     alarm_dump = adb("shell", "dumpsys", "alarm")
-    require(alarm_dump and "Permission Denial" not in alarm_dump, "无法读取设备闹钟状态。")
+    require(alarm_dump and "Permission Denial" not in alarm_dump, "读不到手机上的闹钟安排，请检查调试连接。")
     times = re.findall(r"RTC_WAKEUP #.*?(?:origWhen|when) (\d+) .*?app\.irouse\.android\}", alarm_dump)
-    require(all(int(t) > (now + 300) * 1000 for t in times), "五分钟内有提醒，请稍后更新。")
+    require(all(int(t) > (now + 300) * 1000 for t in times), "5 分钟内有闹钟。等这次响完再试。")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="从 GitHub 检查并升级 iRouse，默认只覆盖已有发行版。")
-    parser.add_argument("--check", action="store_true", help="只查询线上正式版，不连接设备")
-    parser.add_argument("--serial", default=os.getenv("ANDROID_SERIAL"), help="指定 adb 设备序列号")
-    parser.add_argument("--install", action="store_true", help="设备未安装时也允许首次安装")
+    parser = argparse.ArgumentParser(description="从 GitHub 更新手机上的 iRouse。默认只更新已安装的正式版。")
+    parser.add_argument("--check", action="store_true", help="只看 GitHub 上的最新版本，不连接手机")
+    parser.add_argument("--serial", default=os.getenv("ANDROID_SERIAL"), help="用 adb devices 里的序列号选一台设备")
+    parser.add_argument("--install", action="store_true", help="设备上还没有 iRouse 时，允许首次安装")
     args = parser.parse_args()
     name, asset = release()
-    print(f"GitHub 最新正式版为 iRouse {name}", flush=True)
+    print(f"GitHub 上的最新版本是 iRouse {name}", flush=True)
     if args.check:
         return
     bridge, signer, aapt = setup()
     devices = [line.split()[0] for line in run(bridge, "devices").splitlines()[1:] if line.endswith("\tdevice")]
     require(args.serial in devices if args.serial else len(devices) == 1,
-            "请连接并授权一台设备。多台设备请用 --serial 指定。当前可用设备 " + ", ".join(devices))
+            "请连接设备并允许 USB 调试。连接多台时，用 --serial 选择其中一台。已连接的设备有 " + (", ".join(devices) or "0 台"))
     serial = args.serial or devices[0]
 
     def adb(*cmd):
@@ -131,42 +131,42 @@ def main():
 
     def current():
         package = adb("shell", "pm", "list", "packages", PACKAGE)
-        require("Exception" not in package and "Error" not in package, "无法查询设备。")
+        require("Exception" not in package and "Error" not in package, "无法读取设备上的应用信息。")
         if "package:" + PACKAGE not in package.splitlines():
             return None
         paths = adb("shell", "pm", "path", PACKAGE).splitlines()
-        require(len(paths) == 1 and paths[0].startswith("package:/"), "暂不支持拆分包。")
+        require(len(paths) == 1 and paths[0].startswith("package:/"), "这个版本拆成了多个 APK，脚本暂时无法更新。")
         return paths[0][8:]
 
     with tempfile.TemporaryDirectory(prefix="irouse-") as tmp:
         old = current()
-        require(old or args.install, "此设备未安装 iRouse。首次安装请加 --install。")
+        require(old or args.install, "这台设备还没装 iRouse。第一次安装请加 --install。")
         code = 0
         if old:
             base = Path(tmp) / "installed.apk"
             adb("pull", old, base)
             local, code = verify(base, signer, aapt)
-            print(f"{serial} 已安装 {local}", flush=True)
+            print(f"{serial} 上装的是 iRouse {local}", flush=True)
             if version(name) <= version(local):
-                print("无需更新，已保留当前版本。")
+                print("没有更新的正式版。")
                 return
             guard(adb)
-        print("正在下载并校验正式版…", flush=True)
+        print("正在下载并核对安装包…", flush=True)
         apk = Path(tmp) / asset["name"]
         download(apk, name, asset)
         reported, next_code = verify(apk, signer, aapt)
-        require(name == reported and next_code > code, "版本不符或存在降级风险。")
-        require(old == current(), "设备上的安装状态已变化，请重新检查。")
+        require(name == reported and next_code > code, "下载的版本与发行说明不符，或版本号没有递增。")
+        require(old == current(), "设备上的应用有变化。请重新检查更新。")
         if old:
             guard(adb)
-        print("正在安装，请留意设备上的系统提示。", flush=True)
+        print("正在安装。请留意设备上的确认提示。", flush=True)
         result = adb("install", *(["-r"] if old else []), apk)
-        require("Success" in result, "系统未完成安装。")
+        require("Success" in result, "Android 没有完成安装。")
         installed = current()
-        require(installed, "无法确认安装结果。")
+        require(installed, "没有读到安装结果，请在设备上查看版本。")
         actual = adb("shell", "sha256sum", installed).split()[0]
-        require("sha256:" + actual == asset["digest"], "安装后校验失败，请检查设备。")
-        print(f"iRouse {name} 已安装并校验。请打开应用核对闹钟。")
+        require("sha256:" + actual == asset["digest"], "设备上的 APK 和下载的文件对不上，请检查安装来源。")
+        print(f"iRouse {name} 已装好，文件校验通过。打开 iRouse 看一下下次响铃时间。")
 
 
 if __name__ == "__main__":
