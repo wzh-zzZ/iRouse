@@ -106,7 +106,7 @@ def guard(adb):
     now = int(adb("shell", "date", "+%s"))
     alarm_dump = adb("shell", "dumpsys", "alarm")
     require(alarm_dump and "Permission Denial" not in alarm_dump, "无法读取设备闹钟状态。")
-    times = re.findall(r"RTC_WAKEUP #.*?origWhen (\d+) .*?app\.irouse\.android\}", alarm_dump)
+    times = re.findall(r"RTC_WAKEUP #.*?(?:origWhen|when) (\d+) .*?app\.irouse\.android\}", alarm_dump)
     require(all(int(t) > (now + 300) * 1000 for t in times), "五分钟内有提醒，请稍后更新。")
 
 
