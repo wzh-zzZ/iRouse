@@ -1,6 +1,6 @@
 # 下载后，手机弹了安全提示怎么办？
 
-我把 iRouse 的正式版放在[这个 GitHub 仓库的 Releases](https://github.com/wzh-zzZ/iRouse/releases/latest) 里。下载时看好文件名，装的是 `.apk`，旁边的 `.sha256` 是用来[核对文件](../README.md)的。
+我把 iRouse 的公测版放在[这个 GitHub 仓库的 Releases](https://github.com/wzh-zzZ/iRouse/releases/latest) 里。下载时看好文件名，装的是 `.apk`，旁边的 `.sha256` 是用来[核对文件](../README.md)的。
 
 手机弹窗时，先看它具体写了什么。
 
@@ -8,7 +8,7 @@
 - 如果提示开发者身份未经验证，先检查下载地址和签名。各家手机会按自己的验证结果提示，装了签名包也可能看到这一步。
 - 如果明确提示恶意应用或高风险，**先停下来，别关掉安全防护。** 可以把机型、系统版本、下载地址和弹窗原文[发给我](mailto:iam_wzh@qq.com)。截图里有个人信息的话，记得遮掉。我会先核对文件，再看需要向哪个平台反馈。
 
-包名是 `app.irouse.android`。正式版签名证书的 SHA-256 指纹是 `ee0560dd49ce61fefdc3f47e51a2739990aad709dd4601b2cbc8e4a8ed4d79e7`。如果装的是调试版，签名不同，不能直接覆盖。先别卸载，闹钟和记录都在里面。
+包名是 `app.irouse.android`。公测版签名证书的 SHA-256 指纹是 `ee0560dd49ce61fefdc3f47e51a2739990aad709dd4601b2cbc8e4a8ed4d79e7`。如果装的是调试版，签名不同，不能直接覆盖。先别卸载，闹钟和记录都在里面。
 
 [Android 站外安装说明](https://developer.android.com/distribute/marketing-tools/alternative-distribution) · [Google Play 保护机制](https://support.google.com/googleplay/answer/2812853?hl=zh-Hans) · [以后怎么更新](updates.md)
 

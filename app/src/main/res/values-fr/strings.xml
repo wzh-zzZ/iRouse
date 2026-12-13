@@ -197,7 +197,7 @@
     <string name="bedtime_trial_hint">L’essai est prévu dans environ 2 minutes. Vérifiez l’heure, enregistrez et verrouillez l’écran. Terminez le défi pour arrêter l’alarme.</string>
     <string name="privacy_policy">Confidentialité</string>
     <string name="update_check">Rechercher une mise à jour</string>
-    <string name="update_detail">Version %1$s · Touchez pour télécharger et installer les mises à jour GitHub</string>
+    <string name="update_detail">Bêta publique %1$s · Touchez pour télécharger et installer la mise à jour</string>
     <string name="update_checking">Recherche de mises à jour…</string>
     <string name="update_progress">Téléchargement · %1$d %%</string>
     <string name="update_installing">Installation en cours. iRouse peut se fermer.</string>
@@ -248,4 +248,19 @@
     <string name="standby_hint">Enregistrez, débranchez et verrouillez le téléphone. Patientez environ 20 minutes sans le toucher.</string>
     <string name="recheck_alerts">Alertes de confirmation du réveil</string>
     <string name="power_saver">Économiseur de batterie</string>
+    <string name="feedback_title">Écrire au développeur</string>
+    <string name="feedback_alarm">Réveil</string>
+    <string name="feedback_issue">Autre souci</string>
+    <string name="feedback_idea">Suggestion</string>
+    <string name="template_alarm">À quelle heure le réveil était-il prévu ?\n\nQuand l’avez-vous entendu ?\n\nL’écran était-il verrouillé ? Le mode Ne pas déranger ou l’économiseur étaient-ils actifs ?</string>
+    <string name="template_issue">Que faisiez-vous ?\n\nQue s’est-il passé ?\n\nComment reproduire le problème ?</string>
+    <string name="template_idea">Que souhaitez-vous améliorer ?\n\nComment aimeriez-vous l’utiliser ?</string>
+    <string name="feedback_device">Inclure le modèle et la version d’Android</string>
+    <string name="feedback_timing">Inclure l’appareil et les heures du dernier réveil</string>
+    <string name="feedback_hint">Complétez et vérifiez le message avant de l’envoyer dans votre messagerie.</string>
+    <string name="feedback_copy_address">Copier l’adresse</string>
+    <string name="feedback_copy_template">Copier le modèle</string>
+    <string name="feedback_copied">Copié</string>
+    <string name="feedback_open">Ouvrir la messagerie</string>
+    <string name="feedback_unavailable">Impossible d’ouvrir la messagerie. Copiez l’adresse et le modèle pour écrire plus tard.</string>
 </resources>

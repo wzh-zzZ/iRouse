@@ -448,6 +448,8 @@ private fun NameDialog(task: FocusTask?, close: () -> Unit, save: (String) -> Un
 
 @Composable
 fun HistoryHome(graph: RouseGraph) {
+    var writing by rememberSaveable { mutableStateOf(false) }
+    if (writing) EmailFeedback(graph.updates.version, graph.lastAlarm) { writing = false }
     var week by rememberSaveable { mutableStateOf(false) }
     val zone = ZoneId.systemDefault()
     val today = Instant.ofEpochMilli(minuteNow()).atZone(zone).toLocalDate()
@@ -497,8 +499,15 @@ fun HistoryHome(graph: RouseGraph) {
                 }
             }
         }
+        item("update") {
+            Group {
+                UpdateRow(graph.updates)
+                GroupLine()
+                SettingRow(stringResource(R.string.feedback_title), onClick = { writing = true },
+                    symbol = R.drawable.ic_mail) { Chevron() }
+            }
+        }
         if (prints.isNotEmpty()) item("postcards") { MorningGallery(prints, graph.postmarks) }
-        item("update") { UpdateRow(graph.updates) }
         item { SectionTitle(stringResource(R.string.alarm_history), Modifier.padding(top = 8.dp)) }
         if (wakeUps.isEmpty()) {
             item {

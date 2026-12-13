@@ -21,11 +21,9 @@ import androidx.lifecycle.withResumed
 
 @Composable
 internal fun UpdateRow(updates: AppUpdates) {
-    Group {
-        SettingRow(stringResource(R.string.update_check),
-            stringResource(R.string.update_detail, updates.version),
-            onClick = updates::check, symbol = R.drawable.ic_update) { Chevron() }
-    }
+    SettingRow(stringResource(R.string.update_check),
+        stringResource(R.string.update_detail, updates.version),
+        onClick = updates::check, symbol = R.drawable.ic_update) { Chevron() }
 }
 
 @Composable

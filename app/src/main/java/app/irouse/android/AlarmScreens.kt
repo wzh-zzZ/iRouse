@@ -534,7 +534,7 @@ private fun Difficulty.label() = when (this) {
 }
 
 @Composable
-private fun ToggleRow(title: Int, checked: Boolean, update: (Boolean) -> Unit, detail: Int? = null) {
+internal fun ToggleRow(title: Int, checked: Boolean, update: (Boolean) -> Unit, detail: Int? = null) {
     Row(
         Modifier.fillMaxWidth().toggleable(checked, role = Role.Switch, onValueChange = update)
             .defaultMinSize(minHeight = 56.dp).padding(horizontal = 18.dp, vertical = 10.dp),

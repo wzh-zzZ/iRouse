@@ -197,7 +197,7 @@
     <string name="bedtime_trial_hint">La prueba está prevista para dentro de unos 2 minutos. Revisa la hora, guarda y bloquea la pantalla. Completa el reto para apagarla.</string>
     <string name="privacy_policy">Privacidad</string>
     <string name="update_check">Buscar actualizaciones</string>
-    <string name="update_detail">Versión %1$s · Toca para descargar e instalar actualizaciones de GitHub</string>
+    <string name="update_detail">Beta pública %1$s · Toca para descargar e instalar la actualización</string>
     <string name="update_checking">Buscando actualizaciones…</string>
     <string name="update_progress">Descargando · %1$d %%</string>
     <string name="update_installing">Instalando. Es posible que iRouse se cierre.</string>
@@ -248,4 +248,19 @@
     <string name="standby_hint">Guarda, desconecta y bloquea el teléfono. Déjalo en reposo unos 20 minutos.</string>
     <string name="recheck_alerts">Avisos de confirmación al despertar</string>
     <string name="power_saver">Ahorro de batería</string>
+    <string name="feedback_title">Comentarios por correo</string>
+    <string name="feedback_alarm">Alarma</string>
+    <string name="feedback_issue">Otro fallo</string>
+    <string name="feedback_idea">Sugerencia</string>
+    <string name="template_alarm">¿A qué hora debía sonar la alarma?\n\n¿Cuándo la oíste?\n\n¿Estaba la pantalla bloqueada? ¿Estaban activos No molestar o el ahorro de batería?</string>
+    <string name="template_issue">¿Qué estabas haciendo?\n\n¿Qué ocurrió?\n\n¿Cómo puedo reproducirlo?</string>
+    <string name="template_idea">¿Qué cambiarías?\n\n¿Cómo te gustaría que funcionara?</string>
+    <string name="feedback_device">Incluir modelo y versión de Android</string>
+    <string name="feedback_timing">Incluir datos del dispositivo y horas de la última alarma</string>
+    <string name="feedback_hint">Completa y revisa el mensaje en tu app de correo antes de enviarlo.</string>
+    <string name="feedback_copy_address">Copiar dirección</string>
+    <string name="feedback_copy_template">Copiar plantilla</string>
+    <string name="feedback_copied">Copiado</string>
+    <string name="feedback_open">Abrir correo</string>
+    <string name="feedback_unavailable">No se puede abrir el correo. Copia la dirección y la plantilla para enviarlas más tarde.</string>
 </resources>

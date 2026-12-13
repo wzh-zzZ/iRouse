@@ -197,7 +197,7 @@
     <string name="bedtime_trial_hint">試響時間預設在約 2 分鐘後。確認時間後，儲存並鎖定螢幕。完成挑戰即可停止響鈴。</string>
     <string name="privacy_policy">隱私權政策</string>
     <string name="update_check">檢查更新</string>
-    <string name="update_detail">版本 %1$s · 點一下即可自動下載並安裝 GitHub 新版</string>
+    <string name="update_detail">公測版 %1$s · 點一下即可自動下載並安裝新版</string>
     <string name="update_checking">正在檢查更新…</string>
     <string name="update_progress">正在下載 · %1$d%%</string>
     <string name="update_installing">正在安裝。iRouse 可能會關閉。</string>
@@ -248,4 +248,19 @@
     <string name="standby_hint">儲存後拔掉充電線，鎖定螢幕靜置約 20 分鐘。等鬧鐘自行響起。</string>
     <string name="recheck_alerts">確認起床通知</string>
     <string name="power_saver">省電模式</string>
+    <string name="feedback_title">郵件回饋</string>
+    <string name="feedback_alarm">鬧鐘問題</string>
+    <string name="feedback_issue">其他問題</string>
+    <string name="feedback_idea">使用建議</string>
+    <string name="template_alarm">鬧鐘設在幾點？\n\n什麼時候聽到鈴聲？\n\n當時螢幕鎖定了嗎？有開啟勿擾或省電模式嗎？</string>
+    <string name="template_issue">當時在做什麼？\n\n遇到什麼問題？\n\n如何重現這個問題？</string>
+    <string name="template_idea">你想改進哪裡？\n\n你希望它怎麼用？</string>
+    <string name="feedback_device">附上機型和系統版本</string>
+    <string name="feedback_timing">附上裝置資訊和上次響鈴時間</string>
+    <string name="feedback_hint">在郵件 App 中補充內容，確認後傳送。</string>
+    <string name="feedback_copy_address">複製電子郵件地址</string>
+    <string name="feedback_copy_template">複製範本</string>
+    <string name="feedback_copied">已複製</string>
+    <string name="feedback_open">打開郵件</string>
+    <string name="feedback_unavailable">無法打開郵件。可先複製地址和範本，稍後再寄。</string>
 </resources>

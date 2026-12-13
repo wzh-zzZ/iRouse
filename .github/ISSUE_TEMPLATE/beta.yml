@@ -1,0 +1,41 @@
+name: iRouse 公测反馈
+description: 告诉我闹钟响得怎么样，或是哪里还想改一改。
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这里的内容会公开。想私下告诉我，可以打开 iRouse 的「记录 → 邮件反馈」。
+  - type: dropdown
+    id: topic
+    attributes:
+      label: 想反馈什么？
+      options:
+        - 闹钟问题
+        - 其他问题
+        - 使用建议
+        - 试响正常
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: 说说你的使用情况
+      placeholder: 比如，锁屏放了 20 分钟，闹钟一直没响。按亮屏幕，铃声马上就响了。
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: 手机型号、系统和 iRouse 版本
+      placeholder: 例如 OPPO Find X8，ColorOS 15，iRouse 1.9.2
+  - type: textarea
+    id: alarm
+    attributes:
+      label: 如果试了闹钟，是什么时候听见铃声的？
+      description: 可以对照「睡前检查 → 上次响铃」里的三个时间。没有记录也可以直接告诉我。
+      placeholder: |
+        计划响铃
+        系统送达
+        开始播放
+        实际听见铃声
+        当时是否锁屏、开了勿扰或省电模式

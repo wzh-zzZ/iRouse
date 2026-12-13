@@ -1,6 +1,12 @@
-# iRouse
+# iRouse Public Beta
 
-[简体中文](README.md) · [Download iRouse 1.9.1](https://github.com/wzh-zzZ/iRouse/releases/download/v1.9.1/iRouse-1.9.1.apk) · [Release notes and checksum](https://github.com/wzh-zzZ/iRouse/releases/latest)
+[简体中文](README.md) · [Download the 1.9.2 beta APK](https://github.com/wzh-zzZ/iRouse/releases/download/v1.9.2/iRouse-1.9.2.apk) · [Report a result](https://github.com/wzh-zzZ/iRouse/issues/new?template=beta.yml) · [Release notes](https://github.com/wzh-zzZ/iRouse/releases/tag/v1.9.2)
+
+**Does the alarm ring on time after your phone has been asleep for a while?** I’d love to hear how it goes on your phone, especially if you use OPPO. Try the 20-minute test under **Alarms → Bedtime check**. Save the alarm, unplug your phone and leave the screen locked. Keep a backup alarm for important mornings.
+
+Open **History → Email feedback**. Pick a template, review the details, then finish the message in your email app. You can leave out the device details and last alarm times. If you use webmail, copy the address and template.
+
+## Why I made iRouse
 
 How awake do you have to be to tap Stop? Probably not very. That’s why I made iRouse. To turn off an alarm, solve three math problems, tap the numbers from 1 to 6 in order, or repeat a short sequence from memory.
 
@@ -22,7 +28,7 @@ Open it on the welcome screen or in Alarms. A green check means the setting pass
 
 On OPPO, allow auto launch and background activity for iRouse. If you only hear the alarm when the screen wakes, try the battery exemption. It may increase battery use. Check Sleep standby optimization if the delay only happens overnight.
 
-Choose **2 min** for a quick check or **20 min** to test standby with your phone unplugged. Tap **Set test alarm** and check the proposed time. Pick the sound you plan to use, save and lock the screen. This is a real one-time alarm. You’ll need to finish the challenge and it will show up in History. Total silence can block sound, vibration and the lock-screen alert. Keep a separate backup for important mornings.
+Choose **2 min** for a quick check or **20 min** to test standby with your phone unplugged. Tap **Set test alarm** and check the proposed time. Pick the sound you plan to use, save and lock the screen. This is a real one-time alarm. You’ll need to finish the challenge and it will show up in History. Total silence can block sound, vibration and the lock-screen alert.
 
 ## A few things to try
 
@@ -37,7 +43,7 @@ The interface follows your theme, text size and motion settings. It’s availabl
 
 ## Installing an update
 
-From 1.8.0 onwards, tap **History → Check for updates**. iRouse downloads and verifies the next stable release, then asks Android to install it. You may need to allow installs from iRouse or confirm the installation. Check your next alarm after reopening. Updates wait while an alarm is active or due soon.
+From 1.8.0 onwards, tap **History → Check for updates**. iRouse downloads and verifies the latest public build, then asks Android to install it. You may need to allow installs from iRouse or confirm the installation. Check your next alarm after reopening. Updates wait while an alarm is active or due soon.
 
 If you use a signed 1.7 release, install the APK above once over your existing copy. Debug builds have a different signature. **Uninstalling erases your data.** You can also use the [Mac script](tools/update.py) with an authorized USB debugging connection.
 
@@ -54,6 +60,6 @@ The second command runs tests under a separate application ID ending in `.qa`. U
 
 I checked the fix on stock Android 11 and 17 emulators. I still need to repeat the overnight test on ColorOS. If an alarm runs late, Bedtime check shows three times for the last alarm on this phone. They tell us when it was scheduled, when Android delivered it and when the player started.
 
-[Workday tests in Chinese](docs/acceptance-1.9.md) · [Update tests](docs/acceptance-1.8.md) · [Alarm tests](docs/acceptance-1.6.md) · [Android exact alarms](https://developer.android.com/develop/background-work/services/alarms) · [Direct Boot](https://developer.android.com/privacy-and-security/direct-boot)
+[Beta feedback tests in Chinese](docs/acceptance-1.9.2.md) · [Workday tests in Chinese](docs/acceptance-1.9.md) · [Update tests](docs/acceptance-1.8.md) · [Alarm tests](docs/acceptance-1.6.md) · [Android exact alarms](https://developer.android.com/develop/background-work/services/alarms) · [Direct Boot](https://developer.android.com/privacy-and-security/direct-boot)
 
 © 2026 王子涵 · [Email me](mailto:iam_wzh@qq.com) · [Copyright](COPYRIGHT.md) · [Privacy policy in Simplified Chinese](app/src/main/assets/privacy-zh-CN.txt)

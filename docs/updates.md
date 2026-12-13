@@ -4,7 +4,11 @@
 
 第一次用，手机可能跳到「安装未知应用」。看清楚来源是 iRouse，确认信任后再允许。返回就能接着装。有的手机还会弹一次「安装」。在我测试的两台模拟器上，Android 11 要再点一下，17 能直接装好。[当时的记录和截图](acceptance-1.8.md)
 
-还在用 1.7 系列？那个版本里没做更新按钮。先从 [Releases](https://github.com/wzh-zzZ/iRouse/releases/latest) 下载一次 APK，直接覆盖安装正式版。
+还在用 1.7 系列？那个版本里没做更新按钮。先从 [Releases](https://github.com/wzh-zzZ/iRouse/releases/latest) 下载一次 APK，直接覆盖安装公测版。
+
+## 1.9.2 开始公测
+
+这次加了「记录 → 邮件反馈」。选个模板，点「打开邮箱」，补充完再发送。刚试过闹钟的话，可以把最近一次的计划响铃、系统送达和开始播放时间一起带上。[这次的测试记录](acceptance-1.9.2.md)
 
 ## 1.9.1 改了熄屏响铃
 
@@ -20,20 +24,20 @@
 
 ## 碰到这几种情况，先别急着重装
 
-- **提示签名不同。** 你可能装的是调试版。卸载会删掉手机里的闹钟、铃声、待办和记录。先留着原来的应用，想试正式版可以换台设备。
+- **提示签名不同。** 你可能装的是调试版。卸载会删掉手机里的闹钟、铃声、待办和记录。先留着原来的应用，想试公测版可以换台设备。
 - **刚好快响了。** 五分钟内有闹钟，或者正在响铃、贪睡、等你确认起床，iRouse 会先不装。等这次结束再检查。如果已经停在 Android 的安装确认页，也避开闹钟时段。系统接手后，iRouse 控制不了具体完成时间。
 - **连不上 GitHub。** 等网络恢复再试。不开更新也能照常设闹钟、做专注。
 - **更新时应用关了。** 装完重新打开，看一下版本、下次响铃时间和通知权限。
 
 ## 为什么要校验这么多次？
 
-我不想让一个同名文件就能替换手机上的闹钟。iRouse 只读[这个仓库最新的正式发行版](https://github.com/wzh-zzZ/iRouse/releases/latest)，按三个数字比较版本。草稿和预发布跳过。仅仅往 main 提交代码，手机也不会收到更新。
+我不想让一个同名文件就能替换手机上的闹钟。iRouse 只读[GitHub 标为 Latest 的版本](https://github.com/wzh-zzZ/iRouse/releases/latest)，按三个数字比较版本。1.9.2 公测版也从这里更新。标成草稿或 Pre-release 的版本会跳过。仅仅往 main 提交代码，手机也不会收到更新。
 
 下载时会限制地址和大小，核对 GitHub 给出的 SHA-256。下载完再查包名、签名证书、版本和系统要求。把文件交给 Android 时，还会重新算一次摘要。最后由系统检查签名，决定要不要[弹出安装确认](https://developer.android.com/reference/android/content/pm/PackageInstaller.SessionParams#setRequireUserAction(int))。更新只在你点按钮后开始，手机不会运行仓库里的脚本。
 
 ## 我在 Mac 上怎么装
 
-准备 Python 3.9 或更新版本，在 Android Studio 里装好 SDK Platform-Tools 和 Build-Tools。手机打开 USB 调试并授权这台 Mac。双击仓库里的 `更新iRouse.command`，默认只更新已安装的正式版。也可以自己选一条命令运行。
+准备 Python 3.9 或更新版本，在 Android Studio 里装好 SDK Platform-Tools 和 Build-Tools。手机打开 USB 调试并授权这台 Mac。双击仓库里的 `更新iRouse.command`，默认只更新已安装的签名版。也可以自己选一条命令运行。
 
 ```sh
 # 只看 GitHub 上发到哪个版本了，不碰手机
@@ -56,7 +60,7 @@ python3 tools/update.py --install
 
 1. versionCode 和三段式 versionName 一起往上加。用同一把正式密钥签名，密钥库、密码和本机配置都留在仓库外。
 2. 先建 `vX.Y.Z` 的发行草稿，上传 `iRouse-X.Y.Z.apk` 和同名的 `.apk.sha256`。APK 最大 128 MiB。
-3. 从草稿下回来，核对包名、版本、大小、签名和摘要。确认 GitHub 也返回了附件的 SHA-256，再发成最新正式版。
+3. 从草稿下回来，核对包名、版本、大小、签名和摘要。确认 GitHub 也返回了附件的 SHA-256，再发布为 Latest。
 4. 发完用公开链接重新下载核对。覆盖升级另用旧版本测试。同一版本发过的包保持原样，有修改就另发一个版本。
 
 © 2026 王子涵 · [版权说明](../COPYRIGHT.md)

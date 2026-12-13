@@ -197,7 +197,7 @@
     <string name="bedtime_trial_hint">약 2분 뒤로 설정됩니다. 시간을 확인하고 저장한 뒤 화면을 잠그세요. 도전을 완료하면 알람이 멈춥니다.</string>
     <string name="privacy_policy">개인정보 처리방침</string>
     <string name="update_check">업데이트 확인</string>
-    <string name="update_detail">버전 %1$s · 탭하면 GitHub에서 업데이트를 다운로드해 설치합니다</string>
+    <string name="update_detail">공개 베타 %1$s · 탭하여 업데이트 다운로드 및 설치</string>
     <string name="update_checking">업데이트 확인 중…</string>
     <string name="update_progress">다운로드 중 · %1$d%%</string>
     <string name="update_installing">설치 중입니다. iRouse가 닫힐 수 있습니다.</string>
@@ -248,4 +248,19 @@
     <string name="standby_hint">저장 후 충전기를 분리하고 화면을 잠가 약 20분간 그대로 두세요.</string>
     <string name="recheck_alerts">기상 확인 알림</string>
     <string name="power_saver">절전 모드</string>
+    <string name="feedback_title">이메일로 의견 보내기</string>
+    <string name="feedback_alarm">알람 문제</string>
+    <string name="feedback_issue">기타 문제</string>
+    <string name="feedback_idea">제안</string>
+    <string name="template_alarm">알람 설정 시각은 언제인가요?\n\n언제 소리가 들렸나요?\n\n화면 잠금, 방해 금지 또는 절전 모드가 켜져 있었나요?</string>
+    <string name="template_issue">어떤 작업을 하고 있었나요?\n\n어떤 문제가 있었나요?\n\n어떻게 하면 같은 문제가 발생하나요?</string>
+    <string name="template_idea">어떤 점을 개선하고 싶나요?\n\n어떻게 작동하면 좋을까요?</string>
+    <string name="feedback_device">기종 및 Android 버전 포함</string>
+    <string name="feedback_timing">기기 정보 및 지난 알람 시각 포함</string>
+    <string name="feedback_hint">이메일 앱에서 내용을 추가하고 확인 후 보내세요.</string>
+    <string name="feedback_copy_address">주소 복사</string>
+    <string name="feedback_copy_template">양식 복사</string>
+    <string name="feedback_copied">복사됨</string>
+    <string name="feedback_open">이메일 앱 열기</string>
+    <string name="feedback_unavailable">이메일 앱을 열 수 없어요. 주소와 양식을 복사해 나중에 보내세요.</string>
 </resources>

@@ -197,7 +197,7 @@
     <string name="bedtime_trial_hint">試す時刻は約2分後です。時刻を確認し、保存して画面をロックします。チャレンジをクリアすると止まります。</string>
     <string name="privacy_policy">プライバシー</string>
     <string name="update_check">アップデートを確認</string>
-    <string name="update_detail">バージョン%1$s・タップでGitHubから更新をダウンロードしてインストール</string>
+    <string name="update_detail">公開ベータ版 %1$s · タップして更新をダウンロードし、インストール</string>
     <string name="update_checking">アップデートを確認中…</string>
     <string name="update_progress">ダウンロード中・%1$d%%</string>
     <string name="update_installing">インストール中です。iRouseが閉じる場合があります。</string>
@@ -248,4 +248,19 @@
     <string name="standby_hint">保存して充電ケーブルを外し、画面をロックして約20分待ちます。</string>
     <string name="recheck_alerts">起床確認の通知</string>
     <string name="power_saver">省電力モード</string>
+    <string name="feedback_title">メールでフィードバック</string>
+    <string name="feedback_alarm">アラーム</string>
+    <string name="feedback_issue">その他</string>
+    <string name="feedback_idea">提案</string>
+    <string name="template_alarm">アラームの設定時刻は？\n\n音が聞こえたのは何時ですか？\n\n画面ロックやサイレントモード、省電力モードの状態は？</string>
+    <string name="template_issue">何をしていましたか？\n\n何が起きましたか？\n\n再現する手順は？</string>
+    <string name="template_idea">改善したい点は？\n\nどのように使いたいですか？</string>
+    <string name="feedback_device">機種と Android バージョンを含める</string>
+    <string name="feedback_timing">端末情報と前回のアラーム時刻を含める</string>
+    <string name="feedback_hint">メールアプリで追記し、内容を確認して送信してください。</string>
+    <string name="feedback_copy_address">アドレスをコピー</string>
+    <string name="feedback_copy_template">テンプレートをコピー</string>
+    <string name="feedback_copied">コピーしました</string>
+    <string name="feedback_open">メールを開く</string>
+    <string name="feedback_unavailable">メールを開けません。アドレスとテンプレートをコピーして後で送信できます。</string>
 </resources>

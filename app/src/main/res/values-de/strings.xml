@@ -197,7 +197,7 @@
     <string name="bedtime_trial_hint">Der Test ist für etwa 2 Minuten später geplant. Prüfe die Zeit, sichere und sperre den Bildschirm. Löse die Aufgabe zum Ausschalten.</string>
     <string name="privacy_policy">Datenschutz</string>
     <string name="update_check">Nach Updates suchen</string>
-    <string name="update_detail">Version %1$s · Tippen, um Updates von GitHub zu laden und zu installieren</string>
+    <string name="update_detail">Öffentliche Beta %1$s · Zum Laden und Installieren tippen</string>
     <string name="update_checking">Updates werden gesucht…</string>
     <string name="update_progress">Download · %1$d %%</string>
     <string name="update_installing">Installation läuft. iRouse wird eventuell geschlossen.</string>
@@ -248,4 +248,19 @@
     <string name="standby_hint">Speichern, Ladekabel trennen und Display sperren. Das Gerät etwa 20 Minuten liegen lassen.</string>
     <string name="recheck_alerts">Aufstehbestätigung</string>
     <string name="power_saver">Energiesparmodus</string>
+    <string name="feedback_title">Feedback per E-Mail</string>
+    <string name="feedback_alarm">Wecker</string>
+    <string name="feedback_issue">Sonstiges</string>
+    <string name="feedback_idea">Vorschlag</string>
+    <string name="template_alarm">Wann sollte der Wecker klingeln?\n\nWann war er zu hören?\n\nWar das Display gesperrt, „Nicht stören“ oder der Energiesparmodus aktiv?</string>
+    <string name="template_issue">Was hast du gerade gemacht?\n\nWas ist schiefgegangen?\n\nWie lässt sich das wiederholen?</string>
+    <string name="template_idea">Was würdest du ändern?\n\nWie sollte es funktionieren?</string>
+    <string name="feedback_device">Modell und Android-Version hinzufügen</string>
+    <string name="feedback_timing">Gerätedaten und letzte Weckzeiten hinzufügen</string>
+    <string name="feedback_hint">Ergänze und prüfe die Nachricht vor dem Senden in deiner Mail-App.</string>
+    <string name="feedback_copy_address">Adresse kopieren</string>
+    <string name="feedback_copy_template">Vorlage kopieren</string>
+    <string name="feedback_copied">Kopiert</string>
+    <string name="feedback_open">Mail-App öffnen</string>
+    <string name="feedback_unavailable">Die Mail-App lässt sich nicht öffnen. Kopiere Adresse und Vorlage für später.</string>
 </resources>

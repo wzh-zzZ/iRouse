@@ -46,7 +46,7 @@ def release():
     with fetch(f"https://api.github.com/repos/{REPO}/releases/latest") as response:
         data = json.loads(response.read(512 * 1024 + 1))
     tag = data["tag_name"]
-    require(not data["draft"] and not data["prerelease"] and tag.startswith("v"), "这里只能更新到正式版。")
+    require(not data["draft"] and not data["prerelease"] and tag.startswith("v"), "请使用 GitHub 标为 Latest 的版本。")
     name = tag[1:]
     version(name)
     items = [a for a in data["assets"] if a["name"] == f"iRouse-{name}.apk" and a["state"] == "uploaded"]
@@ -111,7 +111,7 @@ def guard(adb):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="从 GitHub 更新手机上的 iRouse。默认只更新已安装的正式版。")
+    parser = argparse.ArgumentParser(description="从 GitHub 更新手机上的 iRouse。默认只更新已安装的签名版。")
     parser.add_argument("--check", action="store_true", help="只看 GitHub 上的最新版本，不连接手机")
     parser.add_argument("--serial", default=os.getenv("ANDROID_SERIAL"), help="用 adb devices 里的序列号选一台设备")
     parser.add_argument("--install", action="store_true", help="设备上还没有 iRouse 时，允许首次安装")
@@ -148,7 +148,7 @@ def main():
             local, code = verify(base, signer, aapt)
             print(f"{serial} 上装的是 iRouse {local}", flush=True)
             if version(name) <= version(local):
-                print("没有更新的正式版。")
+                print("已经是最新版本。")
                 return
             guard(adb)
         print("正在下载并核对安装包…", flush=True)

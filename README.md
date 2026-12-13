@@ -1,6 +1,14 @@
-# iRouse
+# iRouse 公测版
 
-[下载 iRouse 1.9.1](https://github.com/wzh-zzZ/iRouse/releases/download/v1.9.1/iRouse-1.9.1.apk)　·　[这次改了什么](https://github.com/wzh-zzZ/iRouse/releases/latest)　·　[English](README.en.md)
+[下载 1.9.2 公测版 APK](https://github.com/wzh-zzZ/iRouse/releases/download/v1.9.2/iRouse-1.9.2.apk)　·　[公测反馈](https://github.com/wzh-zzZ/iRouse/issues/new?template=beta.yml)　·　[更新说明](https://github.com/wzh-zzZ/iRouse/releases/tag/v1.9.2)　·　[English](README.en.md)
+
+这次想请大家帮我试一件事。**手机锁屏放久了，闹钟还能准时响吗？**
+
+Android 11 及以上都可以试。打开「闹钟 → 睡前检查」，选 20 分钟，点「设置试响」。保存后拔掉充电线，锁屏放着。赶车、考试这些要紧的早晨，先多设一个系统闹钟。
+
+试完打开 **记录 → 邮件反馈**，选「闹钟问题」「其他问题」或「使用建议」。模板里有收件地址和主题，点「打开邮箱」就能接着写。要是闹钟响晚了，可以附上机型、系统版本和上次响铃的三个时间。准时响了也欢迎告诉我，尤其是用 OPPO 的朋友。
+
+## 为什么做这个闹钟？
 
 早上闹钟响了，伸手一关，翻个身接着睡。再睁眼，已经不知道几点了。
 
@@ -12,7 +20,7 @@
 | :---: | :---: | :---: |
 | ![第一次打开 iRouse，在天色变化的湖面上调整时间](docs/1.9/welcome.png) | ![在重复选项里选择调休，查看下次响铃日期](docs/1.9/workdays.png) | ![答完题后收到的日出明信片](docs/1.9/postcard.png) |
 
-Android 11 及以上可以用。不用注册。闹钟、铃声、待办和记录都留在手机上。只有你点「检查更新」，iRouse 才会联网。
+不用注册。闹钟、铃声、待办和记录都留在手机上。只有你点「检查更新」，iRouse 才会联网。
 
 ## 周六补班，闹钟怎么设？
 
@@ -39,7 +47,7 @@ Android 11 及以上可以用。不用注册。闹钟、铃声、待办和记录
 
 要是又晚了，先看「睡前检查 → 上次响铃」。我把计划响铃、系统送达和开始播放的时间放在了一起。比如定在七点，七点十分亮屏，系统送达也是七点十分，就知道 iRouse 是什么时候收到这次闹钟的了。
 
-这会设一个真的单次闹钟，得完成挑战才能关掉。**「禁止所有打扰」可能连闹钟、振动和亮屏一起拦住。** 白天试过，晚上自动开启的模式也可能改变结果。赶车、考试这些要紧的事，记得多备一个独立的闹钟。
+这会设一个真的单次闹钟，得完成挑战才能关掉。**「禁止所有打扰」可能连闹钟、振动和亮屏一起拦住。** 白天试过，晚上自动开启的模式也可能改变结果。
 
 ## 还有几个小地方
 
@@ -54,9 +62,9 @@ Android 11 及以上可以用。不用注册。闹钟、铃声、待办和记录
 
 ## 安装和更新
 
-第一次装，点最上面的下载链接。已经装了 1.8 或更新的正式版，去 **记录 → 检查更新** 就行。有新版会自动下载、校验，再交给 Android 安装。系统如果问你是否允许安装，核对来源后再确认。安装完，打开看一眼下次响铃时间。
+第一次装，点最上面的下载链接。已经从 GitHub 装了 1.8 或更新版本，去 **记录 → 检查更新** 就行。有新版会自动下载、校验，再交给 Android 安装。系统如果问你是否允许安装，核对来源后再确认。安装完，打开看一眼下次响铃时间。
 
-用 1.7 系列正式版的，手动覆盖安装一次就行。**如果签名不一致，先别卸载。** 卸载会清空闹钟、铃声、待办和记录。遇到风险提示也先停下来，保留手机的安全防护。
+用 1.7 系列签名版的，手动覆盖安装一次就行。**如果签名不一致，先别卸载。** 卸载会清空闹钟、铃声、待办和记录。遇到风险提示也先停下来，保留手机的安全防护。
 
 [安装提示](docs/distribution.md)　·　[手机和 Mac 怎么更新](docs/updates.md)　·　[数据和权限](docs/data.md)
 
@@ -66,10 +74,10 @@ Android 11 及以上可以用。不用注册。闹钟、铃声、待办和记录
 在 [Releases](https://github.com/wzh-zzZ/iRouse/releases/latest) 下载 APK 和同名的 `.sha256` 文件，放在同一目录。在 Mac 上执行
 
 ```sh
-shasum -a 256 -c iRouse-1.9.1.apk.sha256
+shasum -a 256 -c iRouse-1.9.2.apk.sha256
 ```
 
-包名是 `app.irouse.android`。正式版签名证书的 SHA-256 指纹是 `ee0560dd49ce61fefdc3f47e51a2739990aad709dd4601b2cbc8e4a8ed4d79e7`。
+包名是 `app.irouse.android`。公测版签名证书的 SHA-256 指纹是 `ee0560dd49ce61fefdc3f47e51a2739990aad709dd4601b2cbc8e4a8ed4d79e7`。
 
 用 Android Studio 打开仓库根目录。需要 JDK 17 或更新版本、Android SDK 37。项目用 Kotlin、Jetpack Compose、Room 和 DataStore。支持简中、繁中、英、日、韩、法、德、西八种语言，字号和深色模式跟随系统。
 
@@ -84,7 +92,7 @@ shasum -a 256 -c iRouse-1.9.1.apk.sha256
 
 ## 我测过哪些地方
 
-[1.9.1 熄屏响铃和权限检查](docs/acceptance-1.9.1.md) · [1.9 调休和跨年](docs/acceptance-1.9.md) · [1.8 从手机更新](docs/acceptance-1.8.md) · [1.7.1 覆盖安装](docs/acceptance-1.7.1.md) · [1.7 锁屏和勿扰](docs/acceptance-1.7.md) · [1.6 铃声、挑战和专注](docs/acceptance-1.6.md)
+[1.9.2 公测反馈](docs/acceptance-1.9.2.md) · [1.9.1 熄屏响铃和权限检查](docs/acceptance-1.9.1.md) · [1.9 调休和跨年](docs/acceptance-1.9.md) · [1.8 从手机更新](docs/acceptance-1.8.md) · [1.7.1 覆盖安装](docs/acceptance-1.7.1.md) · [1.7 锁屏和勿扰](docs/acceptance-1.7.md) · [1.6 铃声、挑战和专注](docs/acceptance-1.6.md)
 
 这次遇到的是 OPPO 熄屏时没响，一亮屏才响。1.9.1 已经在原生 Android 模拟器上测过，ColorOS 真机还得再放一晚试试。如果又碰上了，给我发一下机型、系统版本、当时开的模式和「上次响铃」那三行时间。别发密码、验证码或私人的录音。
 

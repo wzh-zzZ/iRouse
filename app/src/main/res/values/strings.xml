@@ -197,7 +197,7 @@
     <string name="bedtime_trial_hint">The test is set for about 2 minutes from now. Check the time, save, then lock your screen. Finish the challenge to stop it.</string>
     <string name="privacy_policy">Privacy policy</string>
     <string name="update_check">Check for updates</string>
-    <string name="update_detail">Version %1$s · Tap to download and install updates from GitHub</string>
+    <string name="update_detail">Public beta %1$s · Tap to download and install updates</string>
     <string name="update_checking">Checking for updates…</string>
     <string name="update_progress">Downloading · %1$d%%</string>
     <string name="update_installing">Installing. iRouse may close.</string>
@@ -248,4 +248,19 @@
     <string name="standby_hint">Save, unplug and lock your phone. Leave it untouched for about 20 minutes.</string>
     <string name="recheck_alerts">Wake confirmation alerts</string>
     <string name="power_saver">Battery Saver</string>
+    <string name="feedback_title">Email feedback</string>
+    <string name="feedback_alarm">Alarm issue</string>
+    <string name="feedback_issue">Other issue</string>
+    <string name="feedback_idea">Suggestion</string>
+    <string name="template_alarm">When was the alarm set for?\n\nWhen did you hear it?\n\nWas the screen locked? Were Do Not Disturb or Battery Saver on?</string>
+    <string name="template_issue">What were you doing?\n\nWhat went wrong?\n\nHow can I reproduce it?</string>
+    <string name="template_idea">What would you change?\n\nHow would you like it to work?</string>
+    <string name="feedback_device">Include phone model and Android version</string>
+    <string name="feedback_timing">Include device and last alarm times</string>
+    <string name="feedback_hint">Add details in your email app and review before sending.</string>
+    <string name="feedback_copy_address">Copy address</string>
+    <string name="feedback_copy_template">Copy template</string>
+    <string name="feedback_copied">Copied</string>
+    <string name="feedback_open">Open email app</string>
+    <string name="feedback_unavailable">Can’t open email. Copy the address and template to send later.</string>
 </resources>
