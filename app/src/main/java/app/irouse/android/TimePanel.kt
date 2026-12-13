@@ -68,11 +68,27 @@ internal fun WakeTimeDialog(hour: Int, minute: Int, close: () -> Unit, change: (
     val minuteLabel = stringResource(R.string.time_minutes)
     val density = LocalDensity.current
     val row = with(density) { (MaterialTheme.typography.headlineMedium.lineHeight.toDp() + 12.dp).coerceAtLeast(48.dp) }
-    val screenHeight = with(density) { LocalWindowInfo.current.containerSize.height.toDp() }
+    val window = LocalWindowInfo.current.containerSize
+    val screenHeight = with(density) { window.height.toDp() }
+    val split = !typing && screenHeight < 480.dp && with(density) { window.width.toDp() } >= 480.dp
     val visible = if (density.fontScale > 1.3f || screenHeight < 580.dp) 3 else 5
     val colors = MaterialTheme.colorScheme
+    val wheels: @Composable () -> Unit = {
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(colors.surface)
+            .padding(horizontal = 10.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth().height(row).background(colors.primaryContainer.copy(alpha = .72f),
+                RoundedCornerShape(15.dp)))
+            Row(Modifier.widthIn(max = 268.dp), verticalAlignment = Alignment.CenterVertically) {
+                ClockWheel(h.toInt(), if (fullDay) 0 else 1, if (fullDay) 24 else 12, hourLabel,
+                    visible, row, Modifier.weight(1f), { movingHour = it }) { h = digits(it) }
+                Text(":", style = MaterialTheme.typography.headlineMedium, color = colors.primary)
+                ClockWheel(m.toInt(), 0, 60, minuteLabel,
+                    visible, row, Modifier.weight(1f), { movingMinute = it }) { m = digits(it) }
+            }
+        }
+    }
     RousePanel(stringResource(R.string.intro_change_time), close, stringResource(R.string.finish_practice),
-        enabled = valid, submit = apply) { exit ->
+        enabled = valid, submit = apply, leadingPane = if (split) wheels else null) { exit ->
         if (!fullDay) {
             val periods = remember(locale) { DateFormatSymbols.getInstance(locale).amPmStrings.toList() }
             Segments(periods, if (pm) 1 else 0) { pm = it == 1 }
@@ -90,19 +106,8 @@ internal fun WakeTimeDialog(hour: Int, minute: Int, close: () -> Unit, change: (
             Text(stringResource(R.string.invalid_time,
                 if (fullDay) "00–23" else "01–12"), color = if (minutes == null) colors.error else colors.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium)
-        } else {
-            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(colors.surface)
-                .padding(horizontal = 10.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
-                Box(Modifier.fillMaxWidth().height(row).background(colors.primaryContainer.copy(alpha = .72f),
-                    RoundedCornerShape(15.dp)))
-                Row(Modifier.widthIn(max = 268.dp), verticalAlignment = Alignment.CenterVertically) {
-                    ClockWheel(h.toInt(), if (fullDay) 0 else 1, if (fullDay) 24 else 12, hourLabel,
-                        visible, row, Modifier.weight(1f), { movingHour = it }) { h = digits(it) }
-                    Text(":", style = MaterialTheme.typography.headlineMedium, color = colors.primary)
-                    ClockWheel(m.toInt(), 0, 60, minuteLabel,
-                        visible, row, Modifier.weight(1f), { movingMinute = it }) { m = digits(it) }
-                }
-            }
+        } else if (!split) {
+            wheels()
         }
         TextButton(onClick = {
             if (typing) {

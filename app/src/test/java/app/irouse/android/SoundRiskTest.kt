@@ -18,10 +18,32 @@ class SoundRiskTest {
         assertEquals(SoundRisk.MUTED, unknown.risk)
     }
 
-    @Test fun oppoChecksUseTheBrandOrManufacturer() {
-        assertEquals(true, isOppo("OPPO", "Other"))
-        assertEquals(true, isOppo("Other", "oppo"))
-        assertEquals(false, isOppo("Google", "google"))
+    @Test fun vendorInstructionsUseBrandThenManufacturer() {
+        val families = mapOf(
+            PhoneGuide.OPPO to listOf("OPPO", " OnePlus ", "realme"),
+            PhoneGuide.XIAOMI to listOf("XIAOMI", "Redmi", "POCO", "Black Shark"),
+            PhoneGuide.VIVO to listOf("Vivo", "iQOO"),
+            PhoneGuide.LAUNCH to listOf("HUAWEI", "Honor"),
+            PhoneGuide.SAMSUNG to listOf("samsung"),
+            PhoneGuide.ANDROID to listOf("Google", "Motorola", "Sony", "Nothing", "HMD", "Nokia"),
+        )
+        for ((family, names) in families) for (name in names) {
+            assertEquals(family, phoneGuide(name, "other"))
+            assertEquals(family, phoneGuide("other", name))
+        }
+        assertEquals(PhoneGuide.VIVO, phoneGuide("Google", "iQOO"))
+        assertEquals(PhoneGuide.GENERIC, phoneGuide("unknown", ""))
+        assertEquals(PhoneGuide.GENERIC, phoneGuide("NotSamsung", "vivo-like"))
+    }
+
+    @Test fun manualSettingsAreScopedToThePhone() {
+        for (guide in PhoneGuide.entries) {
+            assertEquals(Access.LOCKSCREEN, guide.manual.last())
+            assertEquals(guide.manual.distinct(), guide.manual)
+            assertEquals(guide == PhoneGuide.OPPO, Access.OPPO_SLEEP in guide.manual)
+            assertEquals(guide == PhoneGuide.SAMSUNG, Access.SLEEPING_APPS in guide.manual)
+            assertEquals(false, Access.EXACT in guide.manual)
+        }
     }
 
     @Test fun lockScreenTrialOpensOnTheSecondMinuteEvenAcrossMidnight() {

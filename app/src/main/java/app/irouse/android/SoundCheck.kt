@@ -4,6 +4,7 @@ import android.app.NotificationManager
 import android.content.Context
 import android.database.ContentObserver
 import android.media.AudioManager
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -61,7 +62,7 @@ private fun Context.alarmStatus(): SoundStatus {
     val audio = getSystemService(AudioManager::class.java)
     val notifications = getSystemService(NotificationManager::class.java)
     val filter = notifications.currentInterruptionFilter
-    val allowed = if (filter == NotificationManager.INTERRUPTION_FILTER_PRIORITY) {
+    val allowed = if (Build.VERSION.SDK_INT >= 30 && filter == NotificationManager.INTERRUPTION_FILTER_PRIORITY) {
         try {
             val policy = notifications.consolidatedNotificationPolicy
             policy.priorityCategories and NotificationManager.Policy.PRIORITY_CATEGORY_ALARMS != 0

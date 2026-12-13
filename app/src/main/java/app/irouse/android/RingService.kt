@@ -1,5 +1,6 @@
 package app.irouse.android
 
+import android.app.Notification
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -58,6 +59,14 @@ class RingService : Service() {
     private var observer: Job? = null
     private var audioId: Pair<String, Long>? = null
 
+    private fun showForeground(id: Int, notification: Notification) {
+        if (Build.VERSION.SDK_INT >= 29) {
+            startForeground(id, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+        } else {
+            startForeground(id, notification)
+        }
+    }
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -67,8 +76,7 @@ class RingService : Service() {
         val event = if (type != null && id != null) AlarmEvent(type, id, intent.getLongExtra("stamp", 0)) else null
         if (!started) {
             started = tryForeground {
-                startForeground(Alerts.PREPARING_NOTIFICATION, graph.notifications.preparing(),
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+                showForeground(Alerts.PREPARING_NOTIFICATION, graph.notifications.preparing())
             }
             if (!started) {
                 scope.launch {
@@ -126,8 +134,7 @@ class RingService : Service() {
         // The preparing notification already put us in the foreground. An OEM
         // rejecting the full-screen notification must not prevent audio playback.
         tryForeground {
-            startForeground(Alerts.RING_NOTIFICATION, graph.notifications.ringing(run.verification, true),
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+            showForeground(Alerts.RING_NOTIFICATION, graph.notifications.ringing(run.verification, true))
         }
         vibrator.cancel()
         preparingAudio = true

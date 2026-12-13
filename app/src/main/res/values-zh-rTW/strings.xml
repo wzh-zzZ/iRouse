@@ -11,20 +11,20 @@
     <string name="alarm_starting">鬧鐘即將響起</string>
     <string name="ring_notification">完成挑戰即可關閉鬧鐘。</string>
     <string name="recheck_alarm">鬧鐘再次響起</string>
-    <string name="check_notification">請在 1 分鐘內確認，否則鬧鐘會再響一次。</string>
-    <string name="i_am_up">我起床了</string>
+    <string name="check_notification">請於 1 分鐘內確認起床。逾時未確認，鬧鐘將再次響起。</string>
+    <string name="i_am_up">已起床</string>
     <string name="focus_paused">專注已暫停</string>
     <string name="focus_running">專注中</string>
     <string name="rest_running">休息中</string>
     <string name="pause">暫停</string>
     <string name="resume">繼續</string>
-    <string name="focus_finished">專注結束。休息一下吧。</string>
+    <string name="focus_finished">本輪專注已完成</string>
     <string name="rest_finished">休息結束</string>
     <string name="exact_access">精確鬧鐘</string>
     <string name="notification_access">App 通知</string>
     <string name="fullscreen_access">全螢幕提醒</string>
     <string name="channel_access">起床鬧鐘通知</string>
-    <string name="readiness_note">未開啟全螢幕提醒時，點一下通知即可開啟挑戰。</string>
+    <string name="readiness_note">全螢幕提醒未開啟。可透過通知進入挑戰。</string>
     <string name="next_alarm">下次響鈴</string>
     <string name="add_alarm">新增鬧鐘</string>
     <string name="edit_alarm">編輯鬧鐘</string>
@@ -36,32 +36,32 @@
     <string name="daily">每天</string>
     <string name="custom_days">自選</string>
     <string name="weekdays">週一至週五</string>
-    <string name="choose_day">請至少選一天。</string>
+    <string name="choose_day">請至少選擇一天。</string>
     <string name="tone_label">鈴聲</string>
     <string name="gradual">鈴聲漸強</string>
     <string name="gradual_hint">鈴聲會在 20 秒內漸強至設定音量。</string>
     <string name="vibration">振動</string>
     <string name="snooze">貪睡</string>
-    <string name="snooze_hint">可多睡 5 分鐘，限一次。</string>
-    <string name="snooze_button">再睡 5 分鐘</string>
+    <string name="snooze_hint">延後 5 分鐘，每次響鈴限用一次。</string>
+    <string name="snooze_button">延後 5 分鐘</string>
     <string name="recheck">確認起床</string>
     <string name="challenge">挑戰</string>
     <string name="challenge_math">數學題</string>
     <string name="challenge_order">依序點數</string>
-    <string name="challenge_memory">記數字</string>
+    <string name="challenge_memory">記憶序列</string>
     <string name="challenge_random">隨機</string>
     <string name="difficulty">難度</string>
     <string name="easy">簡單</string>
     <string name="standard">標準</string>
     <string name="hard">困難</string>
-    <string name="practice">試玩</string>
-    <string name="practice_done">試玩完成</string>
+    <string name="practice">練習挑戰</string>
+    <string name="practice_done">練習完成</string>
     <string name="save">儲存</string>
     <string name="cancel">取消</string>
     <string name="close">關閉</string>
     <string name="back">返回</string>
     <string name="delete">刪除</string>
-    <string name="delete_alarm">刪除這個鬧鐘？</string>
+    <string name="delete_alarm">確認刪除此鬧鐘？</string>
     <string name="skip_next">略過下一次</string>
     <string name="undo_skip">取消略過</string>
     <string name="enable_alarm">開啟鬧鐘</string>
@@ -84,22 +84,22 @@
     <string name="tone_use">選用</string>
     <string name="imported_tone">匯入的鈴聲</string>
     <string name="tone_limit">請選擇不超過 64 MB 的檔案。</string>
-    <string name="tone_error">無法匯入。請檢查檔案和可用空間。</string>
+    <string name="tone_error">無法匯入鈴聲。請檢查檔案和可用儲存空間。</string>
     <string name="tone_invalid">無法播放。請選擇其他音訊。</string>
     <string name="progress">%1$d / %2$d</string>
     <string name="math_hint">答對 3 道題。</string>
     <string name="order_hint">從 1 依序點到 6。</string>
     <string name="memory_hint">記住數字的順序。</string>
-    <string name="memory_enter">依照剛才的順序點選數字。</string>
-    <string name="memory_reveal">記住了</string>
+    <string name="memory_enter">請依顯示順序點選數字。</string>
+    <string name="memory_reveal">開始作答</string>
     <string name="answer">答案</string>
     <string name="check_answer">送出</string>
-    <string name="try_again">再試一次。</string>
+    <string name="try_again">作答有誤，請重試。</string>
     <string name="completed_challenge">挑戰完成</string>
     <string name="finish_practice">完成</string>
     <string name="go_focus">開始專注</string>
-    <string name="check_title">起床了嗎？</string>
-    <string name="check_hint">點一下確認，鬧鐘就不會再響。</string>
+    <string name="check_title">請確認已起床</string>
+    <string name="check_hint">確認後，本次鬧鐘將不再響起。</string>
     <string name="snooze_error">若要使用貪睡，請允許設定精確鬧鐘。</string>
     <string name="focus_title">專注</string>
     <string name="focus_work">專注時間</string>
@@ -110,7 +110,7 @@
     <string name="rest_start">開始休息</string>
     <string name="rest_skip">跳過休息</string>
     <string name="end_session">結束計時</string>
-    <string name="end_confirm">結束這次計時？</string>
+    <string name="end_confirm">確認結束本次計時？</string>
     <string name="minutes_input">分鐘</string>
     <string name="duration_invalid">專注可設為 1 至 240 分鐘，休息可設為 1 至 120 分鐘。</string>
     <string name="choose_task">選擇待辦事項</string>
@@ -131,24 +131,24 @@
     <string name="rounds">完成輪數</string>
     <string name="task_breakdown">各項待辦耗時</string>
     <string name="alarm_history">起床記錄</string>
-    <string name="no_focus_history">第一次專注後，這裡會顯示專注時間。</string>
-    <string name="no_wake_history">完成挑戰後，來這裡重溫日出。</string>
+    <string name="no_focus_history">完成首次專注後，將顯示用時統計。</string>
+    <string name="no_wake_history">完成起床挑戰後，將顯示起床記錄與日出明信片。</string>
     <string name="challenge_time">挑戰時間</string>
     <string name="snoozes">貪睡次數</string>
-    <string name="alarm_idle">目前沒有鬧鐘響起。</string>
+    <string name="alarm_idle">目前沒有響鈴中的鬧鐘。</string>
     <string name="duration_decimal_min">%1$s 分鐘</string>
-    <string name="intro_time">幾點起床？</string>
+    <string name="intro_time">設定起床時間</string>
     <string name="intro_change_time">調整時間</string>
-    <string name="alarm_enable_hint">開啟鬧鐘，查看下次響鈴時間。</string>
+    <string name="alarm_enable_hint">啟用鬧鐘後可查看下次響鈴時間。</string>
     <string name="rest_paused">休息已暫停</string>
-    <string name="task_link_hint">點一下待辦事項即可選取，再點一下取消。</string>
-    <string name="delete_task">刪除這項待辦？</string>
-    <string name="intro_welcome_hint">算對 3 道題，或完成一局遊戲，鬧鐘就會停。</string>
+    <string name="task_link_hint">點一下選取待辦事項，再點一下取消選取。</string>
+    <string name="delete_task">確認刪除此待辦事項？</string>
+    <string name="intro_welcome_hint">答對 3 道數學題或完成一項遊戲挑戰，即可關閉鬧鐘。</string>
     <string name="more_options">更多設定</string>
-    <string name="disabled_note">儲存後，鬧鐘仍會保持關閉。</string>
-    <string name="exact_required">允許後，鬧鐘才能準時響起。</string>
-    <string name="notification_reason">鬧鐘響時，點一下通知即可開啟挑戰。</string>
-    <string name="recheck_hint">關掉鬧鐘 3 分鐘後提醒你確認。若 1 分鐘內未確認，鬧鐘會再響一次。</string>
+    <string name="disabled_note">儲存後，此鬧鐘仍維持關閉狀態。</string>
+    <string name="exact_required">請允許 iRouse 設定精確鬧鐘，以便準時響鈴。</string>
+    <string name="notification_reason">開啟通知後，可在響鈴時進入挑戰。</string>
+    <string name="recheck_hint">關閉鬧鐘 3 分鐘後提醒確認起床。若在 1 分鐘內未確認，鬧鐘將再次響起。</string>
     <string name="sky_scrub">左右滑動調整時間</string>
     <string name="time_earlier">提早 5 分鐘</string>
     <string name="time_later">延後 5 分鐘</string>
@@ -157,110 +157,120 @@
     <string name="wind_release">放開即開始</string>
     <string name="hello_morning">早安，%1$s</string>
     <string name="postmark">蓋上郵戳</string>
-    <string name="postmark_again">再飛一次</string>
+    <string name="postmark_again">再次放飛</string>
     <string name="postmark_done">已蓋郵戳</string>
     <string name="morning_prints">日出明信片</string>
     <string name="send_plane">放飛紙飛機</string>
     <string name="sky_secret">輕點湖面</string>
     <string-array name="morning_messages">
-        <item>早安。今天想吃什麼？</item>
-        <item>拉開窗簾，看看天色。</item>
-        <item>還記得剛才的夢嗎？</item>
-        <item>伸個大大的懶腰。</item>
-        <item>今天的第一首歌，想聽哪首？</item>
-        <item>開窗聽聽，誰比你早起？</item>
-        <item>跟想念的人說聲早安。</item>
-        <item>今天，換條路走走？</item>
-        <item>先喝一口水。</item>
-        <item>這張明信片，想寄給誰？</item>
-        <item>把腳伸出被窩，試試看。</item>
-        <item>今天有什麼值得期待的事？</item>
-        <item>窗外有鳥叫嗎？</item>
-        <item>早安。再看一眼日出吧。</item>
+        <item>晨光初現，新的一天開始了。</item>
+        <item>清晨的第一縷陽光。</item>
+        <item>今天的起床挑戰已完成。</item>
+        <item>新的一天，從此刻開始。</item>
+        <item>晨光映上湖面。</item>
+        <item>日出時分，萬物漸醒。</item>
+        <item>晨光掠過湖面。</item>
+        <item>晨光漸明。</item>
+        <item>日光初現，湖面漸明。</item>
+        <item>日出明信片已產生。</item>
+        <item>天光映入晨霧。</item>
+        <item>清晨，湖面泛起微光。</item>
+        <item>天色漸亮。</item>
+        <item>早安，祝今天順利。</item>
     </string-array>
     <string name="dnd_blocked">勿擾模式已將鬧鐘靜音</string>
     <string name="dnd_unknown">請檢查勿擾模式是否允許鬧鐘響鈴</string>
     <string name="alarm_muted">鬧鐘已靜音</string>
     <string name="alarm_quiet">鬧鐘音量較低</string>
-    <string name="check_alarm_sound">調高鬧鐘音量，再鎖定螢幕試響。</string>
+    <string name="check_alarm_sound">請調高鬧鐘音量並進行鎖定螢幕試響。</string>
     <string name="time_hours">小時</string>
     <string name="time_minutes">分鐘</string>
     <string name="time_keyboard">鍵盤輸入</string>
     <string name="time_wheel">滾輪選擇</string>
-    <string name="invalid_time">小時請輸入 %1$s，分鐘請輸入 00 至 59。</string>
+    <string name="invalid_time">小時範圍為 %1$s，分鐘範圍為 00 至 59。</string>
     <string name="bedtime_check">睡前檢查</string>
     <string name="bedtime_modes">勿擾與睡眠模式</string>
-    <string name="bedtime_modes_hint">請在各個夜間模式中允許鬧鐘響鈴。「禁止所有打擾」也會讓鬧鐘靜音。</string>
+    <string name="bedtime_modes_hint">請在勿擾與睡眠模式中允許鬧鐘響鈴。「禁止所有打擾」可能使鬧鐘靜音。</string>
     <string name="bedtime_volume">鬧鐘音量</string>
-    <string name="bedtime_volume_hint">鬧鐘和來電的音量可分開調整。</string>
+    <string name="bedtime_volume_hint">鬧鐘音量可獨立於來電音量調整。</string>
     <string name="bedtime_try">設定試響</string>
-    <string name="bedtime_trial_hint">試響時間預設在約 2 分鐘後。確認時間後，儲存並鎖定螢幕。完成挑戰即可停止響鈴。</string>
+    <string name="bedtime_trial_hint">試響預設為約 2 分鐘後。請確認時間，儲存並鎖定螢幕。完成挑戰後停止響鈴。</string>
     <string name="privacy_policy">隱私權政策</string>
     <string name="update_check">檢查更新</string>
-    <string name="update_detail">公測版 %1$s · 點一下即可自動下載並安裝新版</string>
+    <string name="update_detail">公測版 %1$s · 偵測到新版本後將自動下載安裝</string>
     <string name="update_checking">正在檢查更新…</string>
     <string name="update_progress">正在下載 · %1$d%%</string>
-    <string name="update_installing">正在安裝。iRouse 可能會關閉。</string>
+    <string name="update_installing">正在安裝更新，iRouse 可能暫時關閉。</string>
     <string name="update_current">iRouse 已是最新版本。</string>
     <string name="update_network">無法連上 GitHub。請檢查網路後再試一次。</string>
-    <string name="update_invalid">無法驗證更新。未安裝。</string>
-    <string name="update_other_signer">簽章不同，無法更新。解除安裝會刪除鬧鐘和記錄。</string>
-    <string name="update_storage">空間不足。請騰出空間後再試一次。</string>
+    <string name="update_invalid">更新驗證失敗，已取消安裝。</string>
+    <string name="update_other_signer">應用程式簽章不一致，無法更新。解除安裝將刪除所有本機資料。</string>
+    <string name="update_storage">儲存空間不足。請釋出空間後再試。</string>
     <string name="update_permission">請在設定中允許 iRouse 安裝應用程式。</string>
     <string name="update_install_failed">未完成安裝。請查看系統提示後再試一次。</string>
-    <string name="update_wait">有鬧鐘或起床提醒。請在提醒結束後更新。</string>
+    <string name="update_wait">鬧鐘或起床提醒即將響起或正在進行。請在提醒結束後更新。</string>
     <string name="workdays_option">調休</string>
     <string name="workdays_label">工作日（含調休）</string>
-    <string name="workdays_hint">依中國大陸 %1$d 至 %2$d 年調休安排。假期不響，補班日照常響。其他年份為週一至週五。</string>
+    <string name="workdays_hint">依據中國大陸 %1$d 至 %2$d 年調休安排，放假日停響，補班日響鈴。其他年份依週一至週五執行。</string>
     <string name="workdays_fallback">暫無調休安排，週一至週五響鈴</string>
     <string name="saved_schedule">已存排程</string>
-    <string name="channel_hint">允許通知，選擇「提醒」並開啟橫幅。</string>
-    <string name="recheck_channel_hint">允許提醒，才能在通知裡確認起床。</string>
+    <string name="channel_hint">請允許鬧鐘通知，並開啟提醒和橫幅。</string>
+    <string name="recheck_channel_hint">開啟通知後，可直接確認起床。</string>
     <string name="background_access">允許在背景執行</string>
     <string name="background_hint">在應用程式資訊中打開電池設定，解除背景限制。</string>
     <string name="battery_access">允許忽略電池最佳化</string>
-    <string name="battery_hint">螢幕關閉後延遲響鈴？允許 iRouse 不受電池最佳化限制，耗電量可能增加。</string>
+    <string name="battery_hint">若鎖定螢幕後響鈴延遲，可允許 iRouse 忽略電池最佳化。開啟後可能增加耗電量。</string>
     <string name="power_access">省電模式已關閉</string>
-    <string name="power_hint">試響前先關閉省電和超級省電模式。</string>
+    <string name="power_hint">試響前請關閉省電模式和超級省電模式。</string>
     <string name="check_ok">正常</string>
     <string name="check_action">需要調整</string>
     <string name="check_manual">需手動確認</string>
     <string name="check_system">權限與背景執行</string>
     <string name="check_sound">響鈴與勿擾</string>
     <string name="check_hint_summary">檢查權限，鎖定螢幕試響</string>
-    <string name="oppo_guide">ColorOS · 需手動確認</string>
+    <string name="manual_settings">裝置設定 · 需手動確認</string>
+    <string name="startup">背景自動啟動</string>
+    <string name="startup_hint">在系統設定中搜尋「自動啟動」。若有此選項，請允許 iRouse 自動啟動。</string>
+    <string name="xiaomi_hint">在 iRouse 的應用程式資訊中，將「省電策略」設為「無限制」。</string>
+    <string name="vivo_hint">在「背景耗電管理」中，允許 iRouse 在背景高耗電。</string>
+    <string name="launch_manager">應用程式啟動管理</string>
+    <string name="launch_hint">在系統設定中搜尋「啟動管理」。將 iRouse 設為手動管理，允許自動啟動、關聯啟動和背景活動。</string>
+    <string name="sleeping_apps">背景使用限制</string>
+    <string name="sleeping_hint">在「背景使用限制」中，將 iRouse 移出休眠及深度休眠清單。如有「永不自動休眠的應用程式」，請加入 iRouse。</string>
+    <string name="app_battery_hint">在應用程式資訊中查看電池用量。若有背景活動限制，請允許 iRouse 在背景執行。</string>
+    <string name="no_picker">無法開啟檔案選擇器。請確認系統檔案管理應用程式已啟用。</string>
     <string name="oppo_start">自動啟動與關聯啟動</string>
-    <string name="oppo_start_hint">在設定裡搜尋「自動啟動」，允許 iRouse 自動啟動。如有「關聯啟動」，也請允許。</string>
-    <string name="oppo_background">允許背景活動</string>
-    <string name="oppo_background_hint">在「耗電管理」中允許背景活動或完全背景行為。再到最近任務裡鎖定 iRouse。</string>
+    <string name="oppo_start_hint">在系統設定中搜尋「自動啟動」，允許 iRouse 自動啟動。若有「關聯啟動」，請一併開啟。</string>
+    <string name="vendor_background">允許背景活動</string>
+    <string name="oppo_background_hint">在「耗電管理」中允許背景活動。若支援鎖定應用程式，請在最近使用的應用程式中鎖定 iRouse。</string>
     <string name="oppo_sleep">睡眠待機最佳化</string>
-    <string name="oppo_sleep_hint">若夜間仍有延遲，在設定裡搜尋「睡眠待機最佳化」，關閉後再試。</string>
+    <string name="oppo_sleep_hint">若夜間響鈴仍有延遲，請在系統設定中搜尋「睡眠待機最佳化」，關閉後重新試響。</string>
     <string name="lock_notifications">鎖定畫面通知與橫幅</string>
-    <string name="lock_notifications_hint">允許在鎖定畫面顯示通知。如有「橫幅」或「通知亮屏」，請一併開啟。</string>
+    <string name="lock_notifications_hint">請允許鎖定螢幕通知。若有「橫幅」或「通知亮屏」，請一併開啟。</string>
     <string name="delivery_title">上次響鈴 · %1$s</string>
     <string name="delivery_due">排定響鈴</string>
     <string name="delivery_received">系統送達</string>
     <string name="delivery_played">開始播放</string>
-    <string name="delivery_note">只在本機保留最近一次。播放時間記錄的是播放器啟動的時刻。</string>
+    <string name="delivery_note">僅在本機保留最近一次記錄。播放器啟動時間無法確認實際發聲時間。</string>
     <string name="trial_title">鎖定畫面試響</string>
     <string name="trial_short">2 分鐘</string>
     <string name="trial_long">20 分鐘</string>
-    <string name="standby_hint">儲存後拔掉充電線，鎖定螢幕靜置約 20 分鐘。等鬧鐘自行響起。</string>
+    <string name="standby_hint">儲存後請中斷充電連線，鎖定螢幕並靜置約 20 分鐘，確認鬧鐘能否準時響起。</string>
     <string name="recheck_alerts">確認起床通知</string>
     <string name="power_saver">省電模式</string>
     <string name="feedback_title">郵件回饋</string>
     <string name="feedback_alarm">鬧鐘問題</string>
     <string name="feedback_issue">其他問題</string>
     <string name="feedback_idea">使用建議</string>
-    <string name="template_alarm">鬧鐘設在幾點？\n\n什麼時候聽到鈴聲？\n\n當時螢幕鎖定了嗎？有開啟勿擾或省電模式嗎？</string>
-    <string name="template_issue">當時在做什麼？\n\n遇到什麼問題？\n\n如何重現這個問題？</string>
-    <string name="template_idea">你想改進哪裡？\n\n你希望它怎麼用？</string>
+    <string name="template_alarm">預設響鈴時間\n\n實際聽到鈴聲的時間（未響鈴請註明）\n\n鎖定螢幕、勿擾及省電模式狀態\n\n問題說明</string>
+    <string name="template_issue">問題說明\n\n重現步驟\n\n預期結果\n\n實際結果</string>
+    <string name="template_idea">使用情境\n\n改善建議</string>
     <string name="feedback_device">附上機型和系統版本</string>
     <string name="feedback_timing">附上裝置資訊和上次響鈴時間</string>
-    <string name="feedback_hint">在郵件 App 中補充內容，確認後傳送。</string>
+    <string name="feedback_hint">請在郵件應用程式中補充資訊，核對後傳送。</string>
     <string name="feedback_copy_address">複製電子郵件地址</string>
     <string name="feedback_copy_template">複製範本</string>
     <string name="feedback_copied">已複製</string>
-    <string name="feedback_open">打開郵件</string>
-    <string name="feedback_unavailable">無法打開郵件。可先複製地址和範本，稍後再寄。</string>
+    <string name="feedback_open">開啟郵件</string>
+    <string name="feedback_unavailable">無法開啟郵件應用程式。請複製電子郵件地址與範本，透過其他郵件服務傳送。</string>
 </resources>

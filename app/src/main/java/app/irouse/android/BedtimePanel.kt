@@ -39,7 +39,6 @@ internal fun BedtimeEntry(needsAttention: Access?, risk: SoundRisk?, open: () ->
         risk != null -> risk.text
         needsAttention == Access.POWER -> R.string.power_hint
         needsAttention != null -> needsAttention.label
-        onOppo -> R.string.oppo_guide
         else -> R.string.check_hint_summary
     }
     Group {
@@ -144,15 +143,12 @@ internal fun BedtimePanel(
                 CheckRow(item, access)
             }
         }
-        Heading(stringResource(if (onOppo) R.string.oppo_guide else R.string.check_manual))
+        Heading(stringResource(R.string.manual_settings))
         Group {
-            if (onOppo) {
-                for (kind in listOf(Access.AUTOSTART, Access.OPPO_BACKGROUND, Access.OPPO_SLEEP)) {
-                    CheckRow(AccessCheck(kind, null), access)
-                    GroupLine()
-                }
+            deviceGuide.manual.forEachIndexed { index, kind ->
+                if (index > 0) GroupLine()
+                CheckRow(AccessCheck(kind, null), access)
             }
-            CheckRow(AccessCheck(Access.LOCKSCREEN, null), access)
         }
         Heading(stringResource(R.string.check_sound))
         Group {

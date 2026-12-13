@@ -152,7 +152,7 @@ internal fun AlarmsHome(
     val featured = next.takeUnless { snoozeFirst }
     val sorted = if (featured == null) alarms else listOf(featured) + alarms.filterNot { it.id == featured.id }
     val mayRing = checks.any { it.access == Access.EXACT && it.ready == true }
-    val showCheckFirst = !mayRing || soundRisk != null || needsAttention != null || onOppo
+    val showCheckFirst = !mayRing || soundRisk != null || needsAttention != null || deviceGuide.hasVendorSettings
     val zone = ZoneId.systemDefault()
     val defaultLabel = stringResource(R.string.alarm_default)
     LazyColumn(
@@ -582,7 +582,7 @@ private fun ToneChooser(
             stop()
         }
     }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    fun importSelection(uri: android.net.Uri?) {
         if (uri != null) scope.launch {
             importing = true
             error = null
@@ -597,6 +597,24 @@ private fun ToneChooser(
                 }
             } finally {
                 importing = false
+            }
+        }
+    }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument(), ::importSelection)
+    val alternate = rememberLauncherForActivityResult(ActivityResultContracts.GetContent(), ::importSelection)
+    fun chooseAudio() {
+        stop()
+        // Some Android builds omit DocumentsUI. A temporary read grant is
+        // sufficient because the importer makes a private copy immediately.
+        try {
+            picker.launch(arrayOf("audio/*"))
+        } catch (failure: RuntimeException) {
+            if (failure !is android.content.ActivityNotFoundException && failure !is SecurityException) throw failure
+            try {
+                alternate.launch("audio/*")
+            } catch (fallback: RuntimeException) {
+                if (fallback !is android.content.ActivityNotFoundException && fallback !is SecurityException) throw fallback
+                error = R.string.no_picker
             }
         }
     }
@@ -632,7 +650,7 @@ private fun ToneChooser(
             }
         }
         Action(stringResource(if (importing) R.string.tone_importing else R.string.tone_import),
-            { stop(); picker.launch(arrayOf("audio/*")) }, Modifier.fillMaxWidth(), primary = false, enabled = !importing)
+            ::chooseAudio, Modifier.fillMaxWidth(), primary = false, enabled = !importing)
         error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
     }
 }

@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.SystemClock
 import android.os.storage.StorageManager
 import android.util.Log
+import androidx.core.content.pm.PackageInfoCompat
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.io.File
@@ -33,14 +34,20 @@ internal fun canReplaceApp(now: Long, alarms: List<WakeAlarm>, busy: Boolean): B
     !busy && alarms.none { it.enabled && it.nextAt > 0 && it.nextAt <= now + 5 * 60_000L }
 
 @Suppress("DEPRECATION")
-private fun PackageInfo.releaseSigned(): Boolean =
-    packageName == RELEASE_PACKAGE &&
-        signingInfo?.apkContentsSigners?.singleOrNull()?.toByteArray()?.sha256() == RELEASE_SIGNER
+private val signingFlags: Int
+    get() = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
+
+@Suppress("DEPRECATION")
+private fun PackageInfo.releaseSigned(): Boolean {
+    if (packageName != RELEASE_PACKAGE) return false
+    val signers = if (Build.VERSION.SDK_INT >= 28) signingInfo?.apkContentsSigners else signatures
+    return signers?.singleOrNull()?.toByteArray()?.sha256() == RELEASE_SIGNER
+}
 
 @Suppress("DEPRECATION")
 internal class AppUpdates(private val app: Context, private val graph: RouseGraph) {
     private val pm = app.packageManager
-    private val installed by lazy { pm.getPackageInfo(app.packageName, PackageManager.GET_SIGNING_CERTIFICATES) }
+    private val installed by lazy { pm.getPackageInfo(app.packageName, signingFlags) }
     val version: String by lazy { requireNotNull(installed.versionName) }
     val state = MutableStateFlow<UpdateState>(UpdateState.Idle)
     private var job: Job? = null
@@ -100,9 +107,9 @@ internal class AppUpdates(private val app: Context, private val graph: RouseGrap
                             require(file.isFile && file.length() == release.size)
                             state.value = UpdateState.Progress(release.version, 100)
                         }
-                        val parsed = requireNotNull(pm.getPackageArchiveInfo(file.path, PackageManager.GET_SIGNING_CERTIFICATES))
+                        val parsed = requireNotNull(pm.getPackageArchiveInfo(file.path, signingFlags))
                         require(parsed.releaseSigned() && parsed.versionName == release.version &&
-                            parsed.longVersionCode > installed.longVersionCode &&
+                            PackageInfoCompat.getLongVersionCode(parsed) > PackageInfoCompat.getLongVersionCode(installed) &&
                             requireNotNull(parsed.applicationInfo).minSdkVersion <= Build.VERSION.SDK_INT)
                     }
                 }

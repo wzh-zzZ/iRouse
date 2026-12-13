@@ -29,6 +29,7 @@ internal fun RousePanel(
     title: String, dismiss: () -> Unit, button: String? = null, enabled: Boolean = true,
     destructive: Boolean = false, submit: () -> Unit = {},
     closeLabel: Int = R.string.cancel, allowClose: Boolean = true, dismissOnSubmit: Boolean = true,
+    leadingPane: (@Composable () -> Unit)? = null,
     body: @Composable ColumnScope.(close: (() -> Unit) -> Unit) -> Unit,
 ) {
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -48,21 +49,15 @@ internal fun RousePanel(
     val colors = MaterialTheme.colorScheme
     ModalBottomSheet(
         onDismissRequest = { if (allowClose && !closing) dismiss() },
-        sheetState = sheet, sheetMaxWidth = 530.dp,
+        sheetState = sheet, sheetMaxWidth = if (leadingPane == null) 530.dp else 600.dp,
         shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp),
         containerColor = colors.background, contentColor = colors.onSurface,
         scrimColor = Color(0xFF070D22).copy(alpha = .34f),
         dragHandle = {
-            BottomSheetDefaults.DragHandle(width = 38.dp, height = 4.dp, color = colors.onSurfaceVariant.copy(alpha = .32f))
+            if (leadingPane == null) BottomSheetDefaults.DragHandle(width = 38.dp, height = 4.dp, color = colors.onSurfaceVariant.copy(alpha = .32f))
         },
     ) {
-        Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
-                .then(if (LocalMotionEnabled.current) Modifier.animateContentSize() else Modifier)
-                .padding(start = 20.dp, end = 20.dp, bottom = 20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
+        val controls: @Composable ColumnScope.() -> Unit = {
             Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge,
                 textAlign = TextAlign.Center)
             body(exit)
@@ -81,6 +76,23 @@ internal fun RousePanel(
                     }, Modifier.weight(1f), enabled = !closing && enabled)
                 }
             }
+        }
+        val scroll = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+        if (leadingPane != null) {
+            Row(scroll.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(.43f)) { leadingPane() }
+                Column(Modifier.weight(.57f), verticalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally, content = controls)
+            }
+        } else {
+            Column(
+                scroll.then(if (LocalMotionEnabled.current) Modifier.animateContentSize() else Modifier)
+                    .padding(start = 20.dp, end = 20.dp, bottom = 20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+                content = controls,
+            )
         }
     }
 }

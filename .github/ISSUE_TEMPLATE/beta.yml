@@ -1,14 +1,14 @@
 name: iRouse 公测反馈
-description: 告诉我闹钟响得怎么样，或是哪里还想改一改。
+description: 提交兼容性测试结果、故障报告或改进建议。
 body:
   - type: markdown
     attributes:
       value: |
-        这里的内容会公开。想私下告诉我，可以打开 iRouse 的「记录 → 邮件反馈」。
+        此表单的内容将公开显示。请移除个人信息及设备序列号。如需非公开反馈，请使用「记录 → 邮件反馈」。
   - type: dropdown
     id: topic
     attributes:
-      label: 想反馈什么？
+      label: 反馈类型
       options:
         - 闹钟问题
         - 其他问题
@@ -19,23 +19,24 @@ body:
   - type: textarea
     id: experience
     attributes:
-      label: 说说你的使用情况
-      placeholder: 比如，锁屏放了 20 分钟，闹钟一直没响。按亮屏幕，铃声马上就响了。
+      label: 使用场景与测试结果
+      description: 如涉及故障，请提供复现步骤、预期结果及实际结果。
+      placeholder: 锁屏待机 20 分钟后，闹钟未按时响起。点亮屏幕后开始播放铃声。
     validations:
       required: true
   - type: input
     id: device
     attributes:
-      label: 手机型号、系统和 iRouse 版本
-      placeholder: 例如 OPPO Find X8，ColorOS 15，iRouse 1.9.2
+      label: 设备型号、系统版本及 iRouse 版本
+      placeholder: OPPO Find X8，ColorOS 15，iRouse 1.9.3
   - type: textarea
     id: alarm
     attributes:
-      label: 如果试了闹钟，是什么时候听见铃声的？
-      description: 可以对照「睡前检查 → 上次响铃」里的三个时间。没有记录也可以直接告诉我。
+      label: 响铃时间及设备状态
+      description: 前三项可在「闹钟 → 睡前检查 → 上次响铃」中查看。无记录时请注明。
       placeholder: |
-        计划响铃
-        系统送达
-        开始播放
-        实际听见铃声
-        当时是否锁屏、开了勿扰或省电模式
+        计划响铃时间
+        系统送达时间
+        开始播放时间
+        实际听到铃声的时间（未响铃请注明）
+        锁屏、勿扰及省电模式状态

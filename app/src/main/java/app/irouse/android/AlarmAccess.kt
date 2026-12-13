@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.core.net.toUri
+import java.util.Locale
 
 internal enum class Access(val label: Int, val hint: Int) {
     EXACT(R.string.exact_access, R.string.exact_required),
@@ -21,18 +22,50 @@ internal enum class Access(val label: Int, val hint: Int) {
     VOLUME(R.string.bedtime_volume, R.string.bedtime_volume_hint),
     DND(R.string.bedtime_modes, R.string.bedtime_modes_hint),
     AUTOSTART(R.string.oppo_start, R.string.oppo_start_hint),
-    OPPO_BACKGROUND(R.string.oppo_background, R.string.oppo_background_hint),
+    OPPO_BACKGROUND(R.string.vendor_background, R.string.oppo_background_hint),
     OPPO_SLEEP(R.string.oppo_sleep, R.string.oppo_sleep_hint),
+    STARTUP(R.string.startup, R.string.startup_hint),
+    XIAOMI_BATTERY(R.string.vendor_background, R.string.xiaomi_hint),
+    VIVO_BATTERY(R.string.vendor_background, R.string.vivo_hint),
+    LAUNCH_MANAGER(R.string.launch_manager, R.string.launch_hint),
+    SLEEPING_APPS(R.string.sleeping_apps, R.string.sleeping_hint),
+    APP_BATTERY(R.string.vendor_background, R.string.app_battery_hint),
     LOCKSCREEN(R.string.lock_notifications, R.string.lock_notifications_hint),
 }
 
 // null means the OS cannot confirm the setting. Opening Settings is never a grant.
 internal data class AccessCheck(val access: Access, val ready: Boolean?)
 
-internal fun isOppo(manufacturer: String, brand: String) =
-    manufacturer.equals("oppo", ignoreCase = true) || brand.equals("oppo", ignoreCase = true)
+// Match the product brand before the parent manufacturer. A brand identifies
+// relevant instructions only. Android does not report vendor policy changes.
+internal enum class PhoneGuide(vararg checks: Access) {
+    OPPO(Access.AUTOSTART, Access.OPPO_BACKGROUND, Access.OPPO_SLEEP),
+    XIAOMI(Access.STARTUP, Access.XIAOMI_BATTERY),
+    VIVO(Access.STARTUP, Access.VIVO_BATTERY),
+    LAUNCH(Access.LAUNCH_MANAGER),
+    SAMSUNG(Access.SLEEPING_APPS),
+    ANDROID(Access.APP_BATTERY),
+    GENERIC(Access.STARTUP, Access.APP_BATTERY);
 
-internal val onOppo get() = isOppo(Build.MANUFACTURER, Build.BRAND)
+    val manual = checks.toList() + Access.LOCKSCREEN
+    val hasVendorSettings get() = this != ANDROID && this != GENERIC
+}
+
+internal fun phoneGuide(manufacturer: String, brand: String): PhoneGuide {
+    for (name in listOf(brand, manufacturer)) {
+        when (name.trim().lowercase(Locale.ROOT)) {
+            "oppo", "realme", "oneplus", "oneplus technology (shenzhen) co., ltd." -> return PhoneGuide.OPPO
+            "xiaomi", "redmi", "poco", "blackshark", "black shark" -> return PhoneGuide.XIAOMI
+            "vivo", "iqoo" -> return PhoneGuide.VIVO
+            "huawei", "honor" -> return PhoneGuide.LAUNCH
+            "samsung" -> return PhoneGuide.SAMSUNG
+            "google", "motorola", "sony", "nothing", "hmd", "nokia" -> return PhoneGuide.ANDROID
+        }
+    }
+    return PhoneGuide.GENERIC
+}
+
+internal val deviceGuide by lazy { phoneGuide(Build.MANUFACTURER, Build.BRAND) }
 
 internal fun RouseGraph.alarmChecks(context: Context): List<AccessCheck> = buildList {
     val power = context.getSystemService(PowerManager::class.java)
@@ -47,7 +80,7 @@ internal fun RouseGraph.alarmChecks(context: Context): List<AccessCheck> = build
         check(Access.RECHECK) { notifications.channelImportance("wake_check") >= NotificationManager.IMPORTANCE_DEFAULT }
     }
     check(Access.FULLSCREEN) { notifications.canShowFullScreen }
-    check(Access.BACKGROUND) { !activity.isBackgroundRestricted }
+    if (Build.VERSION.SDK_INT >= 28) check(Access.BACKGROUND) { !activity.isBackgroundRestricted }
     check(Access.BATTERY) { power.isIgnoringBatteryOptimizations(context.packageName) }
     check(Access.POWER) { !power.isPowerSaveMode }
 }
@@ -68,12 +101,14 @@ internal fun Context.openAlarmSetting(access: Access) {
         Access.CHANNEL, Access.RECHECK -> Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
             .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
             .putExtra(Settings.EXTRA_CHANNEL_ID, if (access == Access.CHANNEL) "ringing" else "wake_check")
-        Access.BACKGROUND, Access.OPPO_BACKGROUND -> details
+        Access.BACKGROUND, Access.OPPO_BACKGROUND, Access.XIAOMI_BATTERY,
+        Access.VIVO_BATTERY, Access.APP_BATTERY -> details
         Access.BATTERY -> if (alreadyExempt()) {
             batteryList
         } else Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, uri)
         Access.POWER -> Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS)
-        Access.AUTOSTART, Access.OPPO_SLEEP -> Intent(Settings.ACTION_SETTINGS)
+        Access.AUTOSTART, Access.OPPO_SLEEP, Access.STARTUP,
+        Access.LAUNCH_MANAGER, Access.SLEEPING_APPS -> Intent(Settings.ACTION_SETTINGS)
         Access.DND -> Intent(Settings.ACTION_ZEN_MODE_PRIORITY_SETTINGS)
         Access.VOLUME -> Intent(Settings.ACTION_SOUND_SETTINGS)
     }

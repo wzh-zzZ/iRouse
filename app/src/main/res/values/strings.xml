@@ -18,7 +18,7 @@
     <string name="rest_running">On a break</string>
     <string name="pause">Pause</string>
     <string name="resume">Resume</string>
-    <string name="focus_finished">Time for a break.</string>
+    <string name="focus_finished">Focus session complete</string>
     <string name="rest_finished">Break complete</string>
     <string name="exact_access">Exact alarms</string>
     <string name="notification_access">App notifications</string>
@@ -98,7 +98,7 @@
     <string name="completed_challenge">Challenge complete</string>
     <string name="finish_practice">Done</string>
     <string name="go_focus">Start focusing</string>
-    <string name="check_title">Are you up?</string>
+    <string name="check_title">Confirm wake-up</string>
     <string name="check_hint">Confirm to stop this alarm from ringing again.</string>
     <string name="snooze_error">Allow exact alarms to snooze.</string>
     <string name="focus_title">Focus</string>
@@ -137,7 +137,7 @@
     <string name="snoozes">Snoozes</string>
     <string name="alarm_idle">No active alarm.</string>
     <string name="duration_decimal_min">%1$s min</string>
-    <string name="intro_time">What time shall we wake you?</string>
+    <string name="intro_time">Set a wake-up time</string>
     <string name="intro_change_time">Set time</string>
     <string name="alarm_enable_hint">Turn on an alarm to see when it rings.</string>
     <string name="rest_paused">Break paused</string>
@@ -148,7 +148,7 @@
     <string name="disabled_note">This alarm will stay off when you save it.</string>
     <string name="exact_required">Allow this so alarms can ring on time.</string>
     <string name="notification_reason">When the alarm rings, tap the notification to open the challenge.</string>
-    <string name="recheck_hint">After 3 minutes, you’ll be asked if you’re up. Confirm within a minute or the alarm rings again.</string>
+    <string name="recheck_hint">A reminder appears 3 minutes after dismissal. Confirm within 1 minute to prevent a second alarm.</string>
     <string name="sky_scrub">Swipe to adjust the time</string>
     <string name="time_earlier">5 minutes earlier</string>
     <string name="time_later">5 minutes later</string>
@@ -163,20 +163,20 @@
     <string name="send_plane">Launch a paper plane</string>
     <string name="sky_secret">Tap the lake</string>
     <string-array name="morning_messages">
-        <item>What’s for breakfast?</item>
-        <item>Open the curtains. What color is the sky?</item>
-        <item>Remember your dream?</item>
-        <item>Stretch. A little further.</item>
-        <item>What’s the first song today?</item>
-        <item>Open the window. Who’s up already?</item>
-        <item>Say good morning to someone you miss.</item>
-        <item>Take a different route today?</item>
-        <item>Start with a sip of water.</item>
-        <item>Who would you send this sunrise to?</item>
-        <item>Try one foot out of bed.</item>
-        <item>What are you looking forward to?</item>
-        <item>Can you hear the birds?</item>
-        <item>One more look at the sunrise?</item>
+        <item>The day begins at first light.</item>
+        <item>The first light of morning.</item>
+        <item>Wake-up challenge complete.</item>
+        <item>A new day begins.</item>
+        <item>Morning light on the lake.</item>
+        <item>Daybreak on the horizon.</item>
+        <item>Today’s sunrise is saved.</item>
+        <item>The morning sky brightens.</item>
+        <item>Wake-up challenge completed.</item>
+        <item>Sunrise postcard ready.</item>
+        <item>Wake-up history updated.</item>
+        <item>First light across the water.</item>
+        <item>The sky grows lighter.</item>
+        <item>Good morning.</item>
     </string-array>
     <string name="dnd_blocked">Do Not Disturb has silenced alarms</string>
     <string name="dnd_unknown">Check that Do Not Disturb allows alarms</string>
@@ -228,20 +228,30 @@
     <string name="check_system">Permissions and background use</string>
     <string name="check_sound">Sound and Do Not Disturb</string>
     <string name="check_hint_summary">Review settings and test with the screen locked</string>
-    <string name="oppo_guide">ColorOS · Check manually</string>
+    <string name="manual_settings">Device settings · Check manually</string>
+    <string name="startup">Background autostart</string>
+    <string name="startup_hint">Search Settings for Autostart. If available, enable it for iRouse.</string>
+    <string name="xiaomi_hint">In App info for iRouse, set Battery saver to No restrictions.</string>
+    <string name="vivo_hint">Under Background power consumption management, allow high background power usage for iRouse.</string>
+    <string name="launch_manager">App launch</string>
+    <string name="launch_hint">Find App launch in Settings. Manage iRouse manually and allow auto-launch, secondary launch and background activity.</string>
+    <string name="sleeping_apps">Background usage limits</string>
+    <string name="sleeping_hint">Remove iRouse from Sleeping apps and Deep sleeping apps. Add it to Never auto sleeping apps if available.</string>
+    <string name="app_battery_hint">Check battery usage in App info. If background activity is restricted, allow iRouse to run in the background.</string>
+    <string name="no_picker">File picker unavailable. Check that the system file manager is enabled.</string>
     <string name="oppo_start">Auto launch and secondary launch</string>
     <string name="oppo_start_hint">Search Settings for Auto launch. Allow iRouse and enable secondary launch if available.</string>
-    <string name="oppo_background">Allow background activity</string>
+    <string name="vendor_background">Allow background activity</string>
     <string name="oppo_background_hint">In Battery usage, allow full background activity. Lock iRouse in Recent apps.</string>
     <string name="oppo_sleep">Sleep standby optimization</string>
-    <string name="oppo_sleep_hint">Still late overnight? Search Settings for Sleep standby optimization. Turn it off and test again.</string>
+    <string name="oppo_sleep_hint">If alarms are delayed overnight, disable Sleep standby optimization in Settings if available and repeat the test.</string>
     <string name="lock_notifications">Lock screen and banners</string>
     <string name="lock_notifications_hint">Allow lock screen alerts. Enable banners and wake screen if available.</string>
     <string name="delivery_title">Last alarm · %1$s</string>
     <string name="delivery_due">Scheduled</string>
     <string name="delivery_received">Delivered by Android</string>
     <string name="delivery_played">Playback started</string>
-    <string name="delivery_note">Only the last alarm is kept here. Playback shows when the player started.</string>
+    <string name="delivery_note">Only the latest event is stored on this device. Playback start does not confirm audible sound.</string>
     <string name="trial_title">Lock screen test</string>
     <string name="trial_short">2 min</string>
     <string name="trial_long">20 min</string>
@@ -252,9 +262,9 @@
     <string name="feedback_alarm">Alarm issue</string>
     <string name="feedback_issue">Other issue</string>
     <string name="feedback_idea">Suggestion</string>
-    <string name="template_alarm">When was the alarm set for?\n\nWhen did you hear it?\n\nWas the screen locked? Were Do Not Disturb or Battery Saver on?</string>
-    <string name="template_issue">What were you doing?\n\nWhat went wrong?\n\nHow can I reproduce it?</string>
-    <string name="template_idea">What would you change?\n\nHow would you like it to work?</string>
+    <string name="template_alarm">Scheduled alarm time\n\nTime the alarm was heard, or no sound\n\nLock screen, Do Not Disturb and Battery Saver status\n\nIssue description</string>
+    <string name="template_issue">Issue description\n\nSteps to reproduce\n\nExpected result\n\nActual result</string>
+    <string name="template_idea">Use case\n\nSuggested improvement</string>
     <string name="feedback_device">Include phone model and Android version</string>
     <string name="feedback_timing">Include device and last alarm times</string>
     <string name="feedback_hint">Add details in your email app and review before sending.</string>
@@ -262,5 +272,5 @@
     <string name="feedback_copy_template">Copy template</string>
     <string name="feedback_copied">Copied</string>
     <string name="feedback_open">Open email app</string>
-    <string name="feedback_unavailable">Can’t open email. Copy the address and template to send later.</string>
+    <string name="feedback_unavailable">Email app unavailable. Copy the address and template to use another email service.</string>
 </resources>

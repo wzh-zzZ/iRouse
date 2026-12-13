@@ -1,30 +1,30 @@
-# 下载后，手机弹了安全提示怎么办？
+# 安装来源与安全提示
 
-我把 iRouse 的公测版放在[这个 GitHub 仓库的 Releases](https://github.com/wzh-zzZ/iRouse/releases/latest) 里。下载时看好文件名，装的是 `.apk`，旁边的 `.sha256` 是用来[核对文件](../README.md)的。
+公测版通过 [GitHub Releases](https://github.com/wzh-zzZ/iRouse/releases/latest) 发布。请下载扩展名为 `.apk` 的安装包。对应的 `.sha256` 文件用于[校验下载内容](../README.md)。
 
-手机弹窗时，先看它具体写了什么。
+## 安装提示处理
 
-- 如果问是否允许浏览器、文件管理器或 iRouse 安装应用，先确认刚才是从哪里点的安装，再决定是否允许。
-- 如果提示开发者身份未经验证，先检查下载地址和签名。各家手机会按自己的验证结果提示，装了签名包也可能看到这一步。
-- 如果明确提示恶意应用或高风险，**先停下来，别关掉安全防护。** 可以把机型、系统版本、下载地址和弹窗原文[发给我](mailto:iam_wzh@qq.com)。截图里有个人信息的话，记得遮掉。我会先核对文件，再看需要向哪个平台反馈。
+- **安装来源授权**。请核对发起安装的浏览器、文件管理器或 iRouse，再决定是否授权。
+- **开发者身份未经验证**。请核对下载地址及签名证书。即使安装包已签名，设备仍可能显示厂商验证提示。
+- **恶意应用或高风险提示**。请暂停安装并保留系统安全防护。可将机型、系统版本、下载地址及提示原文[提交给开发者](mailto:iam_wzh@qq.com)。请事先遮盖截图中的个人信息。
 
-包名是 `app.irouse.android`。公测版签名证书的 SHA-256 指纹是 `ee0560dd49ce61fefdc3f47e51a2739990aad709dd4601b2cbc8e4a8ed4d79e7`。如果装的是调试版，签名不同，不能直接覆盖。先别卸载，闹钟和记录都在里面。
+包名为 `app.irouse.android`。公测版签名证书的 SHA-256 指纹为 `ee0560dd49ce61fefdc3f47e51a2739990aad709dd4601b2cbc8e4a8ed4d79e7`。不同签名的调试版无法直接覆盖安装。卸载前请注意本地数据及闹钟将被清除。
 
-[Android 站外安装说明](https://developer.android.com/distribute/marketing-tools/alternative-distribution) · [Google Play 保护机制](https://support.google.com/googleplay/answer/2812853?hl=zh-Hans) · [以后怎么更新](updates.md)
+[Android 站外安装说明](https://developer.android.com/distribute/marketing-tools/alternative-distribution) · [Google Play 保护机制](https://support.google.com/googleplay/answer/2812853?hl=zh-Hans) · [版本更新](updates.md)
 
-## 我查过的厂商验证和商店要求
+## 厂商验证与应用商店
 
-这段是我在 2026 年 12 月 13 日记下来的，平台要求以后可能会变。现在从 GitHub 发，安装和更新都沿用同一个[签名证书](https://developer.android.com/studio/publish/app-signing)。如果以后交给商店托管签名，先确认老用户能不能直接升级。
+以下信息为 2026 年 12 月 13 日的分发资料记录，具体要求以各平台当前规则为准。现有 GitHub 发行版使用同一[签名证书](https://developer.android.com/studio/publish/app-signing)。若改用商店托管签名，需先评估原有安装版本的升级兼容性。
 
-[荣耀的互认说明](https://developer.honor.com/cn/doc/guides/101798)里提到了荣耀、OPPO、vivo 和小米。[小米的申请规范](https://dev.mi.com/xiaomihyperos/documentation/detail?pId=2366)也提到，没完成验证可能多一次安装确认。身份验证和商店上架要分开办，做过验证也可能还有安全提示。
+[荣耀互认说明](https://developer.honor.com/cn/doc/guides/101798)涉及荣耀、OPPO、vivo 和小米。[小米申请规范](https://dev.mi.com/xiaomihyperos/documentation/detail?pId=2366)列出了应用验证要求。完成身份验证与应用商店上架属于不同流程，验证通过后仍可能出现安装提示。
 
-以后办验证，我需要先在对应平台实名。按 [OPPO 的流程](https://open.oppomobile.com/documentation/page/info?id=13895)，从「应用分发 → 应用管理 → 应用验证」进去，核对包名、证书指纹和[互认涉及的信息](https://open.oppomobile.com/documentation/page/info?id=11139)。如果平台要求[签验证空包](https://dev.mi.com/xiaomihyperos/documentation/detail?pId=2324)，就在本机签，只交签好的文件。私钥、密钥库和密码都别上传。办完还得用手机从实际下载地址装一遍。
+按 [OPPO 应用验证流程](https://open.oppomobile.com/documentation/page/info?id=13895)，开发者需完成实名认证，在「应用分发 → 应用管理 → 应用验证」中核对包名、证书指纹及[互认信息](https://open.oppomobile.com/documentation/page/info?id=11139)。如平台要求[签署验证空包](https://dev.mi.com/xiaomihyperos/documentation/detail?pId=2324)，仅在本机签名并提交签名后的文件。请勿上传私钥、密钥库或密码。
 
-| 我看过的渠道 | 还要注意什么 |
+| 分发渠道 | 发布前核对事项 |
 | --- | --- |
-| [OPPO 软件商店](https://open.oppomobile.com/new/developmentDoc/info?id=10035) | 要准备应用资料、隐私政策地址和截图。个人能否发这个类别、还要哪些资质及费用，得以提交时的要求为准。现在的版本能联网更新，不能照搬以前的离线包声明。 |
-| [Galaxy Store](https://developer.samsung.com/galaxy-store/faq.html) | 当时查到免注册费和年费。免费应用也要申请[商业卖家资格](https://developer.samsung.com/galaxy-store/prepare.html)。 |
-| [Google Play](https://support.google.com/googleplay/android-developer/answer/6112435) | 当时的注册费是一次性 25 美元。首次提交还要看账号的测试要求和权限声明。 |
-| [F-Droid](https://f-droid.org/docs/Inclusion_Policy/) | 收录要求包含自由开源许可和可供审核构建的源码。这个仓库公开了，还没选开源许可证。 |
+| [OPPO 软件商店](https://open.oppomobile.com/new/developmentDoc/info?id=10035) | 需提交应用资料、隐私政策地址及截图。个人开发者的品类限制、资质和费用以提交时的要求为准。材料应说明联网更新功能。 |
+| [Galaxy Store](https://developer.samsung.com/galaxy-store/faq.html) | 资料显示免注册费及年费。免费应用仍需申请[商业卖家资格](https://developer.samsung.com/galaxy-store/prepare.html)。 |
+| [Google Play](https://support.google.com/googleplay/android-developer/answer/6112435) | 资料所列注册费为一次性 25 美元。首次提交前需核对账号测试要求及权限声明。 |
+| [F-Droid](https://f-droid.org/docs/Inclusion_Policy/) | 收录要求包含自由开源许可和可供审核构建的源码。当前项目尚未采用开源许可证。 |
 
 © 2026 王子涵
