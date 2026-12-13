@@ -1,6 +1,6 @@
 # iRouse
 
-[下载 iRouse 1.9.0](https://github.com/wzh-zzZ/iRouse/releases/download/v1.9.0/iRouse-1.9.0.apk)　·　[这次改了什么](https://github.com/wzh-zzZ/iRouse/releases/latest)　·　[English](README.en.md)
+[下载 iRouse 1.9.1](https://github.com/wzh-zzZ/iRouse/releases/download/v1.9.1/iRouse-1.9.1.apk)　·　[这次改了什么](https://github.com/wzh-zzZ/iRouse/releases/latest)　·　[English](README.en.md)
 
 早上闹钟响了，伸手一关，翻个身接着睡。再睁眼，已经不知道几点了。
 
@@ -32,9 +32,12 @@ Android 11 及以上可以用。不用注册。闹钟、铃声、待办和记录
 
 第一次用，建议按晚上睡觉时的设置试一次。
 
-1. 打开「睡前检查」。在勿扰和睡眠模式里都允许闹钟响铃。来电可以静音，闹钟音量单独调。
-2. 按提示检查精确闹钟、通知和全屏提醒。手机有自启动或后台限制的话，也看一下。
-3. 点「设置试响」。时间默认在约两分钟后，选你明早要用的铃声，核对时间，保存，锁屏。
+1. 在「闹钟」里点「睡前检查」。绿勾表示这一项已通过，红色叹号可以点进去调整。回到 iRouse，状态会重新检查。灰色的几项要自己到手机设置里确认。
+2. **用 OPPO 的话，先看看自启动和后台活动。** 在设置里搜「自启动」，允许 iRouse 自启动。如果有「关联启动」，也一并打开。长按桌面图标，打开「应用信息 → 耗电管理」，允许后台活动。有的版本叫「允许完全后台行为」。最近任务里也可以把 iRouse 锁上。
+3. 如果一直等到亮屏才响，点「允许忽略电池优化」。手机会问你是否允许，开启后可能多耗一点电。再检查闹钟音量，以及勿扰和睡眠模式是否允许闹钟响铃。
+4. 平时试响选 2 分钟。想试待机就选 **20 分钟**，点「设置试响」，选好铃声，保存后拔掉充电线，锁屏放着。夜间还会延迟，再搜一下「睡眠待机优化」，关掉后试一次。
+
+要是又晚了，先看「睡前检查 → 上次响铃」。我把计划响铃、系统送达和开始播放的时间放在了一起。比如定在七点，七点十分亮屏，系统送达也是七点十分，就知道 iRouse 是什么时候收到这次闹钟的了。
 
 这会设一个真的单次闹钟，得完成挑战才能关掉。**「禁止所有打扰」可能连闹钟、振动和亮屏一起拦住。** 白天试过，晚上自动开启的模式也可能改变结果。赶车、考试这些要紧的事，记得多备一个独立的闹钟。
 
@@ -63,7 +66,7 @@ Android 11 及以上可以用。不用注册。闹钟、铃声、待办和记录
 在 [Releases](https://github.com/wzh-zzZ/iRouse/releases/latest) 下载 APK 和同名的 `.sha256` 文件，放在同一目录。在 Mac 上执行
 
 ```sh
-shasum -a 256 -c iRouse-1.9.0.apk.sha256
+shasum -a 256 -c iRouse-1.9.1.apk.sha256
 ```
 
 包名是 `app.irouse.android`。正式版签名证书的 SHA-256 指纹是 `ee0560dd49ce61fefdc3f47e51a2739990aad709dd4601b2cbc8e4a8ed4d79e7`。
@@ -81,8 +84,8 @@ shasum -a 256 -c iRouse-1.9.0.apk.sha256
 
 ## 我测过哪些地方
 
-[1.9 调休和跨年](docs/acceptance-1.9.md) · [1.8 从手机更新](docs/acceptance-1.8.md) · [1.7.1 覆盖安装](docs/acceptance-1.7.1.md) · [1.7 锁屏和勿扰](docs/acceptance-1.7.md) · [1.6 铃声、挑战和专注](docs/acceptance-1.6.md)
+[1.9.1 熄屏响铃和权限检查](docs/acceptance-1.9.1.md) · [1.9 调休和跨年](docs/acceptance-1.9.md) · [1.8 从手机更新](docs/acceptance-1.8.md) · [1.7.1 覆盖安装](docs/acceptance-1.7.1.md) · [1.7 锁屏和勿扰](docs/acceptance-1.7.md) · [1.6 铃声、挑战和专注](docs/acceptance-1.6.md)
 
-目前用的是原生 Android 模拟器。ColorOS 真机的后台限制、整夜待机和实际外放还没测到。要是碰到闹钟没响，给我发一下机型、系统版本、设的时间、当时开的模式，以及屏幕亮没亮。别发密码、验证码或私人的录音。
+这次遇到的是 OPPO 熄屏时没响，一亮屏才响。1.9.1 已经在原生 Android 模拟器上测过，ColorOS 真机还得再放一晚试试。如果又碰上了，给我发一下机型、系统版本、当时开的模式和「上次响铃」那三行时间。别发密码、验证码或私人的录音。
 
 © 2026 王子涵　·　[给我写邮件](mailto:iam_wzh@qq.com)　·　[版权说明](COPYRIGHT.md)　·　[隐私政策](app/src/main/assets/privacy-zh-CN.txt)

@@ -27,6 +27,28 @@ class WorkflowTest {
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
 
     @Test
+    fun openingTheChallengeKeepsTheFirstPlaybackTimeAndSnoozeGetsItsOwnTime() {
+        val last = LastAlarm(context)
+        val due = System.currentTimeMillis()
+        val event = AlarmEvent(Event.ALARM, "234", due)
+        val run = WakeRun(id = "234:$due", alarmId = 234, dueAt = due, soundedAt = due + 10,
+            seed = 1, options = AlarmOptions())
+        last.received(event, due + 5)
+        last.playing(run, due + 15)
+        last.received(event, due + 20)
+        last.received(AlarmEvent(Event.ACTIVE, run.id, run.soundedAt), due + 30)
+        last.playing(run, due + 40)
+        assertEquals(AlarmTiming(due, due + 5, due + 15), last.read())
+
+        val snooze = due + 300_000
+        last.received(AlarmEvent(Event.SNOOZE, run.id, snooze), snooze + 5)
+        last.playing(run, snooze + 10)
+        assertEquals(AlarmTiming(snooze, snooze + 5, 0), last.read())
+        last.playing(run.copy(soundedAt = snooze + 10), snooze + 20)
+        assertEquals(AlarmTiming(snooze, snooze + 5, snooze + 20), last.read())
+    }
+
+    @Test
     fun concurrentImportsReuseAudioAndBadFilesLeaveTheCopyAlone() = runBlocking {
         val directory = Files.createTempDirectory(context.cacheDir.toPath(), "tone-test").toFile()
         val isolated = object : ContextWrapper(context) {

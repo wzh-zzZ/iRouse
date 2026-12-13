@@ -4,7 +4,6 @@ import android.Manifest
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -53,6 +52,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -65,7 +65,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.net.toUri
 import androidx.core.content.edit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -119,7 +118,6 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openAccess(access: Access) {
-        val uri = "package:$packageName".toUri()
         if (access == Access.NOTIFY && Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
         ) {
@@ -130,31 +128,8 @@ class MainActivity : ComponentActivity() {
                 return
             }
         }
-        val target = when (access) {
-            Access.EXACT -> if (Build.VERSION.SDK_INT >= 31) Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, uri)
-                else Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, uri)
-            Access.FULLSCREEN -> if (Build.VERSION.SDK_INT >= 34) Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, uri)
-                else Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
-            Access.NOTIFY -> Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
-            Access.CHANNEL -> Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
-                .putExtra(Settings.EXTRA_APP_PACKAGE, packageName).putExtra(Settings.EXTRA_CHANNEL_ID, "ringing")
-        }
-        runCatching { startActivity(target) }.onFailure {
-            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, uri))
-        }
+        openAlarmSetting(access)
     }
-}
-
-enum class Access(val label: Int) {
-    EXACT(R.string.exact_access), NOTIFY(R.string.notification_access),
-    FULLSCREEN(R.string.fullscreen_access), CHANNEL(R.string.channel_access),
-}
-
-private fun RouseGraph.missingAccess() = buildList {
-    if (!clock.canSchedule) add(Access.EXACT)
-    if (!notifications.canNotify) add(Access.NOTIFY)
-    else if (!notifications.alarmChannelEnabled) add(Access.CHANNEL)
-    if (!notifications.canShowFullScreen) add(Access.FULLSCREEN)
 }
 
 @Composable
@@ -175,7 +150,8 @@ private fun Home(
     val labelsState by remember(graph) { graph.personal.dao().labels() }.collectAsStateWithLifecycle(null)
     val snooze by remember(graph) { graph.wake.dao.watchSnooze() }.collectAsStateWithLifecycle(null)
     val check by remember(graph) { graph.wake.dao.watchCheck() }.collectAsStateWithLifecycle(null)
-    val missing = remember(revision) { graph.missingAccess() }
+    val context = LocalContext.current
+    val checks = remember(context, revision) { graph.alarmChecks(context) }
     fun closeEditor() { editId = null }
     LaunchedEffect(requested) {
         if (requested) {
@@ -268,7 +244,7 @@ private fun Home(
                                         0 -> alarmsState?.let { alarms ->
                                             AlarmsHome(
                                                 alarms, labelsState.orEmpty().associate { it.id to it.text },
-                                                snooze, missing, access,
+                                                snooze, checks, access, graph.lastAlarm,
                                                 add = { setupTime = it; editId = 0L },
                                                 edit = { editId = it.id },
                                                 enable = { item, flag ->

@@ -24,6 +24,8 @@ class RouseGraph(context: Context) {
     val personal by lazy {
         Room.databaseBuilder(app, PersonalDatabase::class.java, "personal.db").build()
     }
+    internal val startup by lazy { AlarmStartup(app) }
+    internal val lastAlarm by lazy { LastAlarm(app) }
     val clock by lazy { DeviceAlarm(app) }
     val notifications by lazy { Alerts(app, clock) }
     val wake by lazy { WakeEngine(app, wakeDatabase, { personal.dao() }, clock, notifications) }

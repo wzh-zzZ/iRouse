@@ -11,10 +11,33 @@ import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import android.util.Log
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+
+// A rejected launch must leave a way back into the challenge. Retry once through
+// the system clock. ACTIVE never creates a new run, including after dismissal.
+internal suspend fun RouseGraph.recoverBlockedAlarm(event: AlarmEvent) {
+    wake.fire(event)
+    val run = wake.dao.ringing() ?: return
+    if (event.kind != Event.ACTIVE) {
+        clock.clock(AlarmEvent(Event.ACTIVE, run.id, run.soundedAt), System.currentTimeMillis() + 15_000)
+    }
+    notifications.postUnavailableService(run)
+}
+
+private inline fun tryForeground(start: () -> Unit): Boolean {
+    try {
+        start()
+        return true
+    } catch (failure: RuntimeException) {
+        if (failure !is IllegalStateException && failure !is SecurityException) throw failure
+        Log.w("iRouse", "Alarm service restricted", failure)
+        return false
+    }
+}
 
 class RingService : Service() {
     private val scope = MainScope()
@@ -27,6 +50,8 @@ class RingService : Service() {
             getSystemService(Vibrator::class.java)
         }
     }
+    private var startupTicket = 0L
+    private var preparingAudio = false
     private var started = false
     private var commands = 0
     private var latestStartId = 0
@@ -36,20 +61,32 @@ class RingService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        startupTicket = graph.startup.hold()
+        val type = Event.entries.firstOrNull { it.name == intent?.getStringExtra("event") }
+        val id = intent?.getStringExtra("id")
+        val event = if (type != null && id != null) AlarmEvent(type, id, intent.getLongExtra("stamp", 0)) else null
         if (!started) {
-            startForeground(Alerts.PREPARING_NOTIFICATION, graph.notifications.preparing(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
-            started = true
+            started = tryForeground {
+                startForeground(Alerts.PREPARING_NOTIFICATION, graph.notifications.preparing(),
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+            }
+            if (!started) {
+                scope.launch {
+                    try {
+                        if (event != null) graph.recoverBlockedAlarm(event)
+                    } finally {
+                        if (stopSelfResult(startId)) graph.startup.release(startupTicket)
+                    }
+                }
+                return START_NOT_STICKY
+            }
         }
         observer?.cancel()
         latestStartId = startId
         commands++
         scope.launch {
             try {
-                val type = Event.entries.firstOrNull { it.name == intent?.getStringExtra("event") }
-                val id = intent?.getStringExtra("id")
-                if (type != null && id != null) {
-                    graph.wake.fire(AlarmEvent(type, id, intent.getLongExtra("stamp", 0)))
-                }
+                if (event != null) graph.wake.fire(event)
             } finally {
                 commands--
                 // Subscribe after the last command. A separate snapshot plus a
@@ -62,11 +99,14 @@ class RingService : Service() {
                 }
             }
         }
-        return START_STICKY
+        // Room rejects repeated deliveries after a run has been persisted.
+        return START_REDELIVER_INTENT
     }
 
     private fun show(run: WakeRun?) {
         if (run == null) {
+            preparingAudio = false
+            graph.startup.release(startupTicket)
             player.stop()
             vibrator.cancel()
             audioId = null
@@ -77,11 +117,28 @@ class RingService : Service() {
             return
         }
         val key = run.id to run.soundedAt
-        if (audioId == key) return
+        if (audioId == key) {
+            if (!preparingAudio) graph.startup.release(startupTicket)
+            return
+        }
+        startupTicket = graph.startup.hold()
         audioId = key
-        startForeground(Alerts.RING_NOTIFICATION, graph.notifications.ringing(run.verification, true), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+        // The preparing notification already put us in the foreground. An OEM
+        // rejecting the full-screen notification must not prevent audio playback.
+        tryForeground {
+            startForeground(Alerts.RING_NOTIFICATION, graph.notifications.ringing(run.verification, true),
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+        }
         vibrator.cancel()
-        player.start(run.options.tone, alarm = true, gradual = run.options.gradual)
+        preparingAudio = true
+        player.start(run.options.tone, alarm = true, gradual = run.options.gradual,
+            started = {
+                finishPreparation()
+                graph.lastAlarm.playing(run, System.currentTimeMillis())
+                graph.clock.cancel(Event.ACTIVE, run.id)
+            },
+            ended = { finishPreparation() },
+        )
         if (run.options.vibrate && vibrator.hasVibrator()) {
             val pattern = VibrationEffect.createWaveform(longArrayOf(0, 420, 250, 420, 1200), 0)
             if (Build.VERSION.SDK_INT >= 33) {
@@ -94,7 +151,13 @@ class RingService : Service() {
         if (userUnlocked) scope.launch { graph.focus.pauseForAlarm() }
     }
 
+    private fun finishPreparation() {
+        preparingAudio = false
+        if (commands == 0) graph.startup.release(startupTicket)
+    }
+
     override fun onDestroy() {
+        graph.startup.release(startupTicket)
         scope.cancel()
         player.stop()
         vibrator.cancel()
@@ -102,14 +165,14 @@ class RingService : Service() {
     }
 
     companion object {
-        fun start(context: Context, event: AlarmEvent? = null) {
-            context.startForegroundService(Intent(context, RingService::class.java).apply {
+        fun start(context: Context, event: AlarmEvent? = null) = tryForeground {
+            checkNotNull(context.startForegroundService(Intent(context, RingService::class.java).apply {
                 if (event != null) {
                     putExtra("event", event.kind.name)
                     putExtra("id", event.id)
                     putExtra("stamp", event.stamp)
                 }
-            })
+            }))
         }
     }
 }

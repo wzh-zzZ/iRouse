@@ -15,7 +15,9 @@ import android.os.Build
 import android.os.SystemClock
 import android.os.UserManager
 import android.util.Log
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 enum class Event { ALARM, SNOOZE, CHECK, CHECK_END, ACTIVE, FOCUS_END, FOCUS_TOGGLE, CHECK_ACCEPT }
 
@@ -34,6 +36,9 @@ class DeviceAlarm(private val context: Context) {
         val intent = Intent(context, ClockReceiver::class.java).apply {
             data = Uri.Builder().scheme("irouse").authority("clock")
                 .appendPath(event.kind.name).appendPath(event.id).build()
+            if (event.kind in setOf(Event.ALARM, Event.SNOOZE, Event.CHECK, Event.CHECK_END, Event.ACTIVE)) {
+                addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
+            }
             putExtra("stamp", event.stamp)
         }
         return PendingIntent.getBroadcast(context, 0, intent, flags or PendingIntent.FLAG_IMMUTABLE)
@@ -95,23 +100,27 @@ class ClockReceiver : BroadcastReceiver() {
         val graph = (context.applicationContext as RouseApp).graph
         when (event) {
             Event.ALARM, Event.SNOOZE, Event.CHECK_END, Event.ACTIVE -> {
-                try {
-                    RingService.start(context, AlarmEvent(event, id, stamp))
-                } catch (exception: IllegalStateException) {
-                    // Persist the event and leave a notification the user can use to resume playback.
+                val receivedAt = System.currentTimeMillis()
+                val alarm = AlarmEvent(event, id, stamp)
+                val ticket = graph.startup.hold()
+                graph.lastAlarm.received(alarm, receivedAt)
+                if (!RingService.start(context, alarm)) {
                     val result = goAsync()
                     graph.scope.launch {
                         try {
-                            graph.wake.fire(AlarmEvent(event, id, stamp))
-                            graph.wake.dao.ringing()?.let(graph.notifications::postUnavailableService)
+                            graph.recoverBlockedAlarm(alarm)
                         } finally {
+                            withContext(Dispatchers.Main.immediate) {
+                                graph.startup.release(ticket)
+                            }
                             result.finish()
                         }
                     }
-                    Log.w("iRouse", "The system blocked background service start", exception)
                 }
             }
             else -> {
+                val checkLock = if (event == Event.CHECK) AlarmStartup(context) else null
+                val ticket = checkLock?.hold()
                 val result = goAsync()
                 graph.scope.launch {
                     try {
@@ -123,6 +132,7 @@ class ClockReceiver : BroadcastReceiver() {
                             else -> Unit
                         }
                     } finally {
+                        if (ticket != null) withContext(Dispatchers.Main.immediate) { checkLock.release(ticket) }
                         result.finish()
                     }
                 }
@@ -161,11 +171,10 @@ class Alerts(private val context: Context, private val scheduler: DeviceAlarm) {
         (Build.VERSION.SDK_INT < 33 || context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
             PackageManager.PERMISSION_GRANTED)
     val canShowFullScreen: Boolean get() = Build.VERSION.SDK_INT < 34 || manager.canUseFullScreenIntent()
-    val alarmChannelEnabled: Boolean
-        get() {
-            channels()
-            return manager.getNotificationChannel("ringing").importance != NotificationManager.IMPORTANCE_NONE
-        }
+    fun channelImportance(id: String): Int {
+        channels()
+        return manager.getNotificationChannel(id)?.importance ?: NotificationManager.IMPORTANCE_NONE
+    }
 
     private fun channels() {
         manager.createNotificationChannels(listOf(
@@ -198,7 +207,10 @@ class Alerts(private val context: Context, private val scheduler: DeviceAlarm) {
         .setVisibility(Notification.VISIBILITY_PUBLIC)
         .setOngoing(true)
         .setContentIntent(scheduler.challenge())
-        .apply { if (fullScreen && canShowFullScreen) setFullScreenIntent(scheduler.challenge(), true) }
+        .apply {
+            if (Build.VERSION.SDK_INT >= 31) setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+            if (fullScreen && canShowFullScreen) setFullScreenIntent(scheduler.challenge(), true)
+        }
         .build()
 
     fun postUnavailableService(run: WakeRun) {

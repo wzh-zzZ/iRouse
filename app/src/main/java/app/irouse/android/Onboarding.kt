@@ -44,12 +44,12 @@ internal const val DefaultWakeMinutes = 7 * 60
 
 /** The empty alarm tab is the guide. No preference, sample alarm or forced tour. */
 @Composable
-internal fun FirstAlarm(add: (Int) -> Unit, risk: SoundRisk?, check: () -> Unit) {
+internal fun FirstAlarm(add: (Int) -> Unit, needsAttention: Access?, risk: SoundRisk?, check: () -> Unit) {
     var minutes by rememberSaveable { mutableIntStateOf(DefaultWakeMinutes) }
     var picking by rememberSaveable { mutableStateOf(false) }
     val height = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
-    val compact = height < 700.dp
-    val landscape = (height * .274f).coerceIn(142.dp, 282.dp)
+    val compact = height < 850.dp
+    val landscape = (height * .22f).coerceIn(124.dp, 240.dp)
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -103,20 +103,9 @@ internal fun FirstAlarm(add: (Int) -> Unit, risk: SoundRisk?, check: () -> Unit)
             Text(stringResource(R.string.intro_welcome_hint), Modifier.widthIn(max = 340.dp),
                 style = MaterialTheme.typography.bodyLarge.copy(lineBreak = LineBreak.Heading),
                 textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(if (compact) 0.dp else 13.dp))
-            if (risk != null) SoundNotice(risk, check)
+            BedtimeEntry(needsAttention, risk, check)
             Action(stringResource(R.string.add_alarm), { add(minutes) }, Modifier.widthIn(max = 400.dp).fillMaxWidth())
-            androidx.compose.foundation.layout.FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-                itemVerticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (risk == null) {
-                    androidx.compose.material3.TextButton(check, Modifier.heightIn(min = 48.dp)) {
-                        Text(stringResource(R.string.bedtime_check), style = MaterialTheme.typography.titleMedium)
-                    }
-                }
-                PrivacyButton()
-            }
+            PrivacyButton()
             if (!compact) CopyrightLine()
         }
     }

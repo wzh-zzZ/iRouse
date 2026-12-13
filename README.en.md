@@ -1,6 +1,6 @@
 # iRouse
 
-[简体中文](README.md) · [Download iRouse 1.9.0](https://github.com/wzh-zzZ/iRouse/releases/download/v1.9.0/iRouse-1.9.0.apk) · [Release notes and checksum](https://github.com/wzh-zzZ/iRouse/releases/latest)
+[简体中文](README.md) · [Download iRouse 1.9.1](https://github.com/wzh-zzZ/iRouse/releases/download/v1.9.1/iRouse-1.9.1.apk) · [Release notes and checksum](https://github.com/wzh-zzZ/iRouse/releases/latest)
 
 How awake do you have to be to tap Stop? Probably not very. That’s why I made iRouse. To turn off an alarm, solve three math problems, tap the numbers from 1 to 6 in order, or repeat a short sequence from memory.
 
@@ -18,9 +18,11 @@ If your work schedule follows mainland China’s holiday calendar, open **Repeat
 
 One of my test alarms started playing at 04:07:00.060 according to the log. The recording was silent. Total silence was on. That’s why I added **Bedtime check**.
 
-Open it on the welcome screen or below your alarms. Allow alarms in every mode your phone uses overnight. Check the alarm volume separately from the ringer. Review exact alarm, notification and full-screen access.
+Open it on the welcome screen or in Alarms. A green check means the setting passed. Tap a red item to change it. Gray items need a manual check. Allow alarms in every mode your phone uses overnight. Check the alarm volume separately from the ringer. Review exact alarm, notification and full-screen access.
 
-Tap **Set test alarm**. Check the proposed time, about two minutes away. Pick the sound you plan to use, save and lock the screen. This is a real one-time alarm. You’ll need to finish the challenge and it will show up in History. Total silence can block sound, vibration and the lock-screen alert. Keep a separate backup for important mornings.
+On OPPO, allow auto launch and background activity for iRouse. If you only hear the alarm when the screen wakes, try the battery exemption. It may increase battery use. Check Sleep standby optimization if the delay only happens overnight.
+
+Choose **2 min** for a quick check or **20 min** to test standby with your phone unplugged. Tap **Set test alarm** and check the proposed time. Pick the sound you plan to use, save and lock the screen. This is a real one-time alarm. You’ll need to finish the challenge and it will show up in History. Total silence can block sound, vibration and the lock-screen alert. Keep a separate backup for important mornings.
 
 ## A few things to try
 
@@ -50,7 +52,7 @@ Open this directory in Android Studio with JDK 17 or newer and Android SDK 37. I
 
 The second command runs tests under a separate application ID ending in `.qa`. Use a test device. To try two alarms together, set one math alarm with snooze enabled and one number game for the same minute. Start a timer and lock the screen. Snooze the first, finish the second and check that Focus paused. Five minutes later, the math alarm should return without another snooze.
 
-I’ve used stock Android 11 and 17 emulators. I haven’t tested overnight standby, autostart or lock-screen behavior on an OPPO phone running ColorOS.
+I checked the fix on stock Android 11 and 17 emulators. I still need to repeat the overnight test on ColorOS. If an alarm runs late, Bedtime check shows three times for the last alarm on this phone. They tell us when it was scheduled, when Android delivered it and when the player started.
 
 [Workday tests in Chinese](docs/acceptance-1.9.md) · [Update tests](docs/acceptance-1.8.md) · [Alarm tests](docs/acceptance-1.6.md) · [Android exact alarms](https://developer.android.com/develop/background-work/services/alarms) · [Direct Boot](https://developer.android.com/privacy-and-security/direct-boot)
 

@@ -119,12 +119,13 @@ internal fun minuteNow(): Long {
 }
 
 @Composable
-fun AlarmsHome(
+internal fun AlarmsHome(
     alarms: List<WakeAlarm>,
     labels: Map<Long, String>,
     snooze: WakeRun?,
-    missing: List<Access>,
+    checks: List<AccessCheck>,
     access: (Access) -> Unit,
+    lastAlarm: LastAlarm,
     add: (Int) -> Unit,
     edit: (WakeAlarm) -> Unit,
     enable: (WakeAlarm, Boolean) -> Unit,
@@ -132,15 +133,17 @@ fun AlarmsHome(
     unskip: (WakeAlarm) -> Unit,
 ) {
     var checking by rememberSaveable { mutableStateOf(false) }
-    val soundRisk = alarmSoundRisk()
+    val sound = alarmSoundStatus()
+    val soundRisk = sound.risk
+    val needsAttention = checks.firstOrNull { it.ready == false }?.access
     if (checking) {
-        BedtimePanel(soundRisk, missing, access, dismiss = { checking = false }) {
+        BedtimePanel(sound, checks, access, lastAlarm, dismiss = { checking = false }) { longStandby ->
             checking = false
-            add(testDraftTime(java.time.LocalTime.now()))
+            add(testDraftTime(java.time.LocalTime.now(), longStandby))
         }
     }
     if (alarms.isEmpty() && snooze == null) {
-        FirstAlarm(add, soundRisk) { checking = true }
+        FirstAlarm(add, needsAttention, soundRisk) { checking = true }
         return
     }
     val now = minuteNow()
@@ -148,7 +151,8 @@ fun AlarmsHome(
     val snoozeFirst = snooze != null && snooze.actionAt <= (next?.nextAt ?: Long.MAX_VALUE)
     val featured = next.takeUnless { snoozeFirst }
     val sorted = if (featured == null) alarms else listOf(featured) + alarms.filterNot { it.id == featured.id }
-    val mayRing = Access.EXACT !in missing
+    val mayRing = checks.any { it.access == Access.EXACT && it.ready == true }
+    val showCheckFirst = !mayRing || soundRisk != null || needsAttention != null || onOppo
     val zone = ZoneId.systemDefault()
     val defaultLabel = stringResource(R.string.alarm_default)
     LazyColumn(
@@ -172,11 +176,8 @@ fun AlarmsHome(
                 }
             }
         }
-        if (soundRisk != null && (alarms.any { it.enabled } || snooze != null)) {
-            item("sound") { SoundNotice(soundRisk) }
-        }
-        if (missing.isNotEmpty() && (alarms.any { it.enabled } || snooze != null)) item("access") {
-            AccessRows(missing, access)
+        if (showCheckFirst) item("access") {
+            BedtimeEntry(needsAttention, soundRisk) { checking = true }
         }
         if (snooze != null) item("snooze") {
             DawnCard {
@@ -241,8 +242,8 @@ fun AlarmsHome(
                 }
             }
         }
-        item("bedtime") {
-            BedtimeEntry { checking = true }
+        if (!showCheckFirst) item("bedtime") {
+            BedtimeEntry(null, null) { checking = true }
         }
     }
 }
@@ -377,7 +378,7 @@ fun AlarmEditor(
                             }
                         }
                     }
-                    alarmSoundRisk()?.let { SoundNotice(it) }
+                    alarmSoundStatus().risk?.let { SoundNotice(it) }
                     OutlinedTextField(
                         text, { typed = true; text = it.take(100) }, Modifier.fillMaxWidth(),
                         label = { Text(stringResource(R.string.alarm_name)) }, singleLine = true,

@@ -177,18 +177,21 @@ class TonePlayer(private val context: Context, private val scope: CoroutineScope
     private var ramp: Job? = null
     private var preparationTimeout: Job? = null
 
-    fun start(key: String, alarm: Boolean, gradual: Boolean = false, ended: () -> Unit = {}) {
+    fun start(
+        key: String, alarm: Boolean, gradual: Boolean = false,
+        started: () -> Unit = {}, ended: () -> Unit = {},
+    ) {
         stop()
-        prepare(if (context.userUnlocked) key else "dawn", alarm, gradual, ended)
+        prepare(if (context.userUnlocked) key else "dawn", alarm, gradual, started, ended)
     }
 
-    private fun prepare(key: String, alarm: Boolean, gradual: Boolean, ended: () -> Unit) {
+    private fun prepare(key: String, alarm: Boolean, gradual: Boolean, started: () -> Unit, ended: () -> Unit) {
         val current = MediaPlayer()
         player = current
         fun fail() {
             if (player !== current) return
             stop()
-            if (key != "dawn") prepare("dawn", alarm, gradual, ended)
+            if (key != "dawn") prepare("dawn", alarm, gradual, started, ended)
             else ended()
         }
         try {
@@ -236,6 +239,7 @@ class TonePlayer(private val context: Context, private val scope: CoroutineScope
                     val initial = if (gradual) 0.18f else 1f
                     it.setVolume(initial, initial)
                     it.start()
+                    started()
                     Log.i("iRouse", "${if (alarm) "Alarm" else "Preview"} audio started: ${key.substringBefore(':')}")
                     if (gradual) ramp = scope.launch {
                         repeat(20) { step ->
@@ -250,7 +254,7 @@ class TonePlayer(private val context: Context, private val scope: CoroutineScope
                 }
             }
             current.prepareAsync()
-            if (alarm && key != "dawn") preparationTimeout = scope.launch {
+            if (alarm) preparationTimeout = scope.launch {
                 delay(4_000)
                 fail()
             }
